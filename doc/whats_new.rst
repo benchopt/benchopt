@@ -20,6 +20,12 @@ Results
 API
 ~~~
 
+- The results record the version of the benchmark code: the commit
+  ``benchmark-git-sha``, the hash of each component file
+  ``file_hash_{objective,solver,dataset}`` and of the ``benchmark_utils``
+  folder ``benchmark-utils-hash``, and the version of benchopt
+  ``version-benchopt``. By `Thomas Moreau`_ (:gh:`XXXX`)
+
 - Draw at most 10 markers per curve in scatter plots, spread over its points,
   so that dense curves stay readable. The ``max_markers`` style option changes
   this number, ``0`` draws a marker on every point.
@@ -36,6 +42,10 @@ API
 
 FIX
 ~~~
+
+- Getting the git tag of the benchmark no longer goes through a shell, and
+  runs in the benchmark folder instead of the current directory. It is
+  computed once per run. By `Thomas Moreau`_ (:gh:`XXXX`)
 
 - ``benchopt prepare`` fallback to ``get_data`` now works when calling
   ``get_seed(use_repetition=True)``. By `Thomas Moreau`_ (:gh:`1070`)
