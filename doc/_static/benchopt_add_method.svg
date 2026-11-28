@@ -361,7 +361,7 @@ svg:not([data-theme="light"])[data-example="llm"] .pill-llm .pill-lab, svg:not([
 <text x="112" y="394" class="cardsub" text-anchor="start">e.g. ConvPose, a temporal CNN</text>
 <text x="600" y="370" class="fixed" text-anchor="middle">Every submission predicts hand pose</text>
 <text x="600" y="394" class="fixed" text-anchor="middle">for the same held-out users.</text>
-<a href="https://github.com/neural-interfaces26/2026-competition" target="_top" class="runlink"><text x="1020" y="421" text-anchor="middle" class="run">View the benchmark run →</text></a>
+<a href="https://www.codabench.org/competitions/18482/" target="_top" class="runlink"><text x="1020" y="421" text-anchor="middle" class="run">View the benchmark run →</text></a>
 <text x="548" y="497" class="card dt" text-anchor="start">+ Private data</text>
 <text x="548" y="518" class="cardsub" text-anchor="start">e.g. sealed test users</text>
 <path d="M717.5,495.0 v-3.0 a4.5,4.5 0 0 1 9.0,0 v3.0" fill="none" stroke="#2a5caa" stroke-width="2.0"/>
@@ -374,21 +374,21 @@ svg:not([data-theme="light"])[data-example="llm"] .pill-llm .pill-lab, svg:not([
 <rect x="1036" y="176" width="12" height="12" rx="2" fill="#a9c0e8"/>
 <text x="1054" y="186.5" class="legend dt" text-anchor="start">Sealed test · private</text>
 <text x="880" y="212" class="barlab" text-anchor="start">MeanPose</text>
-<rect x="880" y="220" width="93.6" height="17" rx="3" fill="#9aa1ab" stroke="none" stroke-width="2"/>
-<text x="967.5978835978835" y="233.5" class="barval" text-anchor="end">19.3°</text>
-<rect x="880" y="240" width="199.5" height="17" rx="3" fill="#a9c0e8" stroke="none" stroke-width="2"/>
-<text x="1073.4708994708994" y="253.5" class="barval2" text-anchor="end">24.1°</text>
+<rect x="880" y="220" width="133.2" height="17" rx="3" fill="#9aa1ab" stroke="none" stroke-width="2"/>
+<text x="1007.2016986733414" y="233.5" class="barval" text-anchor="end">19.3°</text>
+<rect x="880" y="240" width="141.5" height="17" rx="3" fill="#a9c0e8" stroke="none" stroke-width="2"/>
+<text x="1015.4535907592619" y="253.5" class="barval2" text-anchor="end">19.4°</text>
 <text x="880" y="278" class="barlab" text-anchor="start">EEGNet</text>
-<rect x="880" y="286" width="101.7" height="17" rx="3" fill="#9aa1ab" stroke="none" stroke-width="2"/>
-<text x="975.708238851096" y="299.5" class="barval" text-anchor="end">19.6°</text>
-<rect x="880" y="306" width="210.4" height="17" rx="3" fill="#a9c0e8" stroke="none" stroke-width="2"/>
-<text x="1084.4308390022675" y="319.5" class="barval2" text-anchor="end">24.6°</text>
+<rect x="880" y="286" width="184.8" height="17" rx="3" fill="#9aa1ab" stroke="none" stroke-width="2"/>
+<text x="1058.7608162079134" y="299.5" class="barval" text-anchor="end">20.2°</text>
+<rect x="880" y="306" width="122.5" height="17" rx="3" fill="#a9c0e8" stroke="none" stroke-width="2"/>
+<text x="996.5095164549068" y="319.5" class="barval2" text-anchor="end">19.1°</text>
 <text x="880" y="344" class="barlab hl" text-anchor="start">ConvPose (your submission)</text>
-<rect x="880" y="352" width="86.1" height="17" rx="3" fill="#0b7a3e" stroke="none" stroke-width="2"/>
-<text x="960.1451247165533" y="365.5" class="barval" text-anchor="end">18.9°</text>
-<rect x="880" y="372" width="184.1" height="17" rx="3" fill="url(#mixed)" stroke="none" stroke-width="2"/>
-<text x="1070.126984126984" y="385.5" class="barout" text-anchor="start">23.4°</text>
-<text x="880" y="405" class="mock" text-anchor="start">sealed: mock values</text>
+<rect x="880" y="352" width="100.9" height="17" rx="3" fill="#0b7a3e" stroke="none" stroke-width="2"/>
+<text x="974.8912217349024" y="365.5" class="barval" text-anchor="end">18.7°</text>
+<rect x="880" y="372" width="166.1" height="17" rx="3" fill="url(#mixed)" stroke="none" stroke-width="2"/>
+<text x="1052.0588230523044" y="385.5" class="barout" text-anchor="start">19.8°</text>
+<text x="880" y="405" class="tick" text-anchor="start">axis from 17°</text>
 <text x="1150" y="405" class="tick" text-anchor="end">lower is better</text>
 </g>
 </g>
