@@ -1,18 +1,14 @@
 ``Benchopt``
 =============
 
-**Compare machine learning and optimization methods side by side.**
+**Compare AI and optimization methods side by side.**
 *Same data, same metrics, every method.*
 
-Start with an existing benchmark and add your method in one file. Benchopt
-runs it alongside the other methods, plots the results, and lets others rerun
-the comparison with their own data. Your coding agent can do most of the work.
-
-No benchmark for your problem yet? Start from a template
-(`ML <https://github.com/benchopt/template_benchmark_ml>`_ or
-`optimization <https://github.com/benchopt/template_benchmark>`_), or ask your
-coding agent to turn the experiments of a paper into one:
-``benchopt sync-skills`` teaches it how benchopt works.
+Comparing a new method fairly usually means re-implementing baselines,
+rerunning their code, and hoping the evaluation matches. With benchopt, you add
+your method to an existing benchmark in one file: it runs next to every other
+method, on the same data and metrics, and anyone can rerun the comparison.
+Your coding agent can do most of the work.
 
 :ref:`Browse benchmarks <featured_benchmarks>` · :ref:`Run your first benchmark <get_started>`
 
@@ -57,6 +53,13 @@ coding agent to turn the experiments of a paper into one:
 .. raw:: html
 
    </div>
+
+
+No benchmark for your problem yet? Start from a template
+(`ML <https://github.com/benchopt/template_benchmark_ml>`_ or
+`optimization <https://github.com/benchopt/template_benchmark>`_), or ask your
+coding agent to turn the experiments of a paper into one:
+``benchopt sync-skills`` teaches it how benchopt works.
 
 
 One benchmark, three uses

@@ -2,16 +2,18 @@
    :width: 350
    :align: center
 
-**Compare machine learning and optimization methods side by side.**
+**Compare AI and optimization methods side by side.**
 *Same data, same metrics, every method.*
 
 ----
 
 |Test Status| |codecov| |Documentation| |Python 3.10+| |install-per-months| |discord| |SWH|
 
-Start with an existing benchmark and add your method in one file.
-``Benchopt`` runs it alongside the other methods, plots the results, and lets
-others rerun the comparison with their own data.
+Comparing a new method fairly usually means re-implementing baselines,
+rerunning their code, and hoping the evaluation matches. With ``benchopt``, you add
+your method to an existing benchmark in one file: it runs next to every other
+method, on the same data and metrics, and anyone can rerun the comparison.
+Your coding agent can do most of the work.
 
 .. image:: https://raw.githubusercontent.com/benchopt/benchopt/main/doc/_static/benchopt_overview.svg
    :width: 100%
