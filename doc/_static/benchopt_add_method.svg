@@ -1,170 +1,162 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 580" width="1200" height="580">
+<svg xmlns="http://www.w3.org/2000/svg" id="bo-add" viewBox="0 0 1200 550" role="img">
 <defs>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=swap');
-.gt { font: 600 21px 'IBM Plex Sans', sans-serif; fill: #1f2328; }
-.gl { font: 400 15.5px 'IBM Plex Sans', sans-serif; fill: #3b4150; }
-.mt { font: 600 22px 'IBM Plex Sans', sans-serif; fill: #1f2328; }
-.ml { font: 500 16px 'IBM Plex Sans', sans-serif; fill: #1f2328; }
-.ll { font: 400 13px 'IBM Plex Sans', sans-serif; fill: #6b7078; }
-.plus { font: 400 28px 'IBM Plex Sans', sans-serif; fill: #6b7078; }
-.strip { font: 400 15px 'IBM Plex Sans', sans-serif; fill: #6b7078; }
-.ot { font: 500 16px 'IBM Plex Sans', sans-serif; fill: #1f2328; }
-.feed { fill: none; stroke: #a3a7ae; stroke-width: 2.2; }
-.ln { fill: none; stroke: #1f2328; stroke-width: 1.8; }
-.cap { font: 400 12.5px 'IBM Plex Sans', sans-serif; fill: #5b616b; }
-.pluss { font: 400 22px 'IBM Plex Sans', sans-serif; fill: #6b7078; }
-.mm2 { font: 400 15px 'IBM Plex Sans', sans-serif; fill: #3b4150; }
-.cap2 { font: 400 11.5px 'IBM Plex Sans', sans-serif; fill: #6b7078; }
-.cap3 { font: 400 10.5px 'IBM Plex Sans', sans-serif; fill: #6b7078; }
-.mm { font: 400 12px 'IBM Plex Sans', sans-serif; fill: #3b4150; }
-.pline { stroke: #8a8f98; stroke-width: 1.6; stroke-dasharray: 7 6; }
-.pt { font: 600 11.5px 'IBM Plex Sans', sans-serif; letter-spacing: 1.5px; fill: #8a8f98; }
-#private { opacity: .55; transition: opacity .2s; }
-svg:has(#goal0:hover) #private, svg[data-focus="0"]:not(:hover) #private { opacity: 0; }
-svg:has(#goal1:hover) #private, svg[data-focus="1"]:not(:hover) #private { opacity: 1; }
-svg:has(#goal1:hover) .pline, svg[data-focus="1"]:not(:hover) .pline { stroke: #0b7a3e; }
-svg:has(#goal1:hover) .pt, svg[data-focus="1"]:not(:hover) .pt { fill: #0b7a3e; }
-.tb { font: 600 12px 'IBM Plex Sans', sans-serif; letter-spacing: 1.5px; fill: #6b7078; }
-.tl { font: 400 13px 'IBM Plex Sans', sans-serif; fill: #3b4150; }
-.dim, .goal { transition: opacity .2s; }
-.goal { cursor: pointer; }
-svg:has(#goal0:hover) .dim:not(.rel0), svg:has(#goal1:hover) .dim:not(.rel1), svg:has(#goal2:hover) .dim:not(.rel2),
-svg[data-focus="0"]:not(:hover) .dim:not(.rel0), svg[data-focus="1"]:not(:hover) .dim:not(.rel1), svg[data-focus="2"]:not(:hover) .dim:not(.rel2) { opacity: .15; }
-.otl { font: 400 12.5px 'IBM Plex Sans', sans-serif; fill: #6b7078; }
-svg[data-theme="dark"] .bg { fill: transparent; }
-svg[data-theme="dark"] .ln { stroke: #aab0ba; }
-svg[data-theme="dark"] .pline { stroke: #7d848f; }
-svg[data-theme="dark"] [fill="#ffffff"] { fill: #20242c; } svg[data-theme="dark"] [stroke="#ffffff"] { stroke: #20242c; }
-svg[data-theme="dark"] [fill="#fff"] { fill: #20242c; } svg[data-theme="dark"] [stroke="#fff"] { stroke: #20242c; }
-svg[data-theme="dark"] [fill="#fafaf8"] { fill: #1b1f27; } svg[data-theme="dark"] [stroke="#fafaf8"] { stroke: #1b1f27; }
-svg[data-theme="dark"] [fill="#1f2328"] { fill: #e6e8ec; } svg[data-theme="dark"] [stroke="#1f2328"] { stroke: #8b929d; }
-svg[data-theme="dark"] [fill="#3b4150"] { fill: #c3c8d0; } svg[data-theme="dark"] [stroke="#3b4150"] { stroke: #7d848f; }
-svg[data-theme="dark"] [fill="#6b7078"] { fill: #9aa1ab; } svg[data-theme="dark"] [stroke="#6b7078"] { stroke: #9aa1ab; }
-svg[data-theme="dark"] [fill="#5b616b"] { fill: #a7adb6; } svg[data-theme="dark"] [stroke="#5b616b"] { stroke: #a7adb6; }
-svg[data-theme="dark"] [fill="#8a8f98"] { fill: #7d848f; } svg[data-theme="dark"] [stroke="#8a8f98"] { stroke: #7d848f; }
-svg[data-theme="dark"] [fill="#a3a7ae"] { fill: #6f7680; } svg[data-theme="dark"] [stroke="#a3a7ae"] { stroke: #6f7680; }
-svg[data-theme="dark"] [fill="#dcdcd6"] { fill: #353a45; } svg[data-theme="dark"] [stroke="#dcdcd6"] { stroke: #353a45; }
-svg[data-theme="dark"] [fill="#fff3ea"] { fill: #33241a; } svg[data-theme="dark"] [stroke="#fff3ea"] { stroke: #33241a; }
-svg[data-theme="dark"] [fill="#eaf5ee"] { fill: #18291f; } svg[data-theme="dark"] [stroke="#eaf5ee"] { stroke: #18291f; }
-svg[data-theme="dark"] [fill="#ecf1fa"] { fill: #1b2436; } svg[data-theme="dark"] [stroke="#ecf1fa"] { stroke: #1b2436; }
-svg[data-theme="dark"] [fill="#e8601a"] { fill: #f07d3e; } svg[data-theme="dark"] [stroke="#e8601a"] { stroke: #f07d3e; }
-svg[data-theme="dark"] [fill="#0b7a3e"] { fill: #3db36f; } svg[data-theme="dark"] [stroke="#0b7a3e"] { stroke: #3db36f; }
-svg[data-theme="dark"] [fill="#2a5caa"] { fill: #5b8fe6; } svg[data-theme="dark"] [stroke="#2a5caa"] { stroke: #5b8fe6; }
-svg[data-theme="dark"] [fill="#0f2a5a"] { fill: #2d56a0; } svg[data-theme="dark"] [stroke="#0f2a5a"] { stroke: #2d56a0; }
-svg[data-theme="dark"] [fill="#0b6b37"] { fill: #2e9a5c; } svg[data-theme="dark"] [stroke="#0b6b37"] { stroke: #2e9a5c; }
-svg[data-theme="dark"] .gt, svg[data-theme="dark"] .mt, svg[data-theme="dark"] .ml, svg[data-theme="dark"] .ot { fill: #e6e8ec; }
-svg[data-theme="dark"] .gl, svg[data-theme="dark"] .mm2, svg[data-theme="dark"] .tl, svg[data-theme="dark"] .mm { fill: #c3c8d0; }
-svg[data-theme="dark"] .cap { fill: #a7adb6; }
-svg[data-theme="dark"] .ll, svg[data-theme="dark"] .plus, svg[data-theme="dark"] .strip, svg[data-theme="dark"] .pluss, svg[data-theme="dark"] .cap2, svg[data-theme="dark"] .cap3, svg[data-theme="dark"] .tb, svg[data-theme="dark"] .otl { fill: #9aa1ab; }
-svg[data-theme="dark"] .pt { fill: #7d848f; }
-svg[data-theme="dark"] .ticon [stroke="#1f2328"] { stroke: #d5d9df; } svg[data-theme="dark"] .ticon [fill="#1f2328"] { fill: #d5d9df; }
-svg[data-theme="dark"] .tl { fill: #d5d9df; }
+#bo-add .gt { font: 600 21px 'IBM Plex Sans', sans-serif; fill: #1f2328; }
+#bo-add .gl { font: 400 15.5px 'IBM Plex Sans', sans-serif; fill: #3b4150; }
+#bo-add .mt { font: 600 22px 'IBM Plex Sans', sans-serif; fill: #1f2328; }
+#bo-add .ml { font: 500 16px 'IBM Plex Sans', sans-serif; fill: #1f2328; }
+#bo-add .ll { font: 400 13px 'IBM Plex Sans', sans-serif; fill: #6b7078; }
+#bo-add .plus { font: 400 28px 'IBM Plex Sans', sans-serif; fill: #6b7078; }
+#bo-add .strip { font: 400 15px 'IBM Plex Sans', sans-serif; fill: #6b7078; }
+#bo-add .ot { font: 500 16px 'IBM Plex Sans', sans-serif; fill: #1f2328; }
+#bo-add .feed { fill: none; stroke: #a3a7ae; stroke-width: 2.2; }
+#bo-add .ln { fill: none; stroke: #1f2328; stroke-width: 1.8; }
+#bo-add .cap { font: 400 12.5px 'IBM Plex Sans', sans-serif; fill: #5b616b; }
+#bo-add .pluss { font: 400 22px 'IBM Plex Sans', sans-serif; fill: #6b7078; }
+#bo-add .mm2 { font: 400 15px 'IBM Plex Sans', sans-serif; fill: #3b4150; }
+#bo-add .cap2 { font: 400 11.5px 'IBM Plex Sans', sans-serif; fill: #6b7078; }
+#bo-add .cap3 { font: 400 10.5px 'IBM Plex Sans', sans-serif; fill: #6b7078; }
+#bo-add .mm { font: 400 12px 'IBM Plex Sans', sans-serif; fill: #3b4150; }
+#bo-add .pline { stroke: #8a8f98; stroke-width: 1.6; stroke-dasharray: 7 6; }
+#bo-add .pt { font: 600 11.5px 'IBM Plex Sans', sans-serif; letter-spacing: 1.5px; fill: #8a8f98; }
+#bo-add #private { opacity: .55; transition: opacity .2s; }
+#bo-add:has(#goal0:hover) #private, #bo-add[data-focus="0"]:not(:hover) #private { opacity: 0; }
+#bo-add:has(#goal1:hover) #private, #bo-add[data-focus="1"]:not(:hover) #private { opacity: 1; }
+#bo-add:has(#goal1:hover) .pline, #bo-add[data-focus="1"]:not(:hover) .pline { stroke: #0b7a3e; }
+#bo-add:has(#goal1:hover) .pt, #bo-add[data-focus="1"]:not(:hover) .pt { fill: #0b7a3e; }
+#bo-add .tb { font: 600 12px 'IBM Plex Sans', sans-serif; letter-spacing: 1.5px; fill: #6b7078; }
+#bo-add .tl { font: 400 13px 'IBM Plex Sans', sans-serif; fill: #3b4150; }
+#bo-add .dim, #bo-add .goal { transition: opacity .2s; }
+#bo-add .goal { cursor: pointer; }
+#bo-add:has(#goal0:hover) .dim:not(.rel0), #bo-add:has(#goal1:hover) .dim:not(.rel1), #bo-add:has(#goal2:hover) .dim:not(.rel2), #bo-add[data-focus="0"]:not(:hover) .dim:not(.rel0), #bo-add[data-focus="1"]:not(:hover) .dim:not(.rel1), #bo-add[data-focus="2"]:not(:hover) .dim:not(.rel2) { opacity: .15; }
+#bo-add .otl { font: 400 12.5px 'IBM Plex Sans', sans-serif; fill: #6b7078; }
+#bo-add[data-theme="dark"] .bg { fill: transparent; }
+#bo-add[data-theme="dark"] .ln { stroke: #aab0ba; }
+#bo-add[data-theme="dark"] .pline { stroke: #7d848f; }
+#bo-add[data-theme="dark"] [fill="#ffffff"] { fill: #20242c; } #bo-add[data-theme="dark"] [stroke="#ffffff"] { stroke: #20242c; }
+#bo-add[data-theme="dark"] [fill="#fff"] { fill: #20242c; } #bo-add[data-theme="dark"] [stroke="#fff"] { stroke: #20242c; }
+#bo-add[data-theme="dark"] [fill="#fafaf8"] { fill: #1b1f27; } #bo-add[data-theme="dark"] [stroke="#fafaf8"] { stroke: #1b1f27; }
+#bo-add[data-theme="dark"] [fill="#1f2328"] { fill: #e6e8ec; } #bo-add[data-theme="dark"] [stroke="#1f2328"] { stroke: #8b929d; }
+#bo-add[data-theme="dark"] [fill="#3b4150"] { fill: #c3c8d0; } #bo-add[data-theme="dark"] [stroke="#3b4150"] { stroke: #7d848f; }
+#bo-add[data-theme="dark"] [fill="#6b7078"] { fill: #9aa1ab; } #bo-add[data-theme="dark"] [stroke="#6b7078"] { stroke: #9aa1ab; }
+#bo-add[data-theme="dark"] [fill="#5b616b"] { fill: #a7adb6; } #bo-add[data-theme="dark"] [stroke="#5b616b"] { stroke: #a7adb6; }
+#bo-add[data-theme="dark"] [fill="#8a8f98"] { fill: #7d848f; } #bo-add[data-theme="dark"] [stroke="#8a8f98"] { stroke: #7d848f; }
+#bo-add[data-theme="dark"] [fill="#a3a7ae"] { fill: #6f7680; } #bo-add[data-theme="dark"] [stroke="#a3a7ae"] { stroke: #6f7680; }
+#bo-add[data-theme="dark"] [fill="#dcdcd6"] { fill: #353a45; } #bo-add[data-theme="dark"] [stroke="#dcdcd6"] { stroke: #353a45; }
+#bo-add[data-theme="dark"] [fill="#fff3ea"] { fill: #33241a; } #bo-add[data-theme="dark"] [stroke="#fff3ea"] { stroke: #33241a; }
+#bo-add[data-theme="dark"] [fill="#eaf5ee"] { fill: #18291f; } #bo-add[data-theme="dark"] [stroke="#eaf5ee"] { stroke: #18291f; }
+#bo-add[data-theme="dark"] [fill="#ecf1fa"] { fill: #1b2436; } #bo-add[data-theme="dark"] [stroke="#ecf1fa"] { stroke: #1b2436; }
+#bo-add[data-theme="dark"] [fill="#e8601a"] { fill: #f07d3e; } #bo-add[data-theme="dark"] [stroke="#e8601a"] { stroke: #f07d3e; }
+#bo-add[data-theme="dark"] [fill="#0b7a3e"] { fill: #3db36f; } #bo-add[data-theme="dark"] [stroke="#0b7a3e"] { stroke: #3db36f; }
+#bo-add[data-theme="dark"] [fill="#2a5caa"] { fill: #5b8fe6; } #bo-add[data-theme="dark"] [stroke="#2a5caa"] { stroke: #5b8fe6; }
+#bo-add[data-theme="dark"] [fill="#0f2a5a"] { fill: #2d56a0; } #bo-add[data-theme="dark"] [stroke="#0f2a5a"] { stroke: #2d56a0; }
+#bo-add[data-theme="dark"] [fill="#0b6b37"] { fill: #2e9a5c; } #bo-add[data-theme="dark"] [stroke="#0b6b37"] { stroke: #2e9a5c; }
+#bo-add[data-theme="dark"] .gt, #bo-add[data-theme="dark"] .mt, #bo-add[data-theme="dark"] .ml, #bo-add[data-theme="dark"] .ot { fill: #e6e8ec; }
+#bo-add[data-theme="dark"] .gl, #bo-add[data-theme="dark"] .mm2, #bo-add[data-theme="dark"] .tl, #bo-add[data-theme="dark"] .mm { fill: #c3c8d0; }
+#bo-add[data-theme="dark"] .cap { fill: #a7adb6; }
+#bo-add[data-theme="dark"] .ll, #bo-add[data-theme="dark"] .plus, #bo-add[data-theme="dark"] .strip, #bo-add[data-theme="dark"] .pluss, #bo-add[data-theme="dark"] .cap2, #bo-add[data-theme="dark"] .cap3, #bo-add[data-theme="dark"] .tb, #bo-add[data-theme="dark"] .otl { fill: #9aa1ab; }
+#bo-add[data-theme="dark"] .pt { fill: #7d848f; }
+#bo-add[data-theme="dark"] .ticon [stroke="#1f2328"] { stroke: #d5d9df; } #bo-add[data-theme="dark"] .ticon [fill="#1f2328"] { fill: #d5d9df; }
+#bo-add[data-theme="dark"] .tl { fill: #d5d9df; }
 @media (prefers-color-scheme: dark) {
-svg:not([data-theme="light"]) .bg { fill: transparent; }
-svg:not([data-theme="light"]) .ln { stroke: #aab0ba; }
-svg:not([data-theme="light"]) .pline { stroke: #7d848f; }
-svg:not([data-theme="light"]) [fill="#ffffff"] { fill: #20242c; } svg:not([data-theme="light"]) [stroke="#ffffff"] { stroke: #20242c; }
-svg:not([data-theme="light"]) [fill="#fff"] { fill: #20242c; } svg:not([data-theme="light"]) [stroke="#fff"] { stroke: #20242c; }
-svg:not([data-theme="light"]) [fill="#fafaf8"] { fill: #1b1f27; } svg:not([data-theme="light"]) [stroke="#fafaf8"] { stroke: #1b1f27; }
-svg:not([data-theme="light"]) [fill="#1f2328"] { fill: #e6e8ec; } svg:not([data-theme="light"]) [stroke="#1f2328"] { stroke: #8b929d; }
-svg:not([data-theme="light"]) [fill="#3b4150"] { fill: #c3c8d0; } svg:not([data-theme="light"]) [stroke="#3b4150"] { stroke: #7d848f; }
-svg:not([data-theme="light"]) [fill="#6b7078"] { fill: #9aa1ab; } svg:not([data-theme="light"]) [stroke="#6b7078"] { stroke: #9aa1ab; }
-svg:not([data-theme="light"]) [fill="#5b616b"] { fill: #a7adb6; } svg:not([data-theme="light"]) [stroke="#5b616b"] { stroke: #a7adb6; }
-svg:not([data-theme="light"]) [fill="#8a8f98"] { fill: #7d848f; } svg:not([data-theme="light"]) [stroke="#8a8f98"] { stroke: #7d848f; }
-svg:not([data-theme="light"]) [fill="#a3a7ae"] { fill: #6f7680; } svg:not([data-theme="light"]) [stroke="#a3a7ae"] { stroke: #6f7680; }
-svg:not([data-theme="light"]) [fill="#dcdcd6"] { fill: #353a45; } svg:not([data-theme="light"]) [stroke="#dcdcd6"] { stroke: #353a45; }
-svg:not([data-theme="light"]) [fill="#fff3ea"] { fill: #33241a; } svg:not([data-theme="light"]) [stroke="#fff3ea"] { stroke: #33241a; }
-svg:not([data-theme="light"]) [fill="#eaf5ee"] { fill: #18291f; } svg:not([data-theme="light"]) [stroke="#eaf5ee"] { stroke: #18291f; }
-svg:not([data-theme="light"]) [fill="#ecf1fa"] { fill: #1b2436; } svg:not([data-theme="light"]) [stroke="#ecf1fa"] { stroke: #1b2436; }
-svg:not([data-theme="light"]) [fill="#e8601a"] { fill: #f07d3e; } svg:not([data-theme="light"]) [stroke="#e8601a"] { stroke: #f07d3e; }
-svg:not([data-theme="light"]) [fill="#0b7a3e"] { fill: #3db36f; } svg:not([data-theme="light"]) [stroke="#0b7a3e"] { stroke: #3db36f; }
-svg:not([data-theme="light"]) [fill="#2a5caa"] { fill: #5b8fe6; } svg:not([data-theme="light"]) [stroke="#2a5caa"] { stroke: #5b8fe6; }
-svg:not([data-theme="light"]) [fill="#0f2a5a"] { fill: #2d56a0; } svg:not([data-theme="light"]) [stroke="#0f2a5a"] { stroke: #2d56a0; }
-svg:not([data-theme="light"]) [fill="#0b6b37"] { fill: #2e9a5c; } svg:not([data-theme="light"]) [stroke="#0b6b37"] { stroke: #2e9a5c; }
-svg:not([data-theme="light"]) .gt, svg:not([data-theme="light"]) .mt, svg:not([data-theme="light"]) .ml, svg:not([data-theme="light"]) .ot { fill: #e6e8ec; }
-svg:not([data-theme="light"]) .gl, svg:not([data-theme="light"]) .mm2, svg:not([data-theme="light"]) .tl, svg:not([data-theme="light"]) .mm { fill: #c3c8d0; }
-svg:not([data-theme="light"]) .cap { fill: #a7adb6; }
-svg:not([data-theme="light"]) .ll, svg:not([data-theme="light"]) .plus, svg:not([data-theme="light"]) .strip, svg:not([data-theme="light"]) .pluss, svg:not([data-theme="light"]) .cap2, svg:not([data-theme="light"]) .cap3, svg:not([data-theme="light"]) .tb, svg:not([data-theme="light"]) .otl { fill: #9aa1ab; }
-svg:not([data-theme="light"]) .pt { fill: #7d848f; }
-svg:not([data-theme="light"]) .ticon [stroke="#1f2328"] { stroke: #d5d9df; } svg:not([data-theme="light"]) .ticon [fill="#1f2328"] { fill: #d5d9df; }
-svg:not([data-theme="light"]) .tl { fill: #d5d9df; }
+#bo-add:not([data-theme="light"]) .bg { fill: transparent; }
+#bo-add:not([data-theme="light"]) .ln { stroke: #aab0ba; }
+#bo-add:not([data-theme="light"]) .pline { stroke: #7d848f; }
+#bo-add:not([data-theme="light"]) [fill="#ffffff"] { fill: #20242c; } #bo-add:not([data-theme="light"]) [stroke="#ffffff"] { stroke: #20242c; }
+#bo-add:not([data-theme="light"]) [fill="#fff"] { fill: #20242c; } #bo-add:not([data-theme="light"]) [stroke="#fff"] { stroke: #20242c; }
+#bo-add:not([data-theme="light"]) [fill="#fafaf8"] { fill: #1b1f27; } #bo-add:not([data-theme="light"]) [stroke="#fafaf8"] { stroke: #1b1f27; }
+#bo-add:not([data-theme="light"]) [fill="#1f2328"] { fill: #e6e8ec; } #bo-add:not([data-theme="light"]) [stroke="#1f2328"] { stroke: #8b929d; }
+#bo-add:not([data-theme="light"]) [fill="#3b4150"] { fill: #c3c8d0; } #bo-add:not([data-theme="light"]) [stroke="#3b4150"] { stroke: #7d848f; }
+#bo-add:not([data-theme="light"]) [fill="#6b7078"] { fill: #9aa1ab; } #bo-add:not([data-theme="light"]) [stroke="#6b7078"] { stroke: #9aa1ab; }
+#bo-add:not([data-theme="light"]) [fill="#5b616b"] { fill: #a7adb6; } #bo-add:not([data-theme="light"]) [stroke="#5b616b"] { stroke: #a7adb6; }
+#bo-add:not([data-theme="light"]) [fill="#8a8f98"] { fill: #7d848f; } #bo-add:not([data-theme="light"]) [stroke="#8a8f98"] { stroke: #7d848f; }
+#bo-add:not([data-theme="light"]) [fill="#a3a7ae"] { fill: #6f7680; } #bo-add:not([data-theme="light"]) [stroke="#a3a7ae"] { stroke: #6f7680; }
+#bo-add:not([data-theme="light"]) [fill="#dcdcd6"] { fill: #353a45; } #bo-add:not([data-theme="light"]) [stroke="#dcdcd6"] { stroke: #353a45; }
+#bo-add:not([data-theme="light"]) [fill="#fff3ea"] { fill: #33241a; } #bo-add:not([data-theme="light"]) [stroke="#fff3ea"] { stroke: #33241a; }
+#bo-add:not([data-theme="light"]) [fill="#eaf5ee"] { fill: #18291f; } #bo-add:not([data-theme="light"]) [stroke="#eaf5ee"] { stroke: #18291f; }
+#bo-add:not([data-theme="light"]) [fill="#ecf1fa"] { fill: #1b2436; } #bo-add:not([data-theme="light"]) [stroke="#ecf1fa"] { stroke: #1b2436; }
+#bo-add:not([data-theme="light"]) [fill="#e8601a"] { fill: #f07d3e; } #bo-add:not([data-theme="light"]) [stroke="#e8601a"] { stroke: #f07d3e; }
+#bo-add:not([data-theme="light"]) [fill="#0b7a3e"] { fill: #3db36f; } #bo-add:not([data-theme="light"]) [stroke="#0b7a3e"] { stroke: #3db36f; }
+#bo-add:not([data-theme="light"]) [fill="#2a5caa"] { fill: #5b8fe6; } #bo-add:not([data-theme="light"]) [stroke="#2a5caa"] { stroke: #5b8fe6; }
+#bo-add:not([data-theme="light"]) [fill="#0f2a5a"] { fill: #2d56a0; } #bo-add:not([data-theme="light"]) [stroke="#0f2a5a"] { stroke: #2d56a0; }
+#bo-add:not([data-theme="light"]) [fill="#0b6b37"] { fill: #2e9a5c; } #bo-add:not([data-theme="light"]) [stroke="#0b6b37"] { stroke: #2e9a5c; }
+#bo-add:not([data-theme="light"]) .gt, #bo-add:not([data-theme="light"]) .mt, #bo-add:not([data-theme="light"]) .ml, #bo-add:not([data-theme="light"]) .ot { fill: #e6e8ec; }
+#bo-add:not([data-theme="light"]) .gl, #bo-add:not([data-theme="light"]) .mm2, #bo-add:not([data-theme="light"]) .tl, #bo-add:not([data-theme="light"]) .mm { fill: #c3c8d0; }
+#bo-add:not([data-theme="light"]) .cap { fill: #a7adb6; }
+#bo-add:not([data-theme="light"]) .ll, #bo-add:not([data-theme="light"]) .plus, #bo-add:not([data-theme="light"]) .strip, #bo-add:not([data-theme="light"]) .pluss, #bo-add:not([data-theme="light"]) .cap2, #bo-add:not([data-theme="light"]) .cap3, #bo-add:not([data-theme="light"]) .tb, #bo-add:not([data-theme="light"]) .otl { fill: #9aa1ab; }
+#bo-add:not([data-theme="light"]) .pt { fill: #7d848f; }
+#bo-add:not([data-theme="light"]) .ticon [stroke="#1f2328"] { stroke: #d5d9df; } #bo-add:not([data-theme="light"]) .ticon [fill="#1f2328"] { fill: #d5d9df; }
+#bo-add:not([data-theme="light"]) .tl { fill: #d5d9df; }
 }
-.logo-dark { display: none; }
-svg[data-theme="dark"] .logo { display: none; } svg[data-theme="dark"] .logo-dark { display: inline; }
-@media (prefers-color-scheme: dark) { svg:not([data-theme="light"]) .logo { display: none; } svg:not([data-theme="light"]) .logo-dark { display: inline; } }
-.hot { cursor: pointer; } .hit { fill: transparent; transition: fill .15s; }
-.hot:hover .hit { fill: #7a68c81a; }
-.hot:hover [stroke="#1f2328"], svg .hot:hover [stroke="#1f2328"] { stroke: #7a68c8; }
-svg .hot:hover [fill="#1f2328"] { fill: #7a68c8; } svg .hot:hover .ln { stroke: #7a68c8; }
-svg .hot:hover text { fill: #7a68c8; text-decoration: underline; }
-#mkh path { fill: #7a68c8; }
-svg:has(#goal1:hover) .pline, svg[data-focus="1"]:not(:hover) .pline { stroke: #0b7a3e; }
-svg[data-theme="dark"]:has(#goal1:hover) .pline, svg[data-theme="dark"][data-focus="1"]:not(:hover) .pline { stroke: #3db36f; }
-svg[data-theme="dark"]:has(#goal1:hover) .pt, svg[data-theme="dark"][data-focus="1"]:not(:hover) .pt { fill: #3db36f; }
+#bo-add .logo-dark { display: none; }
+#bo-add[data-theme="dark"] .logo { display: none; } #bo-add[data-theme="dark"] .logo-dark { display: inline; }
+@media (prefers-color-scheme: dark) { #bo-add:not([data-theme="light"]) .logo { display: none; } #bo-add:not([data-theme="light"]) .logo-dark { display: inline; } }
+#bo-add .hot { cursor: pointer; } #bo-add .hit { fill: transparent; transition: fill .15s; }
+#bo-add .hot:hover .hit { fill: #7a68c81a; }
+#bo-add .hot:hover [stroke="#1f2328"], #bo-add .hot:hover [stroke="#1f2328"] { stroke: #7a68c8; }
+#bo-add .hot:hover [fill="#1f2328"] { fill: #7a68c8; } #bo-add .hot:hover .ln { stroke: #7a68c8; }
+#bo-add .hot:hover text { fill: #7a68c8; text-decoration: underline; }
+#bo-add #mkh path { fill: #7a68c8; }
+#bo-add:has(#goal1:hover) .pline, #bo-add[data-focus="1"]:not(:hover) .pline { stroke: #0b7a3e; }
+#bo-add[data-theme="dark"]:has(#goal1:hover) .pline, #bo-add[data-theme="dark"][data-focus="1"]:not(:hover) .pline { stroke: #3db36f; }
+#bo-add[data-theme="dark"]:has(#goal1:hover) .pt, #bo-add[data-theme="dark"][data-focus="1"]:not(:hover) .pt { fill: #3db36f; }
 
-.ex { display: none; }
-.pill-btn { cursor: pointer; }
-.sealed { font: italic 500 12px 'IBM Plex Sans', sans-serif; fill: #2a5caa; }
-.mock { font: italic 600 11.5px 'IBM Plex Sans', sans-serif; fill: #c2410c; }
-.barout { font: 600 12.5px 'IBM Plex Sans', sans-serif; fill: #1f2328; }
-.fixed { font: 600 16px 'IBM Plex Sans', sans-serif; fill: #1f2328; }
-.run { font: 500 13px 'IBM Plex Sans', sans-serif; fill: #2a5caa; }
-.runlink { cursor: pointer; } .runlink:hover .run { text-decoration: underline; }
-.exlab { font: 500 14px 'IBM Plex Sans', sans-serif; fill: #6b7078; }
-.pill-bg { fill: #ffffff; stroke: #c9ccd2; stroke-width: 1.5; transition: fill .15s; }
-.pill-lab { font: 500 13.5px 'IBM Plex Sans', sans-serif; fill: #3b4150; pointer-events: none; }
-.pill-btn:hover .pill-bg { fill: #f1f2f4; }
-svg:not([data-example]) .pill-house .pill-bg, svg[data-example="house"] .pill-house .pill-bg,
-svg[data-example="llm"] .pill-llm .pill-bg, svg[data-example="ts"] .pill-ts .pill-bg, svg[data-example="bci"] .pill-bci .pill-bg { fill: #1f2328; stroke: #1f2328; }
-svg:not([data-example]) .pill-house .pill-lab, svg[data-example="house"] .pill-house .pill-lab,
-svg[data-example="llm"] .pill-llm .pill-lab, svg[data-example="ts"] .pill-ts .pill-lab, svg[data-example="bci"] .pill-bci .pill-lab { fill: #ffffff; }
-svg:not([data-example]) .ex-house, svg[data-example="house"] .ex-house, svg[data-example="llm"] .ex-llm, svg[data-example="ts"] .ex-ts, svg[data-example="bci"] .ex-bci { display: inline; }
-.ttl { font: 600 24px 'IBM Plex Sans', sans-serif; fill: #1f2328; }
-.step { font: 500 15px 'IBM Plex Sans', sans-serif; fill: #6b7078; letter-spacing: .3px; }
-.card { font: 600 17px 'IBM Plex Sans', sans-serif; fill: #1f2328; }
-.card.hl, .barlab.hl { fill: #0b7a3e; }
-.card.dt, .legend.dt { fill: #2a5caa; }
-.cardsub { font: 400 13px 'IBM Plex Sans', sans-serif; fill: #6b7078; }
-.inbox { font: 500 14px 'IBM Plex Sans', sans-serif; fill: #3b4150; }
-.pill { font: 600 17px 'IBM Plex Sans', sans-serif; fill: #1f2328; }
-.legend { font: 500 13px 'IBM Plex Sans', sans-serif; fill: #3b4150; }
-.barlab { font: 600 14px 'IBM Plex Sans', sans-serif; fill: #3b4150; }
-.barval { font: 600 12.5px 'IBM Plex Sans', sans-serif; fill: #ffffff; }
-.barval2 { font: 600 12.5px 'IBM Plex Sans', sans-serif; fill: #1d3768; }
-.tick { font: 400 11.5px 'IBM Plex Sans', sans-serif; fill: #6b7078; }
+#bo-add .ex { display: none; }
+#bo-add .pill-btn { cursor: pointer; }
+#bo-add .sealed { font: italic 500 12px 'IBM Plex Sans', sans-serif; fill: #2a5caa; }
+#bo-add .mock { font: italic 600 11.5px 'IBM Plex Sans', sans-serif; fill: #c2410c; }
+#bo-add .barout { font: 600 12.5px 'IBM Plex Sans', sans-serif; fill: #1f2328; }
+#bo-add .fixed { font: 600 16px 'IBM Plex Sans', sans-serif; fill: #1f2328; }
+#bo-add .run { font: 500 13px 'IBM Plex Sans', sans-serif; fill: #2a5caa; }
+#bo-add .runlink { cursor: pointer; } #bo-add .runlink:hover .run { text-decoration: underline; }
+#bo-add .exlab { font: 500 14px 'IBM Plex Sans', sans-serif; fill: #6b7078; }
+#bo-add .pill-bg { fill: #ffffff; stroke: #c9ccd2; stroke-width: 1.5; transition: fill .15s; }
+#bo-add .pill-lab { font: 500 13.5px 'IBM Plex Sans', sans-serif; fill: #3b4150; pointer-events: none; }
+#bo-add .pill-btn:hover .pill-bg { fill: #f1f2f4; }
+#bo-add:not([data-example]) .pill-house .pill-bg, #bo-add[data-example="house"] .pill-house .pill-bg, #bo-add[data-example="llm"] .pill-llm .pill-bg, #bo-add[data-example="ts"] .pill-ts .pill-bg, #bo-add[data-example="bci"] .pill-bci .pill-bg { fill: #1f2328; stroke: #1f2328; }
+#bo-add:not([data-example]) .pill-house .pill-lab, #bo-add[data-example="house"] .pill-house .pill-lab, #bo-add[data-example="llm"] .pill-llm .pill-lab, #bo-add[data-example="ts"] .pill-ts .pill-lab, #bo-add[data-example="bci"] .pill-bci .pill-lab { fill: #ffffff; }
+#bo-add:not([data-example]) .ex-house, #bo-add[data-example="house"] .ex-house, #bo-add[data-example="llm"] .ex-llm, #bo-add[data-example="ts"] .ex-ts, #bo-add[data-example="bci"] .ex-bci { display: inline; }
+#bo-add .ttl { font: 600 24px 'IBM Plex Sans', sans-serif; fill: #1f2328; }
+#bo-add .step { font: 500 15px 'IBM Plex Sans', sans-serif; fill: #6b7078; letter-spacing: .3px; }
+#bo-add .card { font: 600 17px 'IBM Plex Sans', sans-serif; fill: #1f2328; }
+#bo-add .card.hl, #bo-add .barlab.hl { fill: #0b7a3e; }
+#bo-add .card.dt, #bo-add .legend.dt { fill: #2a5caa; }
+#bo-add .cardsub { font: 400 13px 'IBM Plex Sans', sans-serif; fill: #6b7078; }
+#bo-add .inbox { font: 500 14px 'IBM Plex Sans', sans-serif; fill: #3b4150; }
+#bo-add .pill { font: 600 17px 'IBM Plex Sans', sans-serif; fill: #1f2328; }
+#bo-add .legend { font: 500 13px 'IBM Plex Sans', sans-serif; fill: #3b4150; }
+#bo-add .barlab { font: 600 14px 'IBM Plex Sans', sans-serif; fill: #3b4150; }
+#bo-add .barval { font: 600 12.5px 'IBM Plex Sans', sans-serif; fill: #ffffff; }
+#bo-add .barval2 { font: 600 12.5px 'IBM Plex Sans', sans-serif; fill: #1d3768; }
+#bo-add .tick { font: 400 11.5px 'IBM Plex Sans', sans-serif; fill: #6b7078; }
 
-svg[data-theme="dark"] .ttl, svg[data-theme="dark"] .card, svg[data-theme="dark"] .pill, svg[data-theme="dark"] .fixed { fill: #e6e8ec; }
-svg[data-theme="dark"] .run { fill: #7fa8ee; }
-svg[data-theme="dark"] .barout { fill: #e6e8ec; }
-svg[data-theme="dark"] .sealed { fill: #7fa8ee; }
+#bo-add[data-theme="dark"] .ttl, #bo-add[data-theme="dark"] .card, #bo-add[data-theme="dark"] .pill, #bo-add[data-theme="dark"] .fixed { fill: #e6e8ec; }
+#bo-add[data-theme="dark"] .run { fill: #7fa8ee; }
+#bo-add[data-theme="dark"] .barout { fill: #e6e8ec; }
+#bo-add[data-theme="dark"] .sealed { fill: #7fa8ee; }
 
-svg[data-theme="dark"] .inbox, svg[data-theme="dark"] .legend, svg[data-theme="dark"] .barlab { fill: #c3c8d0; }
-svg[data-theme="dark"] .card.hl, svg[data-theme="dark"] .barlab.hl { fill: #3db36f; }
-svg[data-theme="dark"] .card.dt, svg[data-theme="dark"] .legend.dt { fill: #5b8fe6; }
-svg[data-theme="dark"] .pill-bg { fill: #20242c; stroke: #4a505c; }
-svg[data-theme="dark"] .pill-lab { fill: #c3c8d0; }
-svg[data-theme="dark"] .pill-btn:hover .pill-bg { fill: #2a2f3a; }
-svg[data-theme="dark"]:not([data-example]) .pill-house .pill-bg, svg[data-theme="dark"][data-example="house"] .pill-house .pill-bg,
-svg[data-theme="dark"][data-example="llm"] .pill-llm .pill-bg, svg[data-theme="dark"][data-example="ts"] .pill-ts .pill-bg, svg[data-theme="dark"][data-example="bci"] .pill-bci .pill-bg { fill: #e6e8ec; stroke: #e6e8ec; }
-svg[data-theme="dark"]:not([data-example]) .pill-house .pill-lab, svg[data-theme="dark"][data-example="house"] .pill-house .pill-lab,
-svg[data-theme="dark"][data-example="llm"] .pill-llm .pill-lab, svg[data-theme="dark"][data-example="ts"] .pill-ts .pill-lab, svg[data-theme="dark"][data-example="bci"] .pill-bci .pill-lab { fill: #14181e; }
+#bo-add[data-theme="dark"] .inbox, #bo-add[data-theme="dark"] .legend, #bo-add[data-theme="dark"] .barlab { fill: #c3c8d0; }
+#bo-add[data-theme="dark"] .card.hl, #bo-add[data-theme="dark"] .barlab.hl { fill: #3db36f; }
+#bo-add[data-theme="dark"] .card.dt, #bo-add[data-theme="dark"] .legend.dt { fill: #5b8fe6; }
+#bo-add[data-theme="dark"] .pill-bg { fill: #20242c; stroke: #4a505c; }
+#bo-add[data-theme="dark"] .pill-lab { fill: #c3c8d0; }
+#bo-add[data-theme="dark"] .pill-btn:hover .pill-bg { fill: #2a2f3a; }
+#bo-add[data-theme="dark"]:not([data-example]) .pill-house .pill-bg, #bo-add[data-theme="dark"][data-example="house"] .pill-house .pill-bg, #bo-add[data-theme="dark"][data-example="llm"] .pill-llm .pill-bg, #bo-add[data-theme="dark"][data-example="ts"] .pill-ts .pill-bg, #bo-add[data-theme="dark"][data-example="bci"] .pill-bci .pill-bg { fill: #e6e8ec; stroke: #e6e8ec; }
+#bo-add[data-theme="dark"]:not([data-example]) .pill-house .pill-lab, #bo-add[data-theme="dark"][data-example="house"] .pill-house .pill-lab, #bo-add[data-theme="dark"][data-example="llm"] .pill-llm .pill-lab, #bo-add[data-theme="dark"][data-example="ts"] .pill-ts .pill-lab, #bo-add[data-theme="dark"][data-example="bci"] .pill-bci .pill-lab { fill: #14181e; }
 @media (prefers-color-scheme: dark) {
-svg:not([data-theme="light"]) .ttl, svg:not([data-theme="light"]) .card, svg:not([data-theme="light"]) .pill, svg:not([data-theme="light"]) .fixed { fill: #e6e8ec; }
-svg:not([data-theme="light"]) .run { fill: #7fa8ee; }
-svg:not([data-theme="light"]) .barout { fill: #e6e8ec; }
-svg:not([data-theme="light"]) .sealed { fill: #7fa8ee; }
+#bo-add:not([data-theme="light"]) .ttl, #bo-add:not([data-theme="light"]) .card, #bo-add:not([data-theme="light"]) .pill, #bo-add:not([data-theme="light"]) .fixed { fill: #e6e8ec; }
+#bo-add:not([data-theme="light"]) .run { fill: #7fa8ee; }
+#bo-add:not([data-theme="light"]) .barout { fill: #e6e8ec; }
+#bo-add:not([data-theme="light"]) .sealed { fill: #7fa8ee; }
 
-svg:not([data-theme="light"]) .inbox, svg:not([data-theme="light"]) .legend, svg:not([data-theme="light"]) .barlab { fill: #c3c8d0; }
-svg:not([data-theme="light"]) .card.hl, svg:not([data-theme="light"]) .barlab.hl { fill: #3db36f; }
-svg:not([data-theme="light"]) .card.dt, svg:not([data-theme="light"]) .legend.dt { fill: #5b8fe6; }
-svg:not([data-theme="light"]) .pill-bg { fill: #20242c; stroke: #4a505c; }
-svg:not([data-theme="light"]) .pill-lab { fill: #c3c8d0; }
-svg:not([data-theme="light"]) .pill-btn:hover .pill-bg { fill: #2a2f3a; }
-svg:not([data-theme="light"]):not([data-example]) .pill-house .pill-bg, svg:not([data-theme="light"])[data-example="house"] .pill-house .pill-bg,
-svg:not([data-theme="light"])[data-example="llm"] .pill-llm .pill-bg, svg:not([data-theme="light"])[data-example="ts"] .pill-ts .pill-bg, svg:not([data-theme="light"])[data-example="bci"] .pill-bci .pill-bg { fill: #e6e8ec; stroke: #e6e8ec; }
-svg:not([data-theme="light"]):not([data-example]) .pill-house .pill-lab, svg:not([data-theme="light"])[data-example="house"] .pill-house .pill-lab,
-svg:not([data-theme="light"])[data-example="llm"] .pill-llm .pill-lab, svg:not([data-theme="light"])[data-example="ts"] .pill-ts .pill-lab, svg:not([data-theme="light"])[data-example="bci"] .pill-bci .pill-lab { fill: #14181e; }
+#bo-add:not([data-theme="light"]) .inbox, #bo-add:not([data-theme="light"]) .legend, #bo-add:not([data-theme="light"]) .barlab { fill: #c3c8d0; }
+#bo-add:not([data-theme="light"]) .card.hl, #bo-add:not([data-theme="light"]) .barlab.hl { fill: #3db36f; }
+#bo-add:not([data-theme="light"]) .card.dt, #bo-add:not([data-theme="light"]) .legend.dt { fill: #5b8fe6; }
+#bo-add:not([data-theme="light"]) .pill-bg { fill: #20242c; stroke: #4a505c; }
+#bo-add:not([data-theme="light"]) .pill-lab { fill: #c3c8d0; }
+#bo-add:not([data-theme="light"]) .pill-btn:hover .pill-bg { fill: #2a2f3a; }
+#bo-add:not([data-theme="light"]):not([data-example]) .pill-house .pill-bg, #bo-add:not([data-theme="light"])[data-example="house"] .pill-house .pill-bg, #bo-add:not([data-theme="light"])[data-example="llm"] .pill-llm .pill-bg, #bo-add:not([data-theme="light"])[data-example="ts"] .pill-ts .pill-bg, #bo-add:not([data-theme="light"])[data-example="bci"] .pill-bci .pill-bg { fill: #e6e8ec; stroke: #e6e8ec; }
+#bo-add:not([data-theme="light"]):not([data-example]) .pill-house .pill-lab, #bo-add:not([data-theme="light"])[data-example="house"] .pill-house .pill-lab, #bo-add:not([data-theme="light"])[data-example="llm"] .pill-llm .pill-lab, #bo-add:not([data-theme="light"])[data-example="ts"] .pill-ts .pill-lab, #bo-add:not([data-theme="light"])[data-example="bci"] .pill-bci .pill-lab { fill: #14181e; }
 }
 </style>
 <marker id="mgr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9aa1ab"/></marker>
@@ -175,29 +167,12 @@ svg:not([data-theme="light"])[data-example="llm"] .pill-llm .pill-lab, svg:not([
 <marker id="mk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker>
 <marker id="m0" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e8601a"/></marker><marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0b7a3e"/></marker><marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2a5caa"/></marker>
 </defs>
-<rect class="bg" width="1200" height="580" fill="#ffffff"/>
+<rect class="bg" width="1200" height="550" fill="#ffffff"/>
 <text x="600" y="40" class="ttl" text-anchor="middle">Compare methods on your data. Or add your own method.</text>
-<g class="pill-btn pill-house" data-key="house"><title>Show the house prices benchmark</title>
-<rect x="368" y="62" width="128" height="28" rx="14" class="pill-bg"/>
-<text x="432" y="81" class="pill-lab" text-anchor="middle">House prices</text>
-</g>
-<g class="pill-btn pill-llm" data-key="llm"><title>Show the llm training benchmark</title>
-<rect x="504" y="62" width="128" height="28" rx="14" class="pill-bg"/>
-<text x="568" y="81" class="pill-lab" text-anchor="middle">LLM training</text>
-</g>
-<g class="pill-btn pill-ts" data-key="ts"><title>Show the time series benchmark</title>
-<rect x="640" y="62" width="128" height="28" rx="14" class="pill-bg"/>
-<text x="704" y="81" class="pill-lab" text-anchor="middle">Time series</text>
-</g>
-<g class="pill-btn pill-bci" data-key="bci"><title>Show the neural interfaces benchmark</title>
-<rect x="776" y="62" width="128" height="28" rx="14" class="pill-bg"/>
-<text x="840" y="81" class="pill-lab" text-anchor="middle">Neural interfaces</text>
-</g>
-<text x="358" y="81" class="exlab" text-anchor="end">Examples:</text>
-<text x="175" y="120" class="step" text-anchor="middle">Start with an existing benchmark</text>
-<text x="600" y="120" class="step" text-anchor="middle">Benchopt runs each method</text>
-<text x="1020" y="120" class="step" text-anchor="middle">Compare the results</text>
-<g transform="translate(0,34)">
+<text x="175" y="86" class="step" text-anchor="middle">Start with an existing benchmark</text>
+<text x="600" y="86" class="step" text-anchor="middle">Benchopt runs each method</text>
+<text x="1020" y="86" class="step" text-anchor="middle">Compare the results</text>
+<g transform="translate(0,0)">
 <rect x="40" y="140" width="270" height="70" rx="14" fill="#ffffff" stroke="#9aa1ab" stroke-width="2"/>
 <path d="M95.3,175.0 L96.4,175.4 L97.0,175.8 L97.0,176.2 L96.9,176.6 L96.9,177.0 L96.8,177.4 L96.7,177.7 L96.7,178.1 L96.6,178.5 L96.5,178.9 L96.4,179.3 L96.3,179.7 L96.1,180.0 L95.4,180.2 L94.3,180.1 L93.2,180.0 L92.6,180.1 L92.4,180.3 L92.3,180.6 L92.1,180.9 L92.0,181.1 L91.8,181.4 L91.6,181.7 L91.4,181.9 L91.3,182.1 L91.1,182.4 L90.9,182.6 L90.7,182.9 L91.0,183.6 L91.5,184.6 L92.0,185.6 L92.0,186.2 L91.7,186.4 L91.4,186.7 L91.1,186.9 L90.8,187.2 L90.4,187.4 L90.1,187.6 L89.8,187.8 L89.4,188.0 L89.1,188.2 L88.7,188.4 L88.4,188.6 L87.7,188.0 L87.0,187.2 L86.3,186.3 L85.8,186.0 L85.6,186.1 L85.3,186.2 L85.0,186.3 L84.7,186.4 L84.4,186.5 L84.1,186.5 L83.8,186.6 L83.5,186.6 L83.2,186.6 L82.8,186.7 L82.5,186.7 L82.2,187.6 L81.9,188.6 L81.5,189.6 L81.1,190.0 L80.7,189.9 L80.3,189.9 L79.9,189.9 L79.5,189.8 L79.2,189.7 L78.8,189.6 L78.4,189.6 L78.0,189.5 L77.6,189.3 L77.3,189.2 L76.9,189.1 L76.9,188.1 L76.9,187.0 L77.0,185.9 L76.9,185.5 L76.6,185.4 L76.3,185.2 L76.1,185.1 L75.8,184.9 L75.5,184.8 L75.3,184.6 L75.0,184.4 L74.8,184.2 L74.6,184.0 L74.3,183.8 L74.1,183.6 L73.2,184.1 L72.2,184.6 L71.2,185.1 L70.8,184.9 L70.5,184.6 L70.2,184.3 L70.0,184.0 L69.8,183.7 L69.5,183.4 L69.3,183.0 L69.1,182.7 L68.9,182.4 L68.7,182.0 L68.6,181.7 L68.4,181.3 L69.2,180.5 L70.0,179.8 L70.9,179.1 L70.9,178.8 L70.8,178.5 L70.7,178.2 L70.7,177.9 L70.6,177.6 L70.5,177.3 L70.5,177.0 L70.4,176.7 L70.4,176.4 L70.3,176.1 L70.3,175.8 L70.2,175.5 L69.2,175.2 L68.1,174.8 L67.1,174.4 L67.0,174.0 L67.1,173.6 L67.1,173.2 L67.2,172.8 L67.2,172.4 L67.3,172.1 L67.4,171.7 L67.5,171.3 L67.6,170.9 L67.7,170.5 L67.8,170.2 L68.1,169.8 L69.2,169.9 L70.3,169.9 L71.3,170.1 L71.5,169.8 L71.7,169.5 L71.8,169.3 L72.0,169.0 L72.1,168.7 L72.3,168.5 L72.5,168.2 L72.6,168.0 L72.8,167.7 L73.0,167.5 L73.2,167.3 L73.3,166.9 L72.7,165.9 L72.3,164.9 L71.9,164.0 L72.2,163.7 L72.5,163.4 L72.8,163.2 L73.1,162.9 L73.4,162.7 L73.7,162.5 L74.0,162.3 L74.4,162.1 L74.7,161.9 L75.1,161.7 L75.4,161.5 L75.9,161.6 L76.7,162.4 L77.4,163.2 L78.0,164.0 L78.3,163.9 L78.6,163.8 L78.9,163.7 L79.2,163.6 L79.5,163.6 L79.8,163.5 L80.1,163.5 L80.4,163.4 L80.7,163.4 L81.0,163.3 L81.3,163.3 L81.6,162.9 L81.9,161.9 L82.3,160.9 L82.7,160.0 L83.1,160.0 L83.5,160.1 L83.9,160.1 L84.3,160.2 L84.6,160.2 L85.0,160.3 L85.4,160.4 L85.8,160.5 L86.2,160.6 L86.6,160.7 L86.9,160.8 L87.2,161.4 L87.1,162.5 L87.0,163.5 L87.0,164.4 L87.3,164.6 L87.5,164.7 L87.8,164.8 L88.1,165.0 L88.3,165.2 L88.6,165.3 L88.8,165.5 L89.1,165.7 L89.3,165.9 L89.6,166.1 L89.8,166.3 L90.4,166.1 L91.3,165.6 L92.3,165.2 L93.1,164.9 L93.4,165.2 L93.6,165.5 L93.9,165.8 L94.1,166.2 L94.3,166.5 L94.6,166.8 L94.8,167.1 L95.0,167.5 L95.2,167.8 L95.4,168.2 L95.5,168.5 L95.2,169.1 L94.4,169.8 L93.6,170.5 L93.0,171.1 L93.1,171.4 L93.2,171.7 L93.3,172.0 L93.4,172.3 L93.4,172.6 L93.5,172.9 L93.6,173.2 L93.6,173.5 L93.6,173.8 L93.7,174.1 L93.7,174.4 L94.3,174.7 L95.3,175.0Z" fill="#9aa1ab"/>
 <circle cx="82.0" cy="175.0" r="6.3" fill="#ffffff"/><circle cx="82.0" cy="175.0" r="3.6" fill="#9aa1ab"/>

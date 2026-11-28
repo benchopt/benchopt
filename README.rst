@@ -2,19 +2,16 @@
    :width: 350
    :align: center
 
-**Compare methods fairly, on benchmarks you can share.**
-*For AI and optimization: same data, same metrics, every method.*
+**Compare machine learning and optimization methods side by side.**
+*Same data, same metrics, every method.*
 
 ----
 
 |Test Status| |codecov| |Documentation| |Python 3.10+| |install-per-months| |discord| |SWH|
 
-You have datasets, a way to score results, and a few methods to compare.
-``Benchopt`` makes that comparison easy: write the **datasets** and the
-**evaluation** once, plug in the **methods** (called *solvers*), and every
-result is scored the same way. The comparison is fairer by design, and
-benchopt provides the tools to run it efficiently, from your laptop to a
-cluster.
+Start with an existing benchmark and add your method in one file.
+``Benchopt`` runs it alongside the other methods, plots the results, and lets
+others rerun the comparison with their own data.
 
 .. image:: https://raw.githubusercontent.com/benchopt/benchopt/main/doc/_static/benchopt_overview.svg
    :width: 100%

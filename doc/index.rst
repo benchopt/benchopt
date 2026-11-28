@@ -4,19 +4,49 @@
 **Compare machine learning and optimization methods side by side.**
 *Same data, same metrics, every method.*
 
-Benchopt runs each method on the same data, scores it with the same metrics,
-and plots the results. Start from an existing benchmark and add your method in
-one file, or turn the protocol of a paper into a benchmark that others can
-rerun and extend. Your coding agent can do most of the work.
+Start with an existing benchmark and add your method in one file. Benchopt
+runs it alongside the other methods, plots the results, and lets others rerun
+the comparison with their own data.
 
-:ref:`See a comparison <featured_benchmarks>` · :ref:`Run your first benchmark <get_started>`
+:ref:`Browse benchmarks <featured_benchmarks>` · :ref:`Run your first benchmark <get_started>`
+
+.. tab-set::
+    :class: example-tabs
+
+    .. tab-item:: House prices
+        :sync: house
+
+        Which method predicts house prices with the smallest error?
+        `See the benchmark <https://github.com/benchopt/benchmark_house_prices>`_.
+
+    .. tab-item:: LLM training
+        :sync: llm
+
+        Which optimizer trains a small GPT to the lowest loss?
+        `See the benchmark <https://github.com/benchopt/benchmark_nanogpt>`_.
+
+    .. tab-item:: Time series
+        :sync: ts
+
+        Which foundation model forecasts time series best?
+        `See the benchmark <https://github.com/benchopt/benchmark_tsfm>`_.
+
+    .. tab-item:: Neural decoding challenge
+        :sync: bci
+
+        Which submission predicts hand pose from wrist EMG best, on sealed users?
+        `See the challenge <https://www.codabench.org/competitions/18482/>`_.
 
 .. raw:: html
 
-   <object class="benchopt-figure benchopt-add" data="_static/benchopt_add_method.svg"
-           type="image/svg+xml"
-           aria-label="Add your method or your data to an existing benchmark: benchopt runs every method with the same data and metric, and shows how they compare.">
-   </object>
+   <div class="benchopt-add" aria-label="Add your method or your data to an existing benchmark: benchopt runs every method with the same data and metric, and shows how they compare.">
+
+.. raw:: html
+   :file: _static/benchopt_add_method.svg
+
+.. raw:: html
+
+   </div>
 
 
 One benchmark, three uses
@@ -28,7 +58,7 @@ One benchmark, three uses
     .. tab-item:: :octicon:`person` Compare my method
         :sync: research
 
-        Pick the experimental protocol of a paper, turn it into a reproducible
+        Pick the experiments of a paper, turn them into a reproducible
         benchmark (typically with your coding agent), then add the missing
         baselines, your method, or the use cases you think matter. You get
         figures for your paper and results others can rerun.

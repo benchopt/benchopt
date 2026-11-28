@@ -70,6 +70,10 @@ Create your own benchmark
    `ML benchmarks <https://github.com/benchopt/template_benchmark_ml>`_ |
    `Optimization benchmarks <https://github.com/benchopt/template_benchmark>`_.
 
+   A coding agent can do most of this work, for instance turning the
+   experiments of a paper into a benchmark: run ``benchopt sync-skills`` in the
+   benchmark folder to teach it how benchopt works (see :ref:`agent_skills`).
+
 
 Key features
 ~~~~~~~~~~~~

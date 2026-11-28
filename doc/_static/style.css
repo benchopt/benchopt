@@ -173,7 +173,10 @@ p.overview-hint {
     margin-top: -0.8rem;
 }
 
-object.benchopt-add {
-    aspect-ratio: 1200 / 580;
-    margin-top: 0.5rem;
+div.benchopt-add svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 1200px;
+    margin: 0.5rem auto 1.5rem;
 }

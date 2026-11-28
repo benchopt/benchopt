@@ -58,29 +58,6 @@ function initFigure(obj) {
     });
   });
 
-  if (obj.classList.contains("benchopt-add")) {
-    // The pills in the figure choose the benchmark it shows.
-    const keys = ["house", "llm", "ts", "bci"];
-    const show = (key) => svg.setAttribute("data-example", key);
-    // On first view, show each example in turn; any interaction stops it.
-    let demo = null;
-    const stop = () => { clearTimeout(demo); demo = null; };
-    const step = (i) => {
-      show(keys[i % keys.length]);
-      if (i < keys.length) demo = setTimeout(() => step(i + 1), 2600);
-    };
-    svg.querySelectorAll(".pill-btn").forEach((pill) => {
-      pill.addEventListener("click", () => { stop(); show(pill.dataset.key); });
-    });
-    new IntersectionObserver((entries, observer) => {
-      if (entries[0].isIntersecting) {
-        observer.disconnect();
-        demo = setTimeout(() => step(1), 2600);
-      }
-    }, {threshold: 0.6}).observe(obj);
-    ["pointerdown", "mouseover"].forEach((ev) => svg.addEventListener(ev, stop));
-    return;
-  }
   if (!obj.classList.contains("benchopt-overview")) return;
 
   // The figure highlights the selected goal tab once the reader interacts.
@@ -132,7 +109,43 @@ function initFigure(obj) {
     goal?.addEventListener("pointerup", (e) => { if (e.pointerType === "touch") select(); });
   });
 }
+// The inline example figure: the tabs above it choose the benchmark it shows
+function initExampleFigure() {
+  const svg = document.getElementById("bo-add");
+  const tabs = document.querySelector(".example-tabs");
+  if (!svg || !tabs) return;
+  const html = document.documentElement;
+  const setTheme = () => svg.setAttribute("data-theme", html.dataset.theme || "light");
+  setTheme();
+  new MutationObserver(setTheme).observe(html, {attributes: true, attributeFilter: ["data-theme"]});
+
+  const keys = ["house", "llm", "ts", "bci"];
+  const inputs = [...tabs.querySelectorAll(":scope > input")];
+  const show = () => svg.setAttribute("data-example", keys[inputs.findIndex(x => x.checked)]);
+  show();
+  tabs.addEventListener("change", show);
+  // On first view, show each example in turn; any interaction stops it.
+  let demo = null;
+  const stop = () => { clearTimeout(demo); demo = null; };
+  const step = (i) => {
+    inputs[i % inputs.length].checked = true;
+    show();
+    if (i < inputs.length) demo = setTimeout(() => step(i + 1), 2600);
+  };
+  new IntersectionObserver((entries, observer) => {
+    if (entries[0].isIntersecting) {
+      observer.disconnect();
+      demo = setTimeout(() => step(1), 2600);
+    }
+  }, {threshold: 0.6}).observe(svg);
+  ["pointerdown", "mouseover", "keydown"].forEach((ev) => {
+    svg.addEventListener(ev, stop);
+    tabs.addEventListener(ev, stop);
+  });
+}
+
 window.addEventListener("load", function() {
+  initExampleFigure();
   for (const obj of document.querySelectorAll("object.benchopt-figure")) {
     initFigure(obj);
     obj.addEventListener("load", () => initFigure(obj));
