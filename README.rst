@@ -9,13 +9,17 @@
 
 |Test Status| |codecov| |Documentation| |Python 3.10+| |install-per-months| |discord| |SWH|
 
-To compare a new method fairly, you first code the data loading and the
-evaluation, hoping they match what others used, then re-implement the
-baselines. ``Benchopt`` makes this a shared benchmark: add your method in one file and
-it runs next to every other method, on the same data and metrics. If you build
-the benchmark, your evaluation becomes the reference others reuse: new methods
-and datasets get added to it, and anyone can rerun the full comparison.
-Your coding agent can do most of the work.
+Comparing a new method with published results often means rebuilding
+baselines and piecing together how earlier work loaded the data and scored each
+method.
+
+With Benchopt, you can start from an existing benchmark and add your method in
+one file. Benchopt runs it alongside the baselines on the same data, scores
+every method the same way, and plots the results.
+
+You can also build a benchmark others can extend. Define the evaluation once.
+Other researchers can add methods and datasets, rerun the comparison, and use
+the same evaluation in their own work.
 
 .. image:: https://raw.githubusercontent.com/benchopt/benchopt/main/doc/_static/benchopt_overview.svg
    :width: 100%
