@@ -4,10 +4,12 @@
 **Compare AI and optimization methods side by side.**
 *Same data, same metrics, every method.*
 
-Comparing a new method fairly usually means re-implementing baselines,
-rerunning their code, and hoping the evaluation matches. With benchopt, you add
-your method to an existing benchmark in one file: it runs next to every other
-method, on the same data and metrics, and anyone can rerun the comparison.
+To compare a new method fairly, you first code the data loading and the
+evaluation, hoping they match what others used, then re-implement the
+baselines. Benchopt makes this a shared benchmark: add your method in one file and
+it runs next to every other method, on the same data and metrics. If you build
+the benchmark, your evaluation becomes the reference others reuse: new methods
+and datasets get added to it, and anyone can rerun the full comparison.
 Your coding agent can do most of the work.
 
 :ref:`Browse benchmarks <featured_benchmarks>` · :ref:`Run your first benchmark <get_started>`
