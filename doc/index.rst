@@ -61,8 +61,7 @@ the same evaluation in their own work.
    </div>
 
 
-Whatever your goal below, start from something that exists. If your topic
-has no benchopt benchmark yet, pick an existing comparison, typically the
+If your topic has no benchopt benchmark yet, pick an existing comparison, typically the
 experiments of a previous paper, and ask your coding agent to turn it into a
 test bed for your new methods. An existing benchmark suite can also be reused
 as is: a benchopt repository calls its data loading and scoring, and runs it.
