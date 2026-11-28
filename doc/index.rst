@@ -61,11 +61,13 @@ the same evaluation in their own work.
    </div>
 
 
-Working on a topic with no benchmark yet? Pick an existing comparison,
-typically the experiments of a previous paper, and ask your coding agent to
-turn it into a benchopt benchmark: a test bed for your new methods.
-``benchopt sync-skills`` teaches it how benchopt works, and the templates
-(`ML <https://github.com/benchopt/template_benchmark_ml>`_ or
+Whatever your goal below, start from something that exists. If your topic
+has no benchopt benchmark yet, pick an existing comparison, typically the
+experiments of a previous paper, and ask your coding agent to turn it into a
+test bed for your new methods. An existing benchmark suite can also be reused
+as is: a benchopt repository calls its data loading and scoring, and runs it.
+``benchopt sync-skills`` teaches your agent how benchopt works, and the
+templates (`ML <https://github.com/benchopt/template_benchmark_ml>`_ or
 `optimization <https://github.com/benchopt/template_benchmark>`_) give it a
 starting point.
 
@@ -79,10 +81,9 @@ One benchmark, three uses
     .. tab-item:: :octicon:`person` Compare my method
         :sync: research
 
-        Pick the experiments of a paper, turn them into a reproducible
-        benchmark (typically with your coding agent), then add the missing
-        baselines, your method, or the use cases you think matter. You get
-        figures for your paper and results others can rerun.
+        Compare your method with the baselines on the same data and metrics,
+        add the use cases you think matter, and get figures for your paper and
+        results others can rerun.
 
         **Example:** the `simulated benchmark
         <https://github.com/soda-inria/crossing-the-validation-crisis/tree/main/simulated>`_
