@@ -55,11 +55,13 @@ Your coding agent can do most of the work.
    </div>
 
 
-No benchmark for your problem yet? Start from a template
+Working on a topic with no benchmark yet? Pick an existing comparison,
+typically the experiments of a previous paper, and ask your coding agent to
+turn it into a benchopt benchmark: a test bed for your new methods.
+``benchopt sync-skills`` teaches it how benchopt works, and the templates
 (`ML <https://github.com/benchopt/template_benchmark_ml>`_ or
-`optimization <https://github.com/benchopt/template_benchmark>`_), or ask your
-coding agent to turn the experiments of a paper into one:
-``benchopt sync-skills`` teaches it how benchopt works.
+`optimization <https://github.com/benchopt/template_benchmark>`_) give it a
+starting point.
 
 
 One benchmark, three uses
