@@ -6,9 +6,19 @@
 
 Start with an existing benchmark and add your method in one file. Benchopt
 runs it alongside the other methods, plots the results, and lets others rerun
-the comparison with their own data.
+the comparison with their own data. Your coding agent can do most of the work.
+
+No benchmark for your problem yet? Start from a template
+(`ML <https://github.com/benchopt/template_benchmark_ml>`_ or
+`optimization <https://github.com/benchopt/template_benchmark>`_), or ask your
+coding agent to turn the experiments of a paper into one:
+``benchopt sync-skills`` teaches it how benchopt works.
 
 :ref:`Browse benchmarks <featured_benchmarks>` · :ref:`Run your first benchmark <get_started>`
+
+.. raw:: html
+
+   <p class="benchopt-add-title">Compare methods on your data. Or add your own method.</p>
 
 .. tab-set::
     :class: example-tabs
@@ -31,11 +41,11 @@ the comparison with their own data.
         Which foundation model forecasts time series best?
         `See the benchmark <https://github.com/benchopt/benchmark_tsfm>`_.
 
-    .. tab-item:: Neural decoding challenge
+    .. tab-item:: EEG/EMG challenge
         :sync: bci
 
         Which submission predicts hand pose from wrist EMG best, on sealed users?
-        `See the challenge <https://www.codabench.org/competitions/18482/>`_.
+        `See the challenge <https://neural-interfaces26.github.io/>`_.
 
 .. raw:: html
 

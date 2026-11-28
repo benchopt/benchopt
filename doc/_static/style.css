@@ -180,3 +180,63 @@ div.benchopt-add svg {
     max-width: 1200px;
     margin: 0.5rem auto 1.5rem;
 }
+
+/* Example switch above the landing figure: pills tied to the figure */
+p.benchopt-add-title {
+    text-align: center;
+    font-weight: 600;
+    font-size: 1.25rem;
+    margin: 1.5rem 0 0.5rem;
+}
+.sd-tab-set.example-tabs {
+    justify-content: center;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+}
+.sd-tab-set.example-tabs::before {
+    content: "Examples:";
+    color: var(--pst-color-text-muted);
+    font-size: 0.9rem;
+    margin-right: 0.2rem;
+}
+.sd-tab-set.example-tabs > label {
+    border: 1.5px solid var(--pst-color-border);
+    border-radius: 999px;
+    padding: 0.2rem 0.95rem;
+    margin: 0;
+    line-height: 1.6;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--pst-color-text-base);
+    background: var(--pst-color-background);
+    transition: background-color 150ms, color 150ms;
+}
+.sd-tab-set.example-tabs > label:hover {
+    background: var(--pst-color-surface);
+    color: var(--pst-color-text-base);
+}
+.sd-tab-set.example-tabs > input:checked + label {
+    border-radius: 999px;
+    border-width: 1.5px;
+    padding: 0.2rem 0.95rem;
+    background: var(--pst-color-text-base);
+    border-color: var(--pst-color-text-base);
+    color: var(--pst-color-background);
+}
+.sd-tab-set.example-tabs > input:focus-visible + label {
+    outline: 2px solid var(--pst-color-primary);
+    outline-offset: 2px;
+}
+.sd-tab-set.example-tabs > .sd-tab-content {
+    background: transparent;
+    box-shadow: none;
+    border: none;
+    text-align: center;
+    font-size: 0.88rem;
+    color: var(--pst-color-text-muted);
+    padding: 0.4rem 0 0;
+}
+.sd-tab-set.example-tabs > .sd-tab-content p {
+    margin: 0;
+}
