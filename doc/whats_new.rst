@@ -107,10 +107,10 @@ PLOT
   ``marker_size``. By `Thomas Moreau`_ (:gh:`1052`)
 
 - Traces of custom ``scatter`` plots can have ``tags``, and solvers sharing
-  a base name are tagged with it. In the sidebar of the HTML report, a group
-  of traces is selected by typing tags or solver names, to label, highlight
-  or hide them, and views save it. The plot metadata can set the default
-  group with ``highlight``. Hovering a legend item highlights its trace.
+  a base name are tagged with it. In the sidebar of the HTML report, traces
+  are selected by typing tags or solver names, to show or hide, label or
+  dim them, and views save these choices. The plot metadata sets the traces
+  labelled by default with ``highlight``. Hovering a legend item highlights its trace.
   By `Thomas Moreau`_ (:gh:`1061`)
 
 - The "Suboptimal Curve" and "Relative Curve" toggles are replaced by a

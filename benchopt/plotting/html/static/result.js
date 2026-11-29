@@ -20,8 +20,8 @@ const UNDEFINED_COLOR = 'rgba(0.8627, 0.8627, 0.8627)'
  *   - scale (string)
  *   - with_quantiles (boolean)
  *   - hidden_curves (array)
- *   - group (array of terms), group_label and group_highlight (booleans),
- *     the plot's default `highlight` if unset
+ *   - group (array of terms selecting curves)
+ *   - labelled_curves, dimmed_curves (arrays, the plot's default if unset)
  * ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
  */
 
@@ -100,8 +100,8 @@ const config_mapping = {
   'with_quantiles': 'change_shades',
   'hidden_curves': '',
   'group': '',
-  'group_label': '',
-  'group_highlight': '',
+  'labelled_curves': '',
+  'dimmed_curves': '',
 };
 
 /*
@@ -347,16 +347,14 @@ const getPlotData = () => {
 const getScatterData = () => {
   // create a list of object to plot in plotly
   const curves = [];
-  const terms = groupTerms();
+  const labelled = labelledCurves();
+  const dimmed = dimmedCurves();
 
   getPlotData().data.forEach(curveData => {
     label = curveData.label;
     y = curveData.y;
-    // Curves in the group get their label next to their last point, the
-    // others are dimmed. Curves tagged 'all' are never dimmed nor labelled.
-    const always = (curveData.tags ?? []).includes('all');
-    const grouped = inGroup(curveData, terms);
-    const tagged = grouped && groupLabel();
+    // Labelled curves get their label next to their last point.
+    const tagged = labelled.includes(label);
     if ("y_low" in curveData && "y_high" in curveData && state().with_quantiles) {
       y_low = curveData.y_low;
       y_high = curveData.y_high;
@@ -371,7 +369,7 @@ const getScatterData = () => {
       mode: tagged ? 'lines+markers+text' : 'lines+markers',
       text: tagged ? curveData.x.map((_, i) => i === curveData.x.length - 1 ? label : '') : undefined,
       textposition: 'top right',
-      opacity: groupHighlight() && terms.length && !grouped && !always ? 0.3 : 1,
+      opacity: dimmed.includes(label) ? 0.3 : 1,
       line: {
         color: curveData.color,
       },
@@ -556,7 +554,7 @@ const saveView = () => {
   }
   if (isChart('scatter')) {
     Object.assign(config, {
-      group: groupTerms(), group_label: groupLabel(), group_highlight: groupHighlight()
+      labelled_curves: labelledCurves(), dimmed_curves: dimmedCurves()
     });
   }
 
@@ -1219,13 +1217,25 @@ const isChart = chart => {
 
 const isVisible = curve => !state().hidden_curves.includes(curve);
 
-// The legend group: a list of terms, each a tag, a solver name or part of
-// one, and whether to label and highlight its curves. A plot sets the default
-// group with its `highlight` metadata, a tag or a list of tags.
-const GROUP_KEYS = ['group', 'group_label', 'group_highlight'];
-const groupTerms = () => state().group ?? [getPlotData().highlight ?? []].flat();
-const groupLabel = () => state().group_label ?? true;
-const groupHighlight = () => state().group_highlight ?? true;
+// The selection: a list of terms, each a tag, a solver name or part of one.
+// The actions stamp the selected curves as labelled, dimmed or hidden. By
+// default, the curves matching the plot's `highlight` metadata, a term or a
+// list of terms, are labelled and the others are dimmed.
+const GROUP_KEYS = ['group', 'labelled_curves', 'dimmed_curves'];
+const groupTerms = () => state().group ?? [];
+// Curves tagged 'all', e.g. reference lines, are never selected nor stamped.
+const groupCurves = () => getCurves().filter(c => !(data(c).tags ?? []).includes('all'));
+const selectedCurves = (terms = groupTerms()) => groupCurves().filter(
+  curve => !terms.length || inGroup(data(curve), terms)
+);
+const defaultLabelled = () => {
+  const terms = [getPlotData().highlight ?? []].flat();
+  return terms.length ? selectedCurves(terms) : [];
+};
+const labelledCurves = () => state().labelled_curves ?? defaultLabelled();
+const dimmedCurves = () => state().dimmed_curves ?? (
+  getPlotData().highlight ? groupCurves().filter(c => !defaultLabelled().includes(c)) : []
+);
 
 // A curve is in the group if a term is one of its tags, its label, or part of
 // its label for a term that is neither a tag nor a label, ignoring case. The
@@ -2091,17 +2101,17 @@ const renderLegend = () => {
 
   legend.innerHTML = '';
 
-  // The curves of the group first, then the others, and the hidden ones last.
-  // Curves tagged 'all', e.g. reference lines, are not in the legend.
-  const terms = groupTerms();
-  const rank = curve => !isVisible(curve) ? 2
-    : terms.length && !inGroup(data(curve), terms) ? 1 : 0;
-  const curves = getCurves().filter(c => !(data(c).tags ?? []).includes('all'));
-  curves.sort((a, b) => rank(a) - rank(b)).forEach(curve => {
+  // Labelled curves first, then the others, the dimmed and the hidden ones
+  // last. Curves tagged 'all', e.g. reference lines, are not in the legend.
+  const labelled = labelledCurves();
+  const dimmed = dimmedCurves();
+  const rank = curve => !isVisible(curve) ? 3 : dimmed.includes(curve) ? 2
+    : labelled.includes(curve) ? 0 : 1;
+  groupCurves().sort((a, b) => rank(a) - rank(b)).forEach(curve => {
     const curve_data = data(curve);
     const item = createLegendItem(curve, curve_data.color, curve_data.marker % N_SYMBOLS);
-    // The curves of the group are marked with a left border.
-    if (rank(curve) === 0 && terms.length && inGroup(curve_data, terms)) {
+    // The labelled curves are marked with a left border.
+    if (labelled.includes(curve)) {
       item.style.borderLeft = '4px solid #2563eb';
     }
     legend.appendChild(item);
@@ -2110,8 +2120,7 @@ const renderLegend = () => {
   // The group in the legend header, a link to edit it in the sidebar.
   const summary = document.getElementById('legend_group_summary');
   summary.innerHTML = '';
-  if (terms.length) {
-    const n = getCurves().filter(curve => inGroup(data(curve), terms)).length;
+  if (labelled.length) {
     const edit = document.createElement('a');
     edit.href = '#';
     edit.textContent = 'edit';
@@ -2122,13 +2131,13 @@ const renderLegend = () => {
       groupInputRefocus = true;
       renderGroupSelector();
     });
-    // The same blue edge as the legend items of the group.
+    // The same blue edge as the labelled legend items.
     const swatch = document.createElement('span');
     Object.assign(swatch.style, {
       display: 'inline-block', width: '4px', height: '1em', borderRadius: '2px',
       background: '#2563eb', verticalAlign: '-0.15em', marginRight: '0.4rem',
     });
-    summary.append(swatch, `Group: ${terms.join(', ')} · ${n} solvers (`, edit, ')');
+    summary.append(swatch, `${labelled.length} labelled (`, edit, ')');
   }
 
   // Width drag handle (the height follows from how the items wrap). Appended
@@ -2175,24 +2184,17 @@ const renderGroupSelector = () => {
   const setTerms = group => setState({group});
   // From the keyboard or the suggestions, keep typing after the re-render.
   const typeTerms = group => { groupInputRefocus = true; setTerms(group); };
-  // Curves tagged 'all' are in no group and never hidden by the actions.
-  const curvesIn = inside => getCurves().filter(curve => {
-    const curveData = data(curve);
-    return !(curveData.tags ?? []).includes('all')
-      && inGroup(curveData, terms) === inside;
-  });
+  const selected = selectedCurves(terms);
   container.innerHTML = '';
 
   const menu = document.createElement('details');
-  menu.open = groupMenuOpen ?? (getTags().length > 0 || terms.length > 0);
+  menu.open = groupMenuOpen ?? (getTags().length > 0 || Boolean(getPlotData().highlight));
   menu.addEventListener('toggle', () => { groupMenuOpen = menu.open; });
   const summary = styled('summary', {cursor: 'pointer'});
   summary.className = 'text-sm font-medium text-white';
   summary.textContent = 'Groups';
-  if (terms.length) {
-    summary.append(styled('span', {color: '#d1d5db', marginLeft: '0.5rem'},
-                          `${curvesIn(true).length} in group`));
-  }
+  summary.append(styled('span', {color: '#d1d5db', marginLeft: '0.5rem'},
+                        terms.length ? `${selected.length} selected` : 'all selected'));
   menu.appendChild(summary);
   container.appendChild(menu);
 
@@ -2212,7 +2214,7 @@ const renderGroupSelector = () => {
     fontSize: '0.85rem', padding: '0.1rem',
   });
   input.type = 'text';
-  input.placeholder = terms.length ? '' : 'Tag or solver name';
+  input.placeholder = terms.length ? '' : 'Select: tag or solver name';
   box.appendChild(input);
   box.addEventListener('click', () => input.focus());
   wrap.appendChild(box);
@@ -2296,39 +2298,32 @@ const renderGroupSelector = () => {
     }
   });
 
-  // Actions: label and highlight the group, and a menu to hide curves.
+  // Actions: stamp the selected curves, or remove the stamp.
+  const stamp = (key, list, add) => {
+    const rest = list.filter(c => !selected.includes(c));
+    setState({[key]: add ? [...rest, ...selected] : rest});
+  };
   const actions = styled('div', {
-    display: 'flex', alignItems: 'center', marginTop: '0.4rem',
-  });
-  actions.append(
-    pill('Label', () => setState({group_label: !groupLabel()}), groupLabel()),
-    pill('Highlight', () => setState({group_highlight: !groupHighlight()}), groupHighlight()),
-  );
-  const visibility = styled('details', {position: 'relative'});
-  const visSummary = styled('summary', {
-    cursor: 'pointer', fontSize: '0.8rem', color: 'white', listStyle: 'none',
-  }, 'Visibility ▾');
-  const visPanel = styled('div', {
-    position: 'absolute', zIndex: 50, right: 0, background: 'white',
-    borderRadius: '0.375rem', boxShadow: '0 4px 12px rgba(0,0,0,.25)',
-    whiteSpace: 'nowrap', padding: '0.2rem 0',
+    display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.3rem', marginTop: '0.4rem',
   });
   [
-    ['Hide group', () => [...new Set([...state().hidden_curves, ...curvesIn(true)])]],
-    ['Hide others', () => curvesIn(false)],
-    ['Show all', () => []],
-  ].forEach(([text, hidden]) => {
-    const item = styled('div', {
-      padding: '0.2rem 0.8rem', fontSize: '0.85rem', cursor: 'pointer',
-    }, text);
-    item.addEventListener('mouseenter', () => { item.style.background = '#e5e7eb'; });
-    item.addEventListener('mouseleave', () => { item.style.background = ''; });
-    item.addEventListener('click', () => setState({hidden_curves: hidden()}));
-    visPanel.appendChild(item);
+    ['Show', 'Hide', 'hidden_curves', () => state().hidden_curves, false],
+    ['Label', 'Unlabel', 'labelled_curves', labelledCurves, true],
+    ['Dim', 'Undim', 'dimmed_curves', dimmedCurves, true],
+  ].forEach(([on, off, key, list, onAdds]) => {
+    [[on, onAdds], [off, !onAdds]].forEach(([text, add]) => {
+      const button = pill(text, () => stamp(key, list(), add));
+      button.style.marginRight = '0';
+      actions.appendChild(button);
+    });
   });
-  visibility.append(visSummary, visPanel);
-  visibility.style.marginLeft = 'auto';
-  actions.appendChild(visibility);
+  const reset = pill('Reset', () => setState({
+    hidden_curves: [], labelled_curves: undefined, dimmed_curves: undefined,
+  }));
+  reset.style.gridColumn = 'span 2';
+  reset.style.marginRight = '0';
+  reset.title = "Back to the plot's default labels, with no hidden curve";
+  actions.appendChild(reset);
   menu.appendChild(actions);
 
   renderSuggestions();
