@@ -2096,10 +2096,31 @@ const renderLegend = () => {
     : terms.length && !inGroup(data(curve), terms) ? 1 : 0;
   getCurves().sort((a, b) => rank(a) - rank(b)).forEach(curve => {
     const curve_data = data(curve);
-    legend.appendChild(
-      createLegendItem(curve, curve_data.color, curve_data.marker % N_SYMBOLS)
-    );
+    const item = createLegendItem(curve, curve_data.color, curve_data.marker % N_SYMBOLS);
+    // The curves of the group are marked with a left border.
+    if (rank(curve) === 0 && terms.length && inGroup(curve_data, terms)) {
+      item.style.borderLeft = '4px solid #2563eb';
+    }
+    legend.appendChild(item);
   });
+
+  // The group in the legend header, a link to edit it in the sidebar.
+  const summary = document.getElementById('legend_group_summary');
+  summary.innerHTML = '';
+  if (terms.length) {
+    const n = getCurves().filter(curve => inGroup(data(curve), terms)).length;
+    const edit = document.createElement('a');
+    edit.href = '#';
+    edit.textContent = 'edit';
+    edit.className = 'text-blue-600';
+    edit.addEventListener('click', event => {
+      event.preventDefault();
+      groupMenuOpen = true;
+      groupInputRefocus = true;
+      renderGroupSelector();
+    });
+    summary.append(`Group: ${terms.join(', ')} · ${n} solvers (`, edit, ')');
+  }
 
   // Width drag handle (the height follows from how the items wrap). Appended
   // last since the loop above starts from an empty legend.
