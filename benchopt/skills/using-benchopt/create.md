@@ -28,8 +28,12 @@ Get a working scaffold as soon as possible, then grow it:
 - Start with **one or two datasets and one or two methods**, in reduced cases
   (small sizes, a subset of the data, few iterations or epochs) so a full run
   takes seconds to minutes.
-- Start from **one baseline** and check it reproduces the number reported in
-  the paper or the user's code before adding new methods.
+- **Validate the evaluation** before adding new methods: start from one
+  baseline and check it reproduces the number reported in the paper or the
+  user's code. If the evaluation looks unfair (e.g. test data leaking into
+  training or tuning, baselines left untuned, inconsistent splits or
+  metrics), report it to the user and propose changes that give fairer
+  results.
 - Keep the debug run **one command away**: a small debug config (template:
   [`assets/config_run.yml`](./assets/config_run.yml)) and a fast
   `test_config` on the components, so
