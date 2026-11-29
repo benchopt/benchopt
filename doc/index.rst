@@ -81,7 +81,7 @@ One benchmark, three uses
         :sync: research
 
         Compare your method with the baselines on the same data and metrics,
-        add the use cases you think matter, and get figures for your paper and
+        add the datasets you think matter, and get figures for your paper and
         results others can rerun.
 
         **Example:** the `simulated benchmark
@@ -95,13 +95,12 @@ One benchmark, three uses
     .. tab-item:: :octicon:`people` Run a competition
         :sync: competition
 
-        Evaluate the methods submitted by participants, with the same scoring
-        for all. The test data and some methods can stay private, and the
-        results feed a leaderboard.
+        Score every submission with the same code, on hidden test data, and
+        rank them on a leaderboard. Participants run the same benchmark locally
+        before submitting.
 
-        **Example:** the `neural-interfaces 2026 competition
-        <https://github.com/neural-interfaces26/2026-competition>`_, run on
-        Codabench.
+        **Example:** the `EEG/EMG Foundation Challenge 2026
+        <https://neural-interfaces26.github.io/>`_, run on Codabench.
 
         **Start from the** `Codabench template
         <https://github.com/benchopt/template_codabench>`_.
@@ -109,16 +108,19 @@ One benchmark, three uses
     .. tab-item:: :octicon:`organization` Maintain a reference benchmark
         :sync: reference
 
-        Give a consolidated view of a field, across many test cases. The
-        community adds datasets, metrics and methods, and the results are
-        published on a live site.
+        Keep a living comparison for your field: contributors add methods and
+        datasets through pull requests, tests check every change, and results
+        are published online.
 
         **Examples:** `L2-regularized logistic regression
         <https://github.com/benchopt/benchmark_logreg_l2>`_,
         `unsupervised domain adaptation
         <https://github.com/scikit-adaptation/skada-bench>`_.
 
-        **Publish your results:** see :ref:`publish_benchmark`.
+        **Start from a template**
+        (`ML <https://github.com/benchopt/template_benchmark_ml>`_ |
+        `optimization <https://github.com/benchopt/template_benchmark>`_),
+        **then publish results:** see :ref:`publish_benchmark`.
 
 
 Use benchopt
