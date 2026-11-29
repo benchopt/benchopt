@@ -10,6 +10,16 @@ smoke test with a debug config (template:
 [`assets/config_run.yml`](./assets/config_run.yml)), or a
 `benchopt test . --skip-install` to catch early design failures.
 
+## Look for an existing benchmark first
+
+Before creating anything, check whether a benchmark already fits the task and
+its evaluation: in the current repository, in the list at
+https://benchopt.github.io/stable/available_benchmarks.html and the
+`benchopt/benchmark_*` repositories on GitHub, and in the code of the paper the
+user starts from. Reuse it if it fits. When the user already has evaluation
+code, keep their data loading and scoring and call it from the benchmark
+(see *Config and dependencies* below for wrapping external code).
+
 ## Start from a template
 
 Clone/copy **`template_benchmark`** (or **`template_benchmark_ml`** for ML) from

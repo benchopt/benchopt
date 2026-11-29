@@ -38,6 +38,17 @@ which targets ``~/.agents/skills/``:
 
 Use ``--no-claude`` to skip the ``.claude/skills`` mirror.
 
+Start a project with your agent
+-------------------------------
+
+To start a benchmark from a paper, a baseline repository or existing
+evaluation code, give this prompt to your coding agent, from your project
+folder. The agent first looks for a benchmark that already fits, and only
+creates one if none does:
+
+.. literalinclude:: ../start_project_prompt.txt
+   :language: none
+
 Keeping the skill up to date
 ----------------------------
 

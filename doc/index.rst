@@ -15,7 +15,7 @@ data, scores every method the same way, and plots the results. You can also
 researchers can add methods and datasets, rerun the comparison, and use the
 same evaluation in their own work.
 
-:ref:`Browse benchmarks <featured_benchmarks>` · :ref:`Run your first benchmark <get_started>`
+:ref:`Browse benchmarks <featured_benchmarks>` · :ref:`Start with your project <start_project>`
 
 .. raw:: html
 
@@ -60,14 +60,22 @@ same evaluation in their own work.
    </div>
 
 
-If your topic has no benchopt benchmark yet, pick an existing comparison, typically the
-experiments of a previous paper, and ask your coding agent to turn it into a
-test bed for your new methods. An existing benchmark suite can also be reused
-as is: a benchopt repository calls its data loading and scoring, and runs it.
-``benchopt sync-skills`` teaches your agent how benchopt works, and the
-templates (`ML <https://github.com/benchopt/template_benchmark_ml>`_ or
-`optimization <https://github.com/benchopt/template_benchmark>`_) give it a
-starting point.
+.. _start_project:
+
+Start with your project
+-----------------------
+
+Check the :ref:`available benchmarks <available_benchmarks>` first. If none
+fits your task, give this prompt to your coding agent, from your project
+folder. It works whether you start from a paper, a baseline repository or your
+own evaluation code:
+
+.. literalinclude:: start_project_prompt.txt
+   :language: none
+
+``benchopt sync-skills`` adds the benchopt skill to the project, in
+``.agents/skills/`` and ``.claude/skills/``. Without an agent, start from a
+template and follow :ref:`get_started`.
 
 
 One benchmark, three uses
