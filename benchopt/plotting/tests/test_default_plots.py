@@ -304,3 +304,9 @@ def test_scatter_highlight_tag_matplotlib():
     plot_data["highlight"] = "gpu"
     ax = get_plot_scatter(plot_data).axes[0]
     assert [t.get_text() for t in ax.texts] == ["tagged"]
+
+    # A label only matches its curve, even if it is part of another label.
+    plot_data["highlight"] = "tagged"
+    plot_data["data"][2]["label"] = "tagged_too"
+    ax = get_plot_scatter(plot_data).axes[0]
+    assert [t.get_text() for t in ax.texts] == ["tagged"]

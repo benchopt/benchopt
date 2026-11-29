@@ -1227,18 +1227,19 @@ const groupTerms = () => state().group ?? [getPlotData().highlight ?? []].flat()
 const groupLabel = () => state().group_label ?? true;
 const groupHighlight = () => state().group_highlight ?? true;
 
-// A curve is in the group if a term is one of its tags, or part of its label
-// for a term that is no tag, ignoring case. The term 'all' takes every curve.
-// Curves tagged 'all' never are.
+// A curve is in the group if a term is one of its tags, its label, or part of
+// its label for a term that is neither a tag nor a label, ignoring case. The
+// term 'all' takes every curve. Curves tagged 'all' never are.
 const inGroup = (curveData, terms) => {
   const allTags = getTags().map(t => t.toLowerCase());
+  const labels = getCurves().map(c => c.toLowerCase());
   const tags = (curveData.tags ?? []).map(t => t.toLowerCase());
   const label = curveData.label.toLowerCase();
   return !tags.includes('all') && terms.some(term => {
     term = term.toLowerCase();
-    if (term === 'all' || allTags.includes(term)) {
-      return term === 'all' || tags.includes(term);
-    }
+    if (term === 'all') return true;
+    if (allTags.includes(term)) return tags.includes(term);
+    if (labels.includes(term)) return label === term;
     return label.includes(term);
   });
 };
@@ -2220,26 +2221,35 @@ const renderGroupSelector = () => {
     borderRadius: '0.375rem', boxShadow: '0 4px 12px rgba(0,0,0,.25)',
     maxHeight: '16rem', overflowY: 'auto', marginTop: '0.2rem',
   });
+  // The suggestion picked by Enter, moved with the arrow keys (-1: none).
+  let options = [];
+  let active = -1;
   const renderSuggestions = () => {
     const typed = input.value.trim().toLowerCase();
-    const options = ['all', ...getTags(), ...getCurves()].filter(
+    const curves = getCurves().filter(c => !(data(c).tags ?? []).includes('all'));
+    options = ['all', ...getTags(), ...curves].filter(
       o => !terms.includes(o) && o.toLowerCase().includes(typed)
     );
+    active = Math.min(active, options.length - 1);
     suggest.innerHTML = '';
-    options.forEach(option => {
+    options.forEach((option, i) => {
       const item = styled('div', {
         padding: '0.2rem 0.6rem', fontSize: '0.85rem', cursor: 'pointer',
+        background: i === active ? '#e5e7eb' : '',
       }, option);
       if (option === 'all' || getTags().includes(option)) {
         item.style.fontWeight = '600';
       }
       item.addEventListener('mouseenter', () => { item.style.background = '#e5e7eb'; });
-      item.addEventListener('mouseleave', () => { item.style.background = ''; });
+      item.addEventListener('mouseleave', () => {
+        item.style.background = i === active ? '#e5e7eb' : '';
+      });
       // Keep the focus in the box, so that the suggestions stay open.
       item.addEventListener('mousedown', event => event.preventDefault());
       item.addEventListener('click', () => typeTerms([...terms, option]));
       suggest.appendChild(item);
     });
+    suggest.children[active]?.scrollIntoView({block: 'nearest'});
     (groupSuggestOpen && options.length ? show : hide)(suggest);
   };
   wrap.appendChild(suggest);
@@ -2258,14 +2268,22 @@ const renderGroupSelector = () => {
     // A re-render removes the box: keep the suggestions open then.
     if (!groupInputRefocus) { groupSuggestOpen = false; renderSuggestions(); }
   });
-  input.addEventListener('input', () => { renderSuggestions(); preview(); });
+  input.addEventListener('input', () => { active = -1; renderSuggestions(); preview(); });
   input.addEventListener('keydown', event => {
-    const term = input.value.trim();
-    if (event.key === 'Enter' && term && !terms.includes(term)) {
+    // Enter adds the selected suggestion, else the typed text.
+    const term = active >= 0 ? options[active] : input.value.trim();
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      groupSuggestOpen = true;
+      const step = event.key === 'ArrowDown' ? 1 : -1;
+      active = Math.max(-1, Math.min(options.length - 1, active + step));
+      renderSuggestions();
+    } else if (event.key === 'Enter' && term && !terms.includes(term)) {
       typeTerms([...terms, term]);
     } else if (event.key === 'Backspace' && !input.value && terms.length) {
       typeTerms(terms.slice(0, -1));
     } else if (event.key === 'Escape') {
+      active = -1;
       if (input.value) {
         input.value = '';
         preview();

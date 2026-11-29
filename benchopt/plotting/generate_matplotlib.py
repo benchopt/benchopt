@@ -59,15 +59,17 @@ def get_plot_scatter(plot_data):
     all_tags = {
         t.lower() for c in plot_data["data"] for t in c.get("tags", [])
     }
+    labels = {c["label"].lower() for c in plot_data["data"]}
     for curve_data in plot_data["data"]:
-        # A term is a tag, or part of the label when it is no tag, and 'all'
-        # takes every curve. Curves tagged 'all' are never dimmed nor
-        # labelled.
+        # A term is a tag, a label, or part of the label when it is neither,
+        # and 'all' takes every curve. Curves tagged 'all' are never dimmed
+        # nor labelled.
         tags = [t.lower() for t in curve_data.get("tags", [])]
         label = curve_data["label"].lower()
         always = "all" in tags
         tagged = not always and any(
-            t == "all" or t in tags or (t not in all_tags and t in label)
+            t == "all" or t in tags or t == label
+            or (t not in all_tags and t not in labels and t in label)
             for t in terms
         )
         plt.plot(
