@@ -1,20 +1,19 @@
+:html_theme.sidebar_secondary.remove: true
+
 ``Benchopt``
 =============
 
 **Compare AI and optimization methods side by side.**
 *Same data, same metrics, every method.*
 
-Comparing a new method with published results often means rebuilding
-baselines and piecing together how earlier work loaded the data and scored each
-method.
-
-With Benchopt, you can start from an existing benchmark and add your method in
-one file. Benchopt runs it alongside the baselines on the same data, scores
-every method the same way, and plots the results.
-
-You can also build a benchmark others can extend. Define the evaluation once.
-Other researchers can add methods and datasets, rerun the comparison, and use
-the same evaluation in their own work.
+Comparing a new method with published results often means piecing together
+how earlier work loaded the data and scored each method, as well as rebuilding
+baselines. With Benchopt, you can **start from an existing benchmark and add
+your method in one file**. Benchopt runs it alongside the baselines on the same
+data, scores every method the same way, and plots the results. You can also
+build a benchmark others can extend. Define the evaluation once. Other
+researchers can add methods and datasets, rerun the comparison, and use the
+same evaluation in their own work.
 
 :ref:`Browse benchmarks <featured_benchmarks>` · :ref:`Run your first benchmark <get_started>`
 

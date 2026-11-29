@@ -240,3 +240,47 @@ p.benchopt-add-title {
 .sd-tab-set.example-tabs > .sd-tab-content p {
     margin: 0;
 }
+
+/* "One benchmark, three uses" tabs: rounded buttons over a soft panel */
+.sd-tab-set.goal-tabs {
+    gap: 0.5rem;
+}
+.sd-tab-set.goal-tabs > label {
+    border: 1.5px solid var(--pst-color-border);
+    border-radius: 999px;
+    margin: 0 0 0.6rem;
+    padding: 0.35rem 1.1rem;
+    line-height: 1.5;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--pst-color-text-base);
+    background: var(--pst-color-background);
+    transition: background-color 150ms, border-color 150ms, color 150ms;
+}
+.sd-tab-set.goal-tabs > label:hover {
+    background: var(--pst-color-surface);
+    color: var(--pst-color-text-base);
+}
+.sd-tab-set.goal-tabs > input:checked + label {
+    border-radius: 999px;
+    border-width: 1.5px;
+    border-color: var(--pst-color-primary);
+    color: var(--pst-color-primary);
+    background: color-mix(in srgb, var(--pst-color-primary) 10%, var(--pst-color-background));
+}
+.sd-tab-set.goal-tabs > input:focus-visible + label {
+    outline: 2px solid var(--pst-color-primary);
+    outline-offset: 2px;
+}
+.sd-tab-set.goal-tabs > .sd-tab-content {
+    border: 1px solid var(--pst-color-border);
+    border-radius: 14px;
+    box-shadow: none;
+    background: var(--pst-color-surface);
+    padding: 1rem 1.25rem;
+}
+
+/* Landing page: use the width freed by the removed secondary sidebar */
+.bd-article-container:has(#bo-add) {
+    max-width: 64rem;
+}
