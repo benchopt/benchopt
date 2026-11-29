@@ -2,7 +2,7 @@
    :width: 350
    :align: center
 
-**Compare AI and optimization methods side by side.**
+**Compare AI and optimization methods, fairly and reproducibly.**
 *Same data, same metrics, every method.*
 
 ----

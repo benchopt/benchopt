@@ -3,7 +3,7 @@
 ``Benchopt``
 =============
 
-**Compare AI and optimization methods side by side.**
+**Compare AI and optimization methods, fairly and reproducibly.**
 *Same data, same metrics, every method.*
 
 You have data, a metric and a few methods to compare? Turn them into a
