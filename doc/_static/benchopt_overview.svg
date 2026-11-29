@@ -304,6 +304,7 @@ svg[data-theme="dark"]:has(#goal1:hover) .pt, svg[data-theme="dark"][data-focus=
 <text x="826" y="532" class="tl" text-anchor="middle">agent skills</text>
 </a>
 <g class="dim rel0">
+<a href="../user_guide/add_custom_plot.html" target="_top" class="hot"><title>Make custom plots and interactive reports for your paper</title>
 <rect x="972" y="54" width="206" height="84" rx="14" fill="#ffffff" stroke="#3b4150" stroke-width="2"/>
 <path d="M992,81.0 h17 l7,7 v23 h-24 z" fill="#fff" stroke="#1f2328" stroke-width="1.8" stroke-linejoin="round"/>
 <rect x="997.0" y="98.0" width="4" height="6" fill="#7b4fb3"/>
@@ -312,9 +313,11 @@ svg[data-theme="dark"]:has(#goal1:hover) .pt, svg[data-theme="dark"][data-focus=
 <text x="1030" y="84" class="ot" text-anchor="start">Paper results</text>
 <text x="1030" y="105" class="otl" text-anchor="start">figures, interactive</text>
 <text x="1030" y="121" class="otl" text-anchor="start">report, parquet files</text>
+</a>
 <path d="M890,225.0 C935,225.0 917,96.0 952,96.0 L968,96.0" fill="none" stroke="#e8601a" stroke-width="2.6" marker-end="url(#m0)" class="dim rel0"/>
 </g>
 <g class="dim rel0 rel1 rel2">
+<a href="../benchmark_workflow/manage_benchmark_results.html" target="_top" class="hot"><title>Collect, merge and reuse the results</title>
 <rect x="972" y="180" width="206" height="84" rx="14" fill="#ffffff" stroke="#3b4150" stroke-width="2"/>
 <circle cx="997" cy="211.0" r="3.6" fill="none" stroke="#1f2328" stroke-width="1.8"/>
 <circle cx="1011" cy="211.0" r="3.6" fill="none" stroke="#1f2328" stroke-width="1.8"/>
@@ -323,11 +326,13 @@ svg[data-theme="dark"]:has(#goal1:hover) .pt, svg[data-theme="dark"][data-focus=
 <text x="1030" y="210" class="ot" text-anchor="start">Reusable results</text>
 <text x="1030" y="231" class="otl" text-anchor="start">build the next method,</text>
 <text x="1030" y="247" class="otl" text-anchor="start">add data, vary params</text>
+</a>
 <path d="M890,268.0 C935,268.0 917,212.2 952,212.2 L968,212.2" fill="none" stroke="#e8601a" stroke-width="2.6" marker-end="url(#m0)" class="dim rel0"/>
 <path d="M890,275.0 C935,275.0 917,222.0 952,222.0 L968,222.0" fill="none" stroke="#0b7a3e" stroke-width="2.6" marker-end="url(#m1)" class="dim rel1"/>
 <path d="M890,282.0 C935,282.0 917,231.8 952,231.8 L968,231.8" fill="none" stroke="#2a5caa" stroke-width="2.6" marker-end="url(#m2)" class="dim rel2"/>
 </g>
 <g class="dim rel1 rel2">
+<a href="https://github.com/benchopt/template_codabench" target="_top" class="hot"><title>Run a competition on Codabench</title>
 <rect x="972" y="306" width="206" height="84" rx="14" fill="#ffffff" stroke="#3b4150" stroke-width="2"/>
 <rect x="990.5" y="347.0" width="9" height="13" fill="#fff" stroke="#1f2328" stroke-width="1.6"/>
 <rect x="999.5" y="340.0" width="9" height="20" fill="#fff" stroke="#1f2328" stroke-width="1.6"/>
@@ -336,10 +341,12 @@ svg[data-theme="dark"]:has(#goal1:hover) .pt, svg[data-theme="dark"][data-focus=
 <text x="1030" y="336" class="ot" text-anchor="start">Leaderboard</text>
 <text x="1030" y="357" class="otl" text-anchor="start">rank submissions on</text>
 <text x="1030" y="373" class="otl" text-anchor="start">one shared score</text>
+</a>
 <path d="M890,321.5 C935,321.5 917,343.1 952,343.1 L968,343.1" fill="none" stroke="#0b7a3e" stroke-width="2.6" marker-end="url(#m1)" class="dim rel1"/>
 <path d="M890,328.5 C935,328.5 917,352.9 952,352.9 L968,352.9" fill="none" stroke="#2a5caa" stroke-width="2.6" marker-end="url(#m2)" class="dim rel2"/>
 </g>
 <g class="dim rel2">
+<a href="../benchmark_workflow/manage_benchmark_results.html#publish-benchmark-results" target="_top" class="hot"><title>Publish results online</title>
 <rect x="972" y="432" width="206" height="84" rx="14" fill="#ffffff" stroke="#3b4150" stroke-width="2"/>
 <rect x="989" y="462.0" width="30" height="24" rx="3" fill="#fff" stroke="#1f2328" stroke-width="1.8"/>
 <line x1="989" y1="468.0" x2="1019" y2="468.0" stroke="#1f2328" stroke-width="1.5"/>
@@ -347,6 +354,7 @@ svg[data-theme="dark"]:has(#goal1:hover) .pt, svg[data-theme="dark"][data-focus=
 <text x="1030" y="462" class="ot" text-anchor="start">Live results site</text>
 <text x="1030" y="483" class="otl" text-anchor="start">track new trends</text>
 <text x="1030" y="499" class="otl" text-anchor="start">as the field moves</text>
+</a>
 <path d="M890,375.0 C935,375.0 917,474.0 952,474.0 L968,474.0" fill="none" stroke="#2a5caa" stroke-width="2.6" marker-end="url(#m2)" class="dim rel2"/>
 </g>
 </svg>
