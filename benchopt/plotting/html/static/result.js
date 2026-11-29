@@ -2129,7 +2129,11 @@ const renderLegend = () => {
       event.preventDefault();
       groupMenuOpen = true;
       groupInputRefocus = true;
+      if (isMobileLayout()) {
+        document.getElementById('mobile-plot-form').style.display = 'block';
+      }
       renderGroupSelector();
+      document.getElementById('group-form-group').scrollIntoView({block: 'nearest'});
     });
     // The same blue edge as the labelled legend items.
     const swatch = document.createElement('span');
@@ -2175,8 +2179,15 @@ const pill = (text, onClick, active = false) => {
 
 // Group controls in the sidebar: a box to type terms, with suggestions, and
 // actions on the curves of the group.
+// Whether the screen is small, with the sidebar replaced by the mobile menu.
+const isMobileLayout = () => !window.matchMedia('(min-width: 1024px)').matches;
+
 const renderGroupSelector = () => {
   const container = document.getElementById('group-form-group');
+  const slot = document.getElementById(
+    isMobileLayout() ? 'group-mobile-slot' : 'group-desktop-slot'
+  );
+  if (container.parentElement !== slot) slot.appendChild(container);
   // Only scatter charts apply the groups for now.
   (isChart('scatter') ? show : hide)(container);
   if (!isChart('scatter')) return;
@@ -2498,5 +2509,9 @@ document.getElementById('btn-main-menu').addEventListener('click', () => {
 let resizeTimer;
 window.addEventListener('resize', () => {
   clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(() => resizeFig(getPlotDiv()), 150);
+  resizeTimer = setTimeout(() => {
+    resizeFig(getPlotDiv());
+    // The group controls follow the sidebar or the mobile menu.
+    renderGroupSelector();
+  }, 150);
 });
