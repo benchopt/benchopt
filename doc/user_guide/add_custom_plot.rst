@@ -111,7 +111,7 @@ each dictionary represents a trace in the plot. Each dictionary must contain:
   can show their label next to their last point or be hidden, and the others
   can be dimmed or hidden. A trace labeled with a solver name is also tagged with its base
   name when several solvers share it. A trace tagged :code:`all`, e.g. a
-  reference line, is never in the group nor dimmed.
+  reference line, is never in the group nor dimmed, and not in the legend.
 - :code:`y_low`, :code:`y_high` (optional): Lists of values to display uncertainty in the plot.
   They will be used to display shaded area around the plot.
 - :code:`x_low`, :code:`x_high` (optional): Lists of values to display uncertainty in the plot.

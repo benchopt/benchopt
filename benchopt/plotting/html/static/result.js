@@ -2092,10 +2092,12 @@ const renderLegend = () => {
   legend.innerHTML = '';
 
   // The curves of the group first, then the others, and the hidden ones last.
+  // Curves tagged 'all', e.g. reference lines, are not in the legend.
   const terms = groupTerms();
   const rank = curve => !isVisible(curve) ? 2
     : terms.length && !inGroup(data(curve), terms) ? 1 : 0;
-  getCurves().sort((a, b) => rank(a) - rank(b)).forEach(curve => {
+  const curves = getCurves().filter(c => !(data(c).tags ?? []).includes('all'));
+  curves.sort((a, b) => rank(a) - rank(b)).forEach(curve => {
     const curve_data = data(curve);
     const item = createLegendItem(curve, curve_data.color, curve_data.marker % N_SYMBOLS);
     // The curves of the group are marked with a left border.

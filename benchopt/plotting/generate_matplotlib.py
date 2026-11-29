@@ -76,7 +76,7 @@ def get_plot_scatter(plot_data):
             curve_data["x"], curve_data["y"],
             color=curve_data["color"],
             marker=curve_data["marker"],
-            label=curve_data["label"],
+            label=None if always else curve_data["label"],
             linewidth=3,
             alpha=.3 if terms and not tagged and not always else 1,
         )

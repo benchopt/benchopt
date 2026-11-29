@@ -290,6 +290,10 @@ def test_scatter_highlight_tag_matplotlib():
     ax = fig.axes[0]
     assert [t.get_text() for t in ax.texts] == ["tagged"]
     assert [line.get_alpha() for line in ax.lines] == [1, .3, .3, 1]
+    # The curve tagged 'all' is not in the legend.
+    assert [t.get_text() for t in ax.get_legend().get_texts()] == [
+        "tagged", "other", "no_tags"
+    ]
 
     plot_data["highlight"] = "all"
     ax = get_plot_scatter(plot_data).axes[0]
