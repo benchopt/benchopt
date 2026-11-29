@@ -65,10 +65,8 @@ same evaluation in their own work.
 Start with your project
 -----------------------
 
-Check the :ref:`available benchmarks <available_benchmarks>` first. If none
-fits your task, give this prompt to your coding agent, from your project
-folder. It works whether you start from a paper, a baseline repository or your
-own evaluation code:
+If no :ref:`listed benchmark <available_benchmarks>` fits your task, give this
+prompt to your coding agent, from your project folder:
 
 .. container:: prompt-fold
 

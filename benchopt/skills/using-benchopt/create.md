@@ -12,13 +12,31 @@ smoke test with a debug config (template:
 
 ## Look for an existing benchmark first
 
-Before creating anything, check whether a benchmark already fits the task and
-its evaluation: in the current repository, in the list at
+Do not create a benchmark that already exists. Before creating anything,
+check whether a benchmark already fits the task and its evaluation: in the
+current repository, in the list at
 https://benchopt.github.io/stable/available_benchmarks.html and the
 `benchopt/benchmark_*` repositories on GitHub, and in the code of the paper the
 user starts from. Reuse it if it fits. When the user already has evaluation
 code, keep their data loading and scoring and call it from the benchmark
 (see *Config and dependencies* below for wrapping external code).
+
+## Start small
+
+Get a working scaffold as soon as possible, then grow it:
+
+- Start with **one or two datasets and one or two methods**, in reduced cases
+  (small sizes, a subset of the data, few iterations or epochs) so a full run
+  takes seconds to minutes.
+- Start from **one baseline** and check it reproduces the number reported in
+  the paper or the user's code before adding new methods.
+- Keep the debug run **one command away**: a small debug config (template:
+  [`assets/config_run.yml`](./assets/config_run.yml)) and a fast
+  `test_config` on the components, so
+  `benchopt run . --config <debug config>` and
+  `benchopt test . --skip-install` stay fast.
+- Add datasets, methods and full-size parameters only once this runs end to
+  end.
 
 ## Start from a template
 

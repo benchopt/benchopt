@@ -1,13 +1,4 @@
 Set up a benchopt benchmark for <task>, starting from <the paper, repository or evaluation code I am using>.
 
-1. Install benchopt in this project's environment if needed (python -m pip install benchopt),
-   run `benchopt sync-skills` in this folder, and follow the installed using-benchopt skill.
-2. Before creating anything, look for a benchmark that already fits this task and evaluation:
-   in this repository, in the benchopt list
-   (https://benchopt.github.io/stable/available_benchmarks.html and
-   https://github.com/orgs/benchopt/repositories?q=benchmark_), and in the paper's code.
-   If one fits, reuse it.
-3. Otherwise, create one in a new folder from the benchopt template (ML or optimization),
-   reusing the existing data loading and scoring code as is when there is some.
-4. Add one baseline, run `benchopt test` and a small `benchopt run`, and check the result
-   against the reported number before adding my method.
+Install benchopt in this project's environment if needed (python -m pip install benchopt), run
+`benchopt sync-skills` in this folder, then read .agents/skills/using-benchopt/SKILL.md and follow it.

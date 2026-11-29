@@ -41,10 +41,8 @@ Use ``--no-claude`` to skip the ``.claude/skills`` mirror.
 Start a project with your agent
 -------------------------------
 
-To start a benchmark from a paper, a baseline repository or existing
-evaluation code, give this prompt to your coding agent, from your project
-folder. The agent first looks for a benchmark that already fits, and only
-creates one if none does:
+To start a benchmark for your project, give this prompt to your coding agent,
+from your project folder:
 
 .. container:: prompt-fold
 
