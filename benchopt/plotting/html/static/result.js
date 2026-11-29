@@ -2119,7 +2119,13 @@ const renderLegend = () => {
       groupInputRefocus = true;
       renderGroupSelector();
     });
-    summary.append(`Group: ${terms.join(', ')} · ${n} solvers (`, edit, ')');
+    // The same blue edge as the legend items of the group.
+    const swatch = document.createElement('span');
+    Object.assign(swatch.style, {
+      display: 'inline-block', width: '4px', height: '1em', borderRadius: '2px',
+      background: '#2563eb', verticalAlign: '-0.15em', marginRight: '0.4rem',
+    });
+    summary.append(swatch, `Group: ${terms.join(', ')} · ${n} solvers (`, edit, ')');
   }
 
   // Width drag handle (the height follows from how the items wrap). Appended
