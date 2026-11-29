@@ -113,8 +113,8 @@ html_favicon = "_static/logo_benchopt.png"
 
 html_theme_options = {
     "logo": {
-        "image_light": "_static/logo_benchopt.png",
-        "image_dark": "_static/logo_benchopt_dark.png",
+        "image_light": "_static/logo_benchopt.svg",
+        "image_dark": "_static/logo_benchopt_dark.svg",
         "alt_text": "benchopt logo",
         "text": f"{version}",
     },
