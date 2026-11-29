@@ -2158,6 +2158,17 @@ let groupMenuOpen = null;
 // whether its suggestions are open.
 let groupInputRefocus = false;
 let groupSuggestOpen = false;
+// Closes the suggestions of the current group box.
+let closeGroupSuggestions = () => {};
+
+// A tap or click outside the group box closes its suggestions, once it has
+// reached its target.
+document.addEventListener('click', event => {
+  const box = document.querySelector('#group-form-group .group-box');
+  if (groupSuggestOpen && box && !box.contains(event.target)) {
+    closeGroupSuggestions();
+  }
+});
 
 const styled = (tag, style, text) => {
   const el = document.createElement(tag);
@@ -2188,6 +2199,8 @@ const renderGroupSelector = () => {
     isMobileLayout() ? 'group-mobile-slot' : 'group-desktop-slot'
   );
   if (container.parentElement !== slot) slot.appendChild(container);
+  // Actions close the suggestions; only typing keeps them open.
+  if (!groupInputRefocus) groupSuggestOpen = false;
   // Only scatter charts apply the groups for now.
   (isChart('scatter') ? show : hide)(container);
   if (!isChart('scatter')) return;
@@ -2211,6 +2224,7 @@ const renderGroupSelector = () => {
 
   // The terms as chips in the box, followed by the text input.
   const wrap = styled('div', {position: 'relative', marginTop: '0.25rem'});
+  wrap.className = 'group-box';
   const box = styled('div', {
     display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.2rem',
     background: 'white', borderRadius: '0.375rem', padding: '0.2rem 0.3rem',
@@ -2236,6 +2250,11 @@ const renderGroupSelector = () => {
     borderRadius: '0.375rem', boxShadow: '0 4px 12px rgba(0,0,0,.25)',
     maxHeight: '16rem', overflowY: 'auto', marginTop: '0.2rem',
   });
+  // On small screens, the list pushes the actions down instead of covering
+  // them.
+  if (isMobileLayout()) {
+    Object.assign(suggest.style, {position: 'static', maxHeight: '12rem'});
+  }
   // The suggestion picked by Enter, moved with the arrow keys (-1: none).
   let options = [];
   let active = -1;
@@ -2261,7 +2280,15 @@ const renderGroupSelector = () => {
       });
       // Keep the focus in the box, so that the suggestions stay open.
       item.addEventListener('mousedown', event => event.preventDefault());
-      item.addEventListener('click', () => typeTerms([...terms, option]));
+      // On small screens, close the list to uncover the actions.
+      item.addEventListener('click', () => {
+        if (isMobileLayout()) {
+          groupSuggestOpen = false;
+          setTerms([...terms, option]);
+        } else {
+          typeTerms([...terms, option]);
+        }
+      });
       suggest.appendChild(item);
     });
     suggest.children[active]?.scrollIntoView({block: 'nearest'});
@@ -2269,6 +2296,13 @@ const renderGroupSelector = () => {
   };
   wrap.appendChild(suggest);
   menu.appendChild(wrap);
+  // Closing on a click rather than on blur keeps the layout still until the
+  // tap reaches its target.
+  closeGroupSuggestions = () => {
+    groupSuggestOpen = false;
+    input.blur();
+    renderSuggestions();
+  };
 
   // The legend items matching the typed text get a ring, as a preview.
   const preview = () => {
@@ -2279,10 +2313,6 @@ const renderGroupSelector = () => {
     });
   };
   input.addEventListener('focus', () => { groupSuggestOpen = true; renderSuggestions(); });
-  input.addEventListener('blur', () => {
-    // A re-render removes the box: keep the suggestions open then.
-    if (!groupInputRefocus) { groupSuggestOpen = false; renderSuggestions(); }
-  });
   input.addEventListener('input', () => { active = -1; renderSuggestions(); preview(); });
   input.addEventListener('keydown', event => {
     // Enter adds the selected suggestion, else the typed text.
