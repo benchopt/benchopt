@@ -40,6 +40,24 @@ window.addEventListener("load", function() {
   }
 });
 
+// Fold the agent prompt to its first line, with a button to show it all
+window.addEventListener("load", function() {
+  for (const box of document.querySelectorAll(".prompt-fold")) {
+    const button = document.createElement("button");
+    button.className = "prompt-toggle";
+    button.type = "button";
+    const label = () => box.classList.contains("open") ? "Hide the full prompt" : "Show the full prompt";
+    button.textContent = label();
+    button.setAttribute("aria-expanded", "false");
+    button.addEventListener("click", () => {
+      box.classList.toggle("open");
+      button.textContent = label();
+      button.setAttribute("aria-expanded", box.classList.contains("open"));
+    });
+    box.after(button);
+  }
+});
+
 // Pass the page theme to the landing page figures, and sync the overview with the goal tabs
 function initFigure(obj) {
   const svg = obj?.contentDocument?.documentElement;

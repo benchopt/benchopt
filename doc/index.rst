@@ -70,8 +70,10 @@ fits your task, give this prompt to your coding agent, from your project
 folder. It works whether you start from a paper, a baseline repository or your
 own evaluation code:
 
-.. literalinclude:: start_project_prompt.txt
-   :language: none
+.. container:: prompt-fold
+
+   .. literalinclude:: start_project_prompt.txt
+      :language: none
 
 ``benchopt sync-skills`` adds the benchopt skill to the project, in
 ``.agents/skills/`` and ``.claude/skills/``. Without an agent, start from a

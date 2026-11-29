@@ -46,8 +46,10 @@ evaluation code, give this prompt to your coding agent, from your project
 folder. The agent first looks for a benchmark that already fits, and only
 creates one if none does:
 
-.. literalinclude:: ../start_project_prompt.txt
-   :language: none
+.. container:: prompt-fold
+
+   .. literalinclude:: ../start_project_prompt.txt
+      :language: none
 
 Keeping the skill up to date
 ----------------------------
