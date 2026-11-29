@@ -6,14 +6,17 @@
 **Compare AI and optimization methods side by side.**
 *Same data, same metrics, every method.*
 
-Comparing a new method with published results often means piecing together
-how earlier work loaded the data and scored each method, as well as rebuilding
-baselines. With Benchopt, you can **start from an existing benchmark and add
-your method in one file**. Benchopt runs it alongside the baselines on the same
-data, scores every method the same way, and plots the results. You can also
-**build a benchmark others can extend**. Define the evaluation once. Other
-researchers can add methods and datasets, rerun the comparison, and use the
-same evaluation in their own work.
+You have data, a metric and a few methods to compare? Turn them into a
+benchopt benchmark, or start from an existing one.
+
+- **Less work for you.** Add a method or a dataset in one file. Benchopt
+  reruns every baseline, caches the results and plots the figures for your
+  paper, on your laptop or on a cluster.
+- **Code others can actually rerun.** Each method declares its dependencies,
+  tests check every component, and one command installs and reruns the whole
+  comparison. It works on someone else's machine, not only on yours.
+- **Fair by construction.** Every method gets the same data and is scored by
+  the same code, so differences come from the methods.
 
 :ref:`Browse benchmarks <featured_benchmarks>` · :ref:`Start with your project <start_project>`
 
