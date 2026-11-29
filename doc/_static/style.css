@@ -284,3 +284,19 @@ p.benchopt-add-title {
 .bd-article-container:has(#bo-add) {
     max-width: 64rem;
 }
+
+/* Navigation pinned to the left edge on wide screens, with a slightly larger font */
+.bd-page-width {
+    max-width: none;
+}
+:root {
+    --pst-sidebar-font-size: 1rem;
+}
+@media (min-width: 960px) {
+    .bd-sidebar-primary {
+        max-width: 19rem;
+    }
+}
+.bd-main .bd-content {
+    justify-content: center;
+}
