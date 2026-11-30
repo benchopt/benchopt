@@ -69,8 +69,10 @@ benchopt benchmark, or start from an existing one.
 Start with your project
 -----------------------
 
-If no :ref:`listed benchmark <available_benchmarks>` fits your task, give this
-prompt to your coding agent, from your project folder:
+Browse :ref:`existing benchmarks <available_benchmarks>` for a starting point
+or ideas for your own comparison. When you're ready to try Benchopt on your
+project, open your project folder in your coding agent and paste the prompt
+below.
 
 .. literalinclude:: start_project_prompt.txt
    :language: none
