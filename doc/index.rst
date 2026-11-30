@@ -76,11 +76,9 @@ prompt to your coding agent, from your project folder:
    :language: none
    :class: agent-prompt
 
-`See what the agent will do
-<https://github.com/benchopt/benchopt/blob/main/benchopt/skills/using-benchopt/create.md>`_.
-``benchopt sync-skills`` adds the benchopt skill to the project, in
-``.agents/skills/`` and ``.claude/skills/``. Without an agent, start from a
-template and follow :ref:`get_started`.
+The agent adds the benchopt skill to your project, in ``.agents/skills/``,
+and follows it: `see what it will do <https://github.com/benchopt/benchopt/blob/main/benchopt/skills/using-benchopt/create.md>`_.
+Without an agent, start from a template and follow :ref:`get_started`.
 
 
 Use benchopt
