@@ -310,3 +310,21 @@ p.benchopt-add-title {
     text-align: left;
     padding-right: 3rem;
 }
+
+/* Phones: no justified text, and compact goal tabs that share rows */
+@media (max-width: 600px) {
+    section {
+        text-align: left;
+    }
+    .sd-tab-set.goal-tabs {
+        gap: 0.35rem;
+    }
+    .sd-tab-set.goal-tabs > label {
+        margin: 0 0 0.25rem;
+        padding: 0.2rem 0.7rem;
+        font-size: 0.85rem;
+    }
+    .sd-tab-set.goal-tabs > .sd-tab-content {
+        padding: 0.75rem 0.9rem;
+    }
+}
