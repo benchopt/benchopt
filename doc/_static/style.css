@@ -18,6 +18,9 @@ blockquote {
 section {
     text-align: justify;
 }
+section :is(h1, h2, h3, h4, h5, h6), .sd-summary-title {
+    text-align: left;
+}
 
 .alert-info {
     background-color: #adb8cb !important;
