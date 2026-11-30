@@ -16,8 +16,8 @@ benchopt benchmark, or start from an existing one.
   tests check every component, and one command installs and reruns the whole
   comparison. It works on someone else's machine, not only on yours.
 - **Fair by construction.** Every method gets the same data and is scored by
-  the same code, so differences come from the methods. Built-in helpers make the
-  results easy to reproduce: seeding, repetitions and per-method environments.
+  the same code. Built-in helpers make the results easy to reproduce: seeding,
+  repetitions and per-method environments.
 
 :ref:`Browse benchmarks <featured_benchmarks>` · :ref:`Start with your project <start_project>`
 
