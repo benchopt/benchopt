@@ -241,7 +241,7 @@ p.benchopt-add-title {
     margin: 0;
 }
 
-/* "One benchmark, three uses" tabs: rounded buttons over a soft panel */
+/* Goal tabs of the overview figure: rounded buttons over a soft panel */
 .sd-tab-set.goal-tabs {
     gap: 0.5rem;
 }

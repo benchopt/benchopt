@@ -81,8 +81,56 @@ prompt to your coding agent, from your project folder:
 template and follow :ref:`get_started`.
 
 
-One benchmark, three uses
--------------------------
+Use benchopt
+------------
+
+Start small and grow when needed: run one of the :ref:`available_benchmarks`, add your method
+as one file, write your own benchmark from a template, then scale it to a
+cluster or open it to others.
+
+.. grid:: 2
+    :gutter: 1
+
+    .. grid-item-card::
+        :link: get_started
+        :link-type: ref
+
+        :octicon:`rocket` **Get started**
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        Install benchopt, run an existing benchmark, and write your own
+        with minimal working examples
+
+    .. grid-item-card::
+        :link: benchmark_workflow
+        :link-type: ref
+
+        :octicon:`tools` **Benchmark workflow**
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        Write an ML or optimization benchmark from scratch,
+        run it, visualize it, and publish it
+
+    .. grid-item-card::
+        :link: user_guide
+        :link-type: ref
+
+        :octicon:`book` **User guide**
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        Full documentation of benchopt API and CLI
+
+    .. grid-item-card::
+        :link: general_examples
+        :link-type: ref
+
+        :octicon:`mortar-board` **Examples**
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        Gallery of use-cases crafted by the benchopt community
+
+
+Beyond your paper
+-----------------
+
+The benchmark you build for a paper can also run a competition or become the
+reference benchmark of your field.
 
 .. tab-set::
     :class: goal-tabs
@@ -132,69 +180,20 @@ One benchmark, three uses
         `optimization <https://github.com/benchopt/template_benchmark>`_),
         **then publish results:** see :ref:`publish_benchmark`.
 
-
-Use benchopt
-------------
-
-Start small and grow when needed: run one of the :ref:`available_benchmarks`, add your method
-as one file, write your own benchmark from a template, then scale it to a
-cluster or open it to others.
-
-.. grid:: 2
-    :gutter: 1
-
-    .. grid-item-card::
-        :link: get_started
-        :link-type: ref
-
-        :octicon:`rocket` **Get started**
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-        Install benchopt, run an existing benchmark, and write your own
-        with minimal working examples
-
-    .. grid-item-card::
-        :link: benchmark_workflow
-        :link-type: ref
-
-        :octicon:`tools` **Benchmark workflow**
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-        Write an ML or optimization benchmark from scratch,
-        run it, visualize it, and publish it
-
-    .. grid-item-card::
-        :link: user_guide
-        :link-type: ref
-
-        :octicon:`book` **User guide**
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-        Full documentation of benchopt API and CLI
-
-    .. grid-item-card::
-        :link: general_examples
-        :link-type: ref
-
-        :octicon:`mortar-board` **Examples**
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-        Gallery of use-cases crafted by the benchopt community
-
-
-.. _faq:
-
-.. Frequently Asked Questions (FAQ) subsection
-.. include:: faq.rst
-
-Explore benchopt
-----------------
-
 .. raw:: html
 
    <object class="benchopt-figure benchopt-overview" data="_static/benchopt_overview.svg"
            type="image/svg+xml"
            aria-label="Research, competitions and reference benchmarks all rely on one benchopt benchmark, which produces paper figures, reusable results, leaderboards and a live results site.">
    </object>
-   <p class="overview-hint">Hover a use to see what it relies on and produces,
-   click a tool or an arrow to open its documentation.</p>
+   <p class="overview-hint">Pick or hover a use to see what it relies on and
+   produces, click a box, a tool or an arrow to open its documentation.</p>
 
+
+.. _faq:
+
+.. Frequently Asked Questions (FAQ) subsection
+.. include:: faq.rst
 
 Join the community
 ------------------
