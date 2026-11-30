@@ -16,7 +16,8 @@ benchopt benchmark, or start from an existing one.
   tests check every component, and one command installs and reruns the whole
   comparison. It works on someone else's machine, not only on yours.
 - **Fair by construction.** Every method gets the same data and is scored by
-  the same code, so differences come from the methods.
+  the same code, so differences come from the methods. Built-in tools make the
+  results easy to reproduce: seeding, repetitions and per-method environments.
 
 :ref:`Browse benchmarks <featured_benchmarks>` · :ref:`Start with your project <start_project>`
 
@@ -76,6 +77,8 @@ prompt to your coding agent, from your project folder:
    .. literalinclude:: start_project_prompt.txt
       :language: none
 
+`See what the agent will do
+<https://github.com/benchopt/benchopt/blob/main/benchopt/skills/using-benchopt/create.md>`_.
 ``benchopt sync-skills`` adds the benchopt skill to the project, in
 ``.agents/skills/`` and ``.claude/skills/``. Without an agent, start from a
 template and follow :ref:`get_started`.

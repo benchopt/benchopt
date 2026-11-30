@@ -49,6 +49,8 @@ from your project folder:
    .. literalinclude:: ../start_project_prompt.txt
       :language: none
 
+`See what the agent will do <https://github.com/benchopt/benchopt/blob/main/benchopt/skills/using-benchopt/create.md>`_.
+
 Keeping the skill up to date
 ----------------------------
 

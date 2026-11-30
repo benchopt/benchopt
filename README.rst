@@ -19,7 +19,8 @@ benchopt benchmark, or start from an existing one.
   tests check every component, and one command installs and reruns the whole
   comparison. It works on someone else's machine, not only on yours.
 - **Fair by construction.** Every method gets the same data and is scored by
-  the same code, so differences come from the methods.
+  the same code, so differences come from the methods. Built-in tools make the
+  results easy to reproduce: seeding, repetitions and per-method environments.
 
 .. image:: https://raw.githubusercontent.com/benchopt/benchopt/main/doc/_static/benchopt_overview.svg
    :width: 100%
