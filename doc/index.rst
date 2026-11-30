@@ -72,10 +72,9 @@ Start with your project
 If no :ref:`listed benchmark <available_benchmarks>` fits your task, give this
 prompt to your coding agent, from your project folder:
 
-.. container:: prompt-fold
-
-   .. literalinclude:: start_project_prompt.txt
-      :language: none
+.. literalinclude:: start_project_prompt.txt
+   :language: none
+   :class: agent-prompt
 
 `See what the agent will do
 <https://github.com/benchopt/benchopt/blob/main/benchopt/skills/using-benchopt/create.md>`_.

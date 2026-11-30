@@ -44,10 +44,9 @@ Start a project with your agent
 To start a benchmark for your project, give this prompt to your coding agent,
 from your project folder:
 
-.. container:: prompt-fold
-
-   .. literalinclude:: ../start_project_prompt.txt
-      :language: none
+.. literalinclude:: ../start_project_prompt.txt
+   :language: none
+   :class: agent-prompt
 
 `See what the agent will do <https://github.com/benchopt/benchopt/blob/main/benchopt/skills/using-benchopt/create.md>`_.
 

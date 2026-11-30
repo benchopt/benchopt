@@ -304,23 +304,9 @@ p.benchopt-add-title {
     justify-content: center;
 }
 
-/* Agent prompt folded to its first line, which holds every placeholder */
-.prompt-fold:not(.open) pre {
-    max-height: 3.1em;
-    overflow: hidden;
-    -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
-    mask-image: linear-gradient(to bottom, #000 55%, transparent);
-}
-button.prompt-toggle {
-    border: 1px solid var(--pst-color-border);
-    border-radius: 999px;
-    background: var(--pst-color-background);
-    color: var(--pst-color-text-base);
-    font-size: 0.85rem;
-    padding: 0.15rem 0.8rem;
-    margin: -0.4rem 0 1rem;
-    cursor: pointer;
-}
-button.prompt-toggle:hover {
-    background: var(--pst-color-surface);
+/* Agent prompt: wrapped, with room for the copy button */
+.agent-prompt pre {
+    white-space: pre-wrap;
+    text-align: left;
+    padding-right: 3rem;
 }
