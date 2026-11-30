@@ -222,6 +222,8 @@ p.benchopt-add-title {
 .sd-tab-set.example-tabs > input:checked + label {
     border-radius: 999px;
     border-width: 1.5px;
+    border-style: solid;
+    transform: none;
     padding: 0.2rem 0.95rem;
     background: var(--pst-color-text-base);
     border-color: var(--pst-color-text-base);
@@ -267,6 +269,8 @@ p.benchopt-add-title {
 .sd-tab-set.goal-tabs > input:checked + label {
     border-radius: 999px;
     border-width: 1.5px;
+    border-style: solid;
+    transform: none;
     border-color: var(--pst-color-primary);
     color: var(--pst-color-primary);
     background: color-mix(in srgb, var(--pst-color-primary) 10%, var(--pst-color-background));
