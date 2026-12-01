@@ -107,8 +107,6 @@
 #bo-add .mock { font: italic 600 11.5px 'IBM Plex Sans', sans-serif; fill: #c2410c; }
 #bo-add .barout { font: 600 12.5px 'IBM Plex Sans', sans-serif; fill: #1f2328; }
 #bo-add .fixed { font: 600 16px 'IBM Plex Sans', sans-serif; fill: #1f2328; }
-#bo-add .run { font: 500 13px 'IBM Plex Sans', sans-serif; fill: #2a5caa; }
-#bo-add .runlink { cursor: pointer; } #bo-add .runlink:hover .run { text-decoration: underline; }
 #bo-add .exlab { font: 500 14px 'IBM Plex Sans', sans-serif; fill: #6b7078; }
 #bo-add .pill-bg { fill: #ffffff; stroke: #c9ccd2; stroke-width: 1.5; transition: fill .15s; }
 #bo-add .pill-lab { font: 500 13.5px 'IBM Plex Sans', sans-serif; fill: #3b4150; pointer-events: none; }
@@ -131,7 +129,6 @@
 #bo-add .tick { font: 400 11.5px 'IBM Plex Sans', sans-serif; fill: #6b7078; }
 
 #bo-add[data-theme="dark"] .ttl, #bo-add[data-theme="dark"] .card, #bo-add[data-theme="dark"] .pill, #bo-add[data-theme="dark"] .fixed { fill: #e6e8ec; }
-#bo-add[data-theme="dark"] .run { fill: #7fa8ee; }
 #bo-add[data-theme="dark"] .barout { fill: #e6e8ec; }
 #bo-add[data-theme="dark"] .sealed { fill: #7fa8ee; }
 
@@ -145,7 +142,6 @@
 #bo-add[data-theme="dark"]:not([data-example]) .pill-house .pill-lab, #bo-add[data-theme="dark"][data-example="house"] .pill-house .pill-lab, #bo-add[data-theme="dark"][data-example="llm"] .pill-llm .pill-lab, #bo-add[data-theme="dark"][data-example="ts"] .pill-ts .pill-lab, #bo-add[data-theme="dark"][data-example="bci"] .pill-bci .pill-lab { fill: #14181e; }
 @media (prefers-color-scheme: dark) {
 #bo-add:not([data-theme="light"]) .ttl, #bo-add:not([data-theme="light"]) .card, #bo-add:not([data-theme="light"]) .pill, #bo-add:not([data-theme="light"]) .fixed { fill: #e6e8ec; }
-#bo-add:not([data-theme="light"]) .run { fill: #7fa8ee; }
 #bo-add:not([data-theme="light"]) .barout { fill: #e6e8ec; }
 #bo-add:not([data-theme="light"]) .sealed { fill: #7fa8ee; }
 
@@ -239,7 +235,6 @@
 <text x="112" y="394" class="cardsub" text-anchor="start">e.g. TabICL, a foundation model</text>
 <text x="600" y="370" class="fixed" text-anchor="middle">Every method predicts prices</text>
 <text x="600" y="394" class="fixed" text-anchor="middle">for the same held-out homes.</text>
-<a href="https://github.com/benchopt/benchmark_house_prices" target="_top" class="runlink"><text x="1020" y="421" text-anchor="middle" class="run">View the benchmark run →</text></a>
 <text x="548" y="497" class="card dt" text-anchor="start">+ Your data</text>
 <text x="548" y="518" class="cardsub" text-anchor="start">e.g. California homes</text>
 <text x="1020" y="140" class="pill" text-anchor="middle">Average price error ($)</text>
@@ -270,7 +265,6 @@
 <text x="112" y="394" class="cardsub" text-anchor="start">e.g. Scion, a new optimizer</text>
 <text x="600" y="370" class="fixed" text-anchor="middle">Each optimizer trains the same</text>
 <text x="600" y="394" class="fixed" text-anchor="middle">model on the same text.</text>
-<a href="https://benchopt.github.io/results/benchmark_nanogpt_benchmark_nanogpt_benchopt_run_2026-02-20_22h18m17.html" target="_top" class="runlink"><text x="1020" y="421" text-anchor="middle" class="run">View the benchmark run →</text></a>
 <text x="548" y="497" class="card dt" text-anchor="start">+ Your data</text>
 <text x="548" y="518" class="cardsub" text-anchor="start">e.g. another text corpus</text>
 <text x="1020" y="140" class="pill" text-anchor="middle">Validation loss</text>
@@ -304,7 +298,6 @@
 <text x="112" y="394" class="cardsub" text-anchor="start">e.g. TabICL, a foundation model</text>
 <text x="600" y="370" class="fixed" text-anchor="middle">Every model forecasts the same</text>
 <text x="600" y="394" class="fixed" text-anchor="middle">held-out stretches of each series.</text>
-<a href="https://github.com/benchopt/benchmark_tsfm" target="_top" class="runlink"><text x="1020" y="421" text-anchor="middle" class="run">View the benchmark run →</text></a>
 <text x="548" y="497" class="card dt" text-anchor="start">+ Your data</text>
 <text x="548" y="518" class="cardsub" text-anchor="start">e.g. fev-bench series</text>
 <text x="1020" y="140" class="pill" text-anchor="middle">Foundation model forecast error</text>
@@ -335,7 +328,6 @@
 <text x="112" y="394" class="cardsub" text-anchor="start">e.g. ConvPose, a temporal CNN</text>
 <text x="600" y="370" class="fixed" text-anchor="middle">Every submission predicts hand pose</text>
 <text x="600" y="394" class="fixed" text-anchor="middle">for the same held-out users.</text>
-<a href="https://www.codabench.org/competitions/18482/" target="_top" class="runlink"><text x="1020" y="421" text-anchor="middle" class="run">View the benchmark run →</text></a>
 <text x="548" y="497" class="card dt" text-anchor="start">+ Private data</text>
 <text x="548" y="518" class="cardsub" text-anchor="start">e.g. sealed test users</text>
 <path d="M717.5,495.0 v-3.0 a4.5,4.5 0 0 1 9.0,0 v3.0" fill="none" stroke="#2a5caa" stroke-width="2.0"/>

@@ -19,8 +19,6 @@ benchopt benchmark, or start from an existing one.
   the same code. Built-in helpers make the results easy to reproduce: seeding,
   repetitions and per-method environments.
 
-:ref:`Browse benchmarks <featured_benchmarks>` · :ref:`Start with your project <start_project>`
-
 .. raw:: html
 
    <p class="benchopt-add-title">Compare methods on your data. Or add your own method.</p>
@@ -38,7 +36,8 @@ benchopt benchmark, or start from an existing one.
         :sync: llm
 
         Which optimizer trains a small GPT to the lowest loss?
-        `See the benchmark <https://github.com/benchopt/benchmark_nanogpt>`_.
+        `Code <https://github.com/benchopt/benchmark_nanogpt>`_ ·
+        `Results <https://benchopt.github.io/results/benchmark_nanogpt_benchmark_nanogpt_benchopt_run_2026-02-20_22h18m17.html>`_
 
     .. tab-item:: Time series
         :sync: ts
@@ -50,7 +49,8 @@ benchopt benchmark, or start from an existing one.
         :sync: bci
 
         Which submission predicts hand pose from wrist EMG best, on sealed users?
-        `See the challenge <https://neural-interfaces26.github.io/>`_.
+        `Challenge <https://neural-interfaces26.github.io/>`_ ·
+        `Leaderboard <https://www.codabench.org/competitions/18482/>`_
 
 .. raw:: html
 
@@ -81,51 +81,6 @@ below.
 The agent adds the benchopt skill to your project, in ``.agents/skills/``,
 and follows it: `see what it will do <https://github.com/benchopt/benchopt/blob/main/benchopt/skills/using-benchopt/create.md>`_.
 Without an agent, start from a template and follow :ref:`get_started`.
-
-
-Use benchopt
-------------
-
-Start small and grow when needed: run one of the :ref:`available_benchmarks`, add your method
-as one file, write your own benchmark from a template, then scale it to a
-cluster or open it to others.
-
-.. grid:: 2
-    :gutter: 1
-
-    .. grid-item-card::
-        :link: get_started
-        :link-type: ref
-
-        :octicon:`rocket` **Get started**
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-        Install benchopt, run an existing benchmark, and write your own
-        with minimal working examples
-
-    .. grid-item-card::
-        :link: benchmark_workflow
-        :link-type: ref
-
-        :octicon:`tools` **Benchmark workflow**
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-        Write an ML or optimization benchmark from scratch,
-        run it, visualize it, and publish it
-
-    .. grid-item-card::
-        :link: user_guide
-        :link-type: ref
-
-        :octicon:`book` **User guide**
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-        Full documentation of benchopt API and CLI
-
-    .. grid-item-card::
-        :link: general_examples
-        :link-type: ref
-
-        :octicon:`mortar-board` **Examples**
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-        Gallery of use-cases crafted by the benchopt community
 
 
 Beyond your paper
@@ -190,6 +145,51 @@ reference benchmark of your field.
    </object>
    <p class="overview-hint">Pick or hover a use to see what it relies on and
    produces, click a box, a tool or an arrow to open its documentation.</p>
+
+
+Use benchopt
+------------
+
+Start small and grow when needed: run one of the :ref:`available_benchmarks`, add your method
+as one file, write your own benchmark from a template, then scale it to a
+cluster or open it to others.
+
+.. grid:: 2
+    :gutter: 1
+
+    .. grid-item-card::
+        :link: get_started
+        :link-type: ref
+
+        :octicon:`rocket` **Get started**
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        Install benchopt, run an existing benchmark, and write your own
+        with minimal working examples
+
+    .. grid-item-card::
+        :link: benchmark_workflow
+        :link-type: ref
+
+        :octicon:`tools` **Benchmark workflow**
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        Write an ML or optimization benchmark from scratch,
+        run it, visualize it, and publish it
+
+    .. grid-item-card::
+        :link: user_guide
+        :link-type: ref
+
+        :octicon:`book` **User guide**
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        Full documentation of benchopt API and CLI
+
+    .. grid-item-card::
+        :link: general_examples
+        :link-type: ref
+
+        :octicon:`mortar-board` **Examples**
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        Gallery of use-cases crafted by the benchopt community
 
 
 .. _faq:
