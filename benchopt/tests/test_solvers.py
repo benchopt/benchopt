@@ -169,11 +169,11 @@ def test_solver_return_early_callback(eval_every):
         out.check_output("EVAL#3", repetition=0)
 
 
-@pytest.mark.parametrize('n_calls,criterion', [
-    (0, "NoCriterion()"),
-    (3, "SingleRunCriterion(stop_val=5)"),
+@pytest.mark.parametrize('criterion,n_calls', [
+    ("NoCriterion()", 0),
+    ("SingleRunCriterion(stop_val=5)", 3),
 ])
-def test_solver_return_before_first_callback_log(n_calls, criterion):
+def test_solver_return_before_first_callback_log(criterion, n_calls):
     solver = f"""from benchopt.utils.temp_benchmark import TempSolver
     from benchopt.stopping_criterion import NoCriterion, SingleRunCriterion
 
