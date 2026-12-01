@@ -109,19 +109,19 @@ function initFigure(obj) {
     goal?.addEventListener("pointerup", (e) => { if (e.pointerType === "touch") select(); });
   });
 }
-// The inline example figure: the tabs above it choose the benchmark it shows
+// The inline example figures (wide, and vertical for phones): the tabs above choose the benchmark they show
 function initExampleFigure() {
-  const svg = document.getElementById("bo-add");
+  const svgs = ["bo-add", "bo-add-v"].map((id) => document.getElementById(id)).filter(Boolean);
   const tabs = document.querySelector(".example-tabs");
-  if (!svg || !tabs) return;
+  if (!svgs.length || !tabs) return;
   const html = document.documentElement;
-  const setTheme = () => svg.setAttribute("data-theme", html.dataset.theme || "light");
+  const setTheme = () => svgs.forEach((svg) => svg.setAttribute("data-theme", html.dataset.theme || "light"));
   setTheme();
   new MutationObserver(setTheme).observe(html, {attributes: true, attributeFilter: ["data-theme"]});
 
   const keys = ["house", "llm", "ts", "bci"];
   const inputs = [...tabs.querySelectorAll(":scope > input")];
-  const show = () => svg.setAttribute("data-example", keys[inputs.findIndex(x => x.checked)]);
+  const show = () => svgs.forEach((svg) => svg.setAttribute("data-example", keys[inputs.findIndex(x => x.checked)]));
   show();
   tabs.addEventListener("change", show);
   // On first view, show each example in turn; any interaction stops it.
@@ -132,14 +132,16 @@ function initExampleFigure() {
     show();
     if (i < inputs.length) demo = setTimeout(() => step(i + 1), 2600);
   };
-  new IntersectionObserver((entries, observer) => {
-    if (entries[0].isIntersecting) {
+  // The tall vertical figure is never 60% visible on a phone, so it starts on a smaller share
+  const observer = new IntersectionObserver((entries) => {
+    if (entries.some((e) => e.isIntersecting)) {
       observer.disconnect();
       demo = setTimeout(() => step(1), 2600);
     }
-  }, {threshold: 0.6}).observe(svg);
+  }, {threshold: [0.25]});
+  svgs.forEach((svg) => observer.observe(svg));
   ["pointerdown", "mouseover", "keydown"].forEach((ev) => {
-    svg.addEventListener(ev, stop);
+    svgs.forEach((svg) => svg.addEventListener(ev, stop));
     tabs.addEventListener(ev, stop);
   });
 }

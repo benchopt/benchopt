@@ -60,6 +60,9 @@ benchopt benchmark, or start from an existing one.
    :file: _static/benchopt_add_method.svg
 
 .. raw:: html
+   :file: _static/benchopt_add_method_v.svg
+
+.. raw:: html
 
    </div>
 

@@ -183,6 +183,19 @@ div.benchopt-add svg {
     max-width: 1200px;
     margin: 0.5rem auto 1.5rem;
 }
+/* Vertical example figure on phones */
+#bo-add-v {
+    display: none;
+}
+@media (max-width: 600px) {
+    div.benchopt-add #bo-add {
+        display: none;
+    }
+    div.benchopt-add #bo-add-v {
+        display: block;
+        max-width: 440px;
+    }
+}
 
 /* Example switch above the landing figure: pills tied to the figure */
 p.benchopt-add-title {
