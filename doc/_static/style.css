@@ -168,6 +168,20 @@ object.benchopt-figure {
     margin: 1.5rem auto;
     border-radius: 12px;
 }
+/* Vertical overview figure on phones */
+object.benchopt-overview-v {
+    display: none;
+    aspect-ratio: 580 / 978;
+    max-width: 580px;
+}
+@media (max-width: 600px) {
+    object.benchopt-overview:not(.benchopt-overview-v) {
+        display: none;
+    }
+    object.benchopt-overview-v {
+        display: block;
+    }
+}
 
 p.overview-hint {
     text-align: center;

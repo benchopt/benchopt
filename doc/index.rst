@@ -146,6 +146,10 @@ reference benchmark of your field.
            type="image/svg+xml"
            aria-label="Research, competitions and reference benchmarks all rely on one benchopt benchmark, which produces paper figures, reusable results, leaderboards and a live results site.">
    </object>
+   <object class="benchopt-figure benchopt-overview benchopt-overview-v" data="_static/benchopt_overview_v.svg"
+           type="image/svg+xml"
+           aria-label="Research, competitions and reference benchmarks all rely on one benchopt benchmark, which produces paper figures, reusable results, leaderboards and a live results site.">
+   </object>
    <p class="overview-hint">Pick or hover a use to see what it relies on and
    produces, click a box, a tool or an arrow to open its documentation.</p>
 
