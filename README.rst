@@ -65,18 +65,16 @@ One benchmark, three uses
 
 Benchopt provides the toolbox for these campaigns:
 
-- parallel runs, locally or on SLURM;
-- caching and checkpointing;
-- seeded and tested runs;
-- profiling;
-- interactive reports;
-- agent skills for coding agents;
-- methods in **many programming languages**: benchopt is written in Python and
-  has been tested with `R <https://www.r-project.org/>`_,
-  `Julia <https://julialang.org/>`_ and C/C++ compiled binaries with a command
-  line interface. Programs available via `conda <https://docs.conda.io/en/latest/>`_
-  should work as well. See an `example with R
-  <https://benchopt.github.io/stable/auto_examples/run_r_solver.html>`_.
+- `parallel runs, locally or on SLURM <https://benchopt.github.io/stable/user_guide/distributed_run.html>`_;
+- `caching <https://benchopt.github.io/stable/benchmark_workflow/run_benchmark.html#run-caching>`_ and checkpointing;
+- `seeded <https://benchopt.github.io/stable/user_guide/controlling_randomness.html>`_ and
+  `tested <https://benchopt.github.io/stable/benchmark_workflow/test_benchmark.html>`_ runs;
+- `profiling <https://benchopt.github.io/stable/user_guide/CLI_ref.html#cmdoption-benchopt-run-profile>`_;
+- `interactive reports <https://benchopt.github.io/stable/benchmark_workflow/manage_benchmark_results.html#plotting-results>`_;
+- `agent skills <https://benchopt.github.io/stable/user_guide/agent_skills.html>`_ for coding agents;
+- methods in `many programming languages <https://benchopt.github.io/stable/user_guide/solver_languages.html>`_:
+  benchopt is written in Python and has been tested with R, Julia and C/C++
+  compiled binaries with a command line interface.
 
 
 Install
