@@ -209,21 +209,11 @@
 <text x="275" y="472" class="inbox" text-anchor="middle">same metric</text>
 <path d="M280,544 L280,592" fill="none" stroke="#9aa1ab" stroke-width="2.6" marker-end="url(#mgr-v)"/>
 <rect x="430" y="300" width="112" height="242" rx="14" fill="#ecf1fa" stroke="#2a5caa" stroke-width="3" stroke-dasharray="7 5"/>
-<path d="M454.5,333.0 v24.0 a8.5,2.5 0 0 0 17.0,0 v-24.0Z" fill="#2a5caa"/>
-<path d="M454.5,339.0 a8.5,2.5 0 0 0 17.0,0" fill="none" stroke="#fff" stroke-width="1.4"/>
-<path d="M454.5,345.0 a8.5,2.5 0 0 0 17.0,0" fill="none" stroke="#fff" stroke-width="1.4"/>
-<path d="M454.5,351.0 a8.5,2.5 0 0 0 17.0,0" fill="none" stroke="#fff" stroke-width="1.4"/>
-<ellipse cx="463.0" cy="333.0" rx="8.5" ry="2.5" fill="#2a5caa" stroke="#fff" stroke-width="1.4"/>
-<path d="M477.5,333.0 v24.0 a8.5,2.5 0 0 0 17.0,0 v-24.0Z" fill="#2a5caa"/>
-<path d="M477.5,339.0 a8.5,2.5 0 0 0 17.0,0" fill="none" stroke="#fff" stroke-width="1.4"/>
-<path d="M477.5,345.0 a8.5,2.5 0 0 0 17.0,0" fill="none" stroke="#fff" stroke-width="1.4"/>
-<path d="M477.5,351.0 a8.5,2.5 0 0 0 17.0,0" fill="none" stroke="#fff" stroke-width="1.4"/>
-<ellipse cx="486.0" cy="333.0" rx="8.5" ry="2.5" fill="#2a5caa" stroke="#fff" stroke-width="1.4"/>
-<path d="M500.5,333.0 v24.0 a8.5,2.5 0 0 0 17.0,0 v-24.0Z" fill="#2a5caa"/>
-<path d="M500.5,339.0 a8.5,2.5 0 0 0 17.0,0" fill="none" stroke="#fff" stroke-width="1.4"/>
-<path d="M500.5,345.0 a8.5,2.5 0 0 0 17.0,0" fill="none" stroke="#fff" stroke-width="1.4"/>
-<path d="M500.5,351.0 a8.5,2.5 0 0 0 17.0,0" fill="none" stroke="#fff" stroke-width="1.4"/>
-<ellipse cx="509.0" cy="333.0" rx="8.5" ry="2.5" fill="#2a5caa" stroke="#fff" stroke-width="1.4"/>
+<path d="M474.0,330.0 v30.0 a12.0,3.6 0 0 0 24.0,0 v-30.0Z" fill="#2a5caa"/>
+<path d="M474.0,337.5 a12.0,3.6 0 0 0 24.0,0" fill="none" stroke="#fff" stroke-width="1.4"/>
+<path d="M474.0,345.0 a12.0,3.6 0 0 0 24.0,0" fill="none" stroke="#fff" stroke-width="1.4"/>
+<path d="M474.0,352.5 a12.0,3.6 0 0 0 24.0,0" fill="none" stroke="#fff" stroke-width="1.4"/>
+<ellipse cx="486.0" cy="330.0" rx="12.0" ry="3.6" fill="#2a5caa" stroke="#fff" stroke-width="1.4"/>
 <path d="M428,420 L404,420" fill="none" stroke="#2a5caa" stroke-width="3.4" marker-end="url(#md-v)"/>
 <g transform="translate(-740,526)">
 <rect x="860" y="110" width="320" height="320" rx="14" fill="#ffffff" stroke="#1f2328" stroke-width="2.2"/>
