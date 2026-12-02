@@ -171,7 +171,7 @@ object.benchopt-figure {
 /* Vertical overview figure on phones */
 object.benchopt-overview-v {
     display: none;
-    aspect-ratio: 580 / 978;
+    aspect-ratio: 580 / 936;
     max-width: 580px;
 }
 @media (max-width: 600px) {
