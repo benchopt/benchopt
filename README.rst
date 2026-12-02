@@ -32,7 +32,7 @@ every baseline on the same data and metric:
 Start with your project
 -----------------------
 
-Browse the `available benchmarks <https://benchopt.github.io/stable/available_benchmarks.html>`__
+Browse the `available benchmarks <https://benchopt.github.io/dev/available_benchmarks.html>`__
 for a starting point or ideas for your own comparison. When you're ready to
 try Benchopt on your project, open your project folder in your coding agent and
 paste this prompt:
@@ -65,14 +65,14 @@ One benchmark, three uses
 
 Benchopt provides the toolbox for these campaigns:
 
-- `parallel runs, locally or on SLURM <https://benchopt.github.io/stable/user_guide/distributed_run.html>`_;
-- `caching <https://benchopt.github.io/stable/benchmark_workflow/run_benchmark.html#run-caching>`_ and checkpointing;
-- `seeded <https://benchopt.github.io/stable/user_guide/controlling_randomness.html>`_ and
-  `tested <https://benchopt.github.io/stable/benchmark_workflow/test_benchmark.html>`_ runs;
-- `profiling <https://benchopt.github.io/stable/user_guide/CLI_ref.html#cmdoption-benchopt-run-profile>`_;
-- `interactive reports <https://benchopt.github.io/stable/benchmark_workflow/manage_benchmark_results.html#plotting-results>`_;
-- `agent skills <https://benchopt.github.io/stable/user_guide/agent_skills.html>`_ for coding agents;
-- methods in `many programming languages <https://benchopt.github.io/stable/user_guide/solver_languages.html>`_:
+- `parallel runs, locally or on SLURM <https://benchopt.github.io/dev/user_guide/distributed_run.html>`_;
+- `caching <https://benchopt.github.io/dev/benchmark_workflow/run_benchmark.html#run-caching>`_ and checkpointing;
+- `seeded <https://benchopt.github.io/dev/user_guide/controlling_randomness.html>`_ and
+  `tested <https://benchopt.github.io/dev/benchmark_workflow/test_benchmark.html>`_ runs;
+- `profiling <https://benchopt.github.io/dev/user_guide/CLI_ref.html#cmdoption-benchopt-run-profile>`_;
+- `interactive reports <https://benchopt.github.io/dev/benchmark_workflow/manage_benchmark_results.html#plotting-results>`_;
+- `agent skills <https://benchopt.github.io/dev/user_guide/agent_skills.html>`_ for coding agents;
+- methods in `many programming languages <https://benchopt.github.io/dev/user_guide/solver_languages.html>`_:
   benchopt is written in Python and has been tested with R, Julia and C/C++
   compiled binaries with a command line interface.
 
@@ -148,13 +148,13 @@ These steps illustrate how to reproduce the `L2-logistic Regression benchmark <h
 Find the complete list of the `Available benchmarks`_.
 Also, refer to the `documentation <https://benchopt.github.io/>`_ to learn more about ``benchopt`` CLI and its features.
 You can also easily extend this benchmark by adding a dataset, solver or metric.
-Learn that and more in the `Benchmark workflow <https://benchopt.github.io/stable/benchmark_workflow/index.html>`_.
+Learn that and more in the `Benchmark workflow <https://benchopt.github.io/dev/benchmark_workflow/index.html>`_.
 
 
 Creating a benchmark
 ^^^^^^^^^^^^^^^^^^^^
 
-The section `Write a benchmark <https://benchopt.github.io/stable/benchmark_workflow/write_benchmark.html>`_ of the documentation provides a tutorial
+The section `Write a benchmark <https://benchopt.github.io/dev/benchmark_workflow/write_benchmark.html>`_ of the documentation provides a tutorial
 for creating a benchmark. The ``benchopt`` community also maintains
 a `template benchmark <https://github.com/benchopt/template_benchmark>`_ to quickly and easily start a new benchmark.
 
