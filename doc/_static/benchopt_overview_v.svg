@@ -300,8 +300,8 @@ svg[data-theme="dark"]:has(#goal1:hover) .pt, svg[data-theme="dark"][data-focus=
 <text x="826" y="532" class="tl" text-anchor="middle">agent skills</text>
 </a>
 </g>
-<path d="M290,732 C290,756 155,748 155,770 L155,776" fill="none" stroke="#a3a7ae" stroke-width="2.6" marker-end="url(#mg)"/>
-<path d="M290,732 C290,756 425,748 425,770 L425,776" fill="none" stroke="#a3a7ae" stroke-width="2.6" marker-end="url(#mg)"/>
+<path d="M290,732 C290,750 155,740 155,756 L155,776" fill="none" stroke="#a3a7ae" stroke-width="2.6" marker-end="url(#mg)"/>
+<path d="M290,732 C290,750 425,740 425,756 L425,776" fill="none" stroke="#a3a7ae" stroke-width="2.6" marker-end="url(#mg)"/>
 <g class="dim rel0">
 <a href="../user_guide/add_custom_plot.html" target="_top" class="hot"><title>Make custom plots and interactive reports for your paper</title>
 <rect x="25" y="780" width="260" height="64" rx="14" fill="#ffffff" stroke="#3b4150" stroke-width="2"/>
