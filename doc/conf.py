@@ -19,9 +19,27 @@
 import os
 import sys
 from datetime import datetime
+from urllib.request import urlopen
 
 curdir = os.path.dirname(__file__)
 sys.path.append(os.path.abspath(os.path.join(curdir, 'sphinxext')))
+
+# The landing page figures are generated in benchopt/communication_materials.
+# Fetch them before the build, keeping the last copy when offline.
+FIGURES_URL = (
+    "https://raw.githubusercontent.com/benchopt/communication_materials/"
+    "main/landing_figures/web/"
+)
+for name in ["benchopt_overview.svg", "benchopt_overview_v.svg",
+             "benchopt_add_method.svg", "benchopt_add_method_v.svg"]:
+    path = os.path.join(curdir, "_static", name)
+    try:
+        content = urlopen(FIGURES_URL + name, timeout=30).read()
+        with open(path, "wb") as f:
+            f.write(content)
+    except OSError:
+        if not os.path.exists(path):
+            raise
 
 # -- General configuration ------------------------------------------------
 

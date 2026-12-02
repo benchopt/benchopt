@@ -22,7 +22,7 @@ benchopt benchmark, or start from an existing one.
   the same code. Built-in helpers make the results easy to reproduce: seeding,
   repetitions and per-method environments.
 
-.. image:: https://raw.githubusercontent.com/benchopt/benchopt/main/doc/_static/benchopt_overview.svg
+.. image:: https://raw.githubusercontent.com/benchopt/communication_materials/main/landing_figures/web/benchopt_overview.svg
    :width: 100%
    :alt: Research, competitions and reference benchmarks all rely on one benchopt benchmark.
 
