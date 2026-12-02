@@ -22,23 +22,20 @@ benchopt benchmark, or start from an existing one.
   the same code. Built-in helpers make the results easy to reproduce: seeding,
   repetitions and per-method environments.
 
-.. image:: https://raw.githubusercontent.com/benchopt/communication_materials/main/landing_figures/web/benchopt_overview.svg
+Add your method or your data to an existing benchmark, and compare it with
+every baseline on the same data and metric:
+
+.. image:: https://raw.githubusercontent.com/benchopt/communication_materials/main/landing_figures/web/benchopt_add_method.svg
    :width: 100%
-   :alt: Research, competitions and reference benchmarks all rely on one benchopt benchmark.
+   :alt: Add your method or your data to an existing benchmark: benchopt runs every method with the same data and metric, and shows how they compare.
 
-The same benchmark serves three goals:
+Browse the `available benchmarks <https://benchopt.github.io/stable/available_benchmarks.html>`__
+for a starting point, or give your coding agent the prompt in
+`Start with your project <https://benchopt.github.io/stable/index.html#start-with-your-project>`_
+to set up a benchmark for your own task. The same benchmark can also run a
+competition or become the reference benchmark of your field.
 
-- **Research:** create a new method or answer a research question, compared
-  to baselines on a fixed evaluation.
-- **Competition:** evaluate the methods submitted by participants, with the
-  same scoring for all and private test data.
-- **Reference benchmark:** give a consolidated view of a field across many
-  test cases, maintained by its community.
-
-Benchopt provides the toolbox for these campaigns: parallel runs locally or on
-SLURM, caching and checkpointing, seeded and tested runs, profiling,
-interactive reports, and agent skills for coding agents.
-It is implemented in Python but can run algorithms written in **many programming languages**.
+Benchopt is implemented in Python but can run algorithms written in **many programming languages**.
 
 
 So far, ``benchopt`` has been tested with `Python <https://www.python.org/>`_,

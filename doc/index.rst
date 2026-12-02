@@ -157,9 +157,7 @@ reference benchmark of your field.
 Use benchopt
 ------------
 
-Start small and grow when needed: run one of the :ref:`available_benchmarks`, add your method
-as one file, write your own benchmark from a template, then scale it to a
-cluster or open it to others.
+Go further with the documentation.
 
 .. grid:: 2
     :gutter: 1

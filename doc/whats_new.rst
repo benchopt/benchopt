@@ -24,10 +24,9 @@ CLI
 DOC
 ~~~
 
-- Rework the landing page and the README around the goals benchopt serves
-  (research, competitions and reference benchmarks), with an interactive
-  overview figure, and add a coding-agent prompt to start a benchmark from a
-  paper or existing evaluation code. By `Thomas Moreau`_ (:gh:`1056`)
+- Update the landing page and the README to give a higher-level overview of
+  what benchopt is for, with a prompt for coding agents to start a benchmark.
+  By `Thomas Moreau`_ (:gh:`1056`)
 
 
 FIX
