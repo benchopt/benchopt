@@ -29,13 +29,44 @@ every baseline on the same data and metric:
    :width: 100%
    :alt: Add your method or your data to an existing benchmark: benchopt runs every method with the same data and metric, and shows how they compare.
 
-Browse the `available benchmarks <https://benchopt.github.io/stable/available_benchmarks.html>`__
-for a starting point, or give your coding agent the prompt in
-`Start with your project <https://benchopt.github.io/stable/index.html#start-with-your-project>`_
-to set up a benchmark for your own task. The same benchmark can also run a
-competition or become the reference benchmark of your field.
+Start with your project
+-----------------------
 
-Benchopt is implemented in Python but can run algorithms written in **many programming languages**.
+Browse the `available benchmarks <https://benchopt.github.io/stable/available_benchmarks.html>`__
+for a starting point or ideas for your own comparison. When you're ready to
+try Benchopt on your project, open your project folder in your coding agent and
+paste this prompt:
+
+.. code-block:: text
+
+   Set up a benchopt benchmark for <task>, starting from <the paper, repository or evaluation code I am using>.
+
+   Install benchopt in this project's environment if needed (python -m pip install benchopt), run `benchopt sync-skills` in this folder, then read .agents/skills/using-benchopt/SKILL.md and follow it.
+
+`See what the agent will do <https://github.com/benchopt/benchopt/blob/main/benchopt/skills/using-benchopt/create.md>`_.
+
+One benchmark, three uses
+-------------------------
+
+- **Compare my method:** compare your method with the baselines on the same
+  data and metrics, add the datasets you think matter, and get figures for
+  your paper and results others can rerun. Example: the `simulated benchmark
+  <https://github.com/soda-inria/crossing-the-validation-crisis/tree/main/simulated>`_
+  behind the NeurIPS 2026 paper *Crossing the Validation Crisis*.
+- **Run a competition:** score every submission with the same code, on hidden
+  test data, and rank them on a leaderboard. Participants run the same
+  benchmark locally before submitting. Example: the `EEG/EMG Foundation
+  Challenge 2026 <https://neural-interfaces26.github.io/>`_, run on Codabench.
+- **Maintain a reference benchmark:** keep a living comparison for your field.
+  Contributors add methods and datasets through pull requests, tests check
+  every change, and results are published online. Examples: `L2-regularized
+  logistic regression <https://github.com/benchopt/benchmark_logreg_l2>`_,
+  `unsupervised domain adaptation <https://github.com/scikit-adaptation/skada-bench>`_.
+
+Benchopt provides the toolbox for these campaigns: parallel runs locally or on
+SLURM, caching and checkpointing, seeded and tested runs, profiling,
+interactive reports, and agent skills for coding agents.
+It is implemented in Python but can run algorithms written in **many programming languages**.
 
 
 So far, ``benchopt`` has been tested with `Python <https://www.python.org/>`_,
