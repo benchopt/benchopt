@@ -124,26 +124,6 @@ function initExampleFigure() {
   const show = () => svgs.forEach((svg) => svg.setAttribute("data-example", keys[inputs.findIndex(x => x.checked)]));
   show();
   tabs.addEventListener("change", show);
-  // On first view, show each example in turn; any interaction stops it.
-  let demo = null;
-  const stop = () => { clearTimeout(demo); demo = null; };
-  const step = (i) => {
-    inputs[i % inputs.length].checked = true;
-    show();
-    if (i < inputs.length) demo = setTimeout(() => step(i + 1), 2600);
-  };
-  // The tall vertical figure is never 60% visible on a phone, so it starts on a smaller share
-  const observer = new IntersectionObserver((entries) => {
-    if (entries.some((e) => e.isIntersecting)) {
-      observer.disconnect();
-      demo = setTimeout(() => step(1), 2600);
-    }
-  }, {threshold: [0.25]});
-  svgs.forEach((svg) => observer.observe(svg));
-  ["pointerdown", "mouseover", "keydown"].forEach((ev) => {
-    svgs.forEach((svg) => svg.addEventListener(ev, stop));
-    tabs.addEventListener(ev, stop);
-  });
 }
 
 window.addEventListener("load", function() {
