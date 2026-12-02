@@ -24,17 +24,24 @@ from urllib.request import urlopen
 curdir = os.path.dirname(__file__)
 sys.path.append(os.path.abspath(os.path.join(curdir, 'sphinxext')))
 
-# The landing page figures are generated in benchopt/communication_materials.
-# Fetch them before the build, keeping the last copy when offline.
-FIGURES_URL = (
-    "https://raw.githubusercontent.com/benchopt/communication_materials/"
-    "main/landing_figures/web/"
+# The logos and the landing page figures live in
+# benchopt/communication_materials. Fetch them before the build, keeping the
+# last copy when offline.
+COMM_URL = (
+    "https://raw.githubusercontent.com/benchopt/communication_materials/main/"
 )
-for name in ["benchopt_overview.svg", "benchopt_overview_v.svg",
-             "benchopt_add_method.svg", "benchopt_add_method_v.svg"]:
+COMM_FILES = {
+    "logo_benchopt.svg": "sharedimages/svg/benchopt_logo_black_path.svg",
+    "logo_benchopt_dark.svg": "sharedimages/svg/benchopt_logo_white_path.svg",
+    **{name: f"landing_figures/web/{name}" for name in [
+        "benchopt_overview.svg", "benchopt_overview_v.svg",
+        "benchopt_add_method.svg", "benchopt_add_method_v.svg"
+    ]},
+}
+for name, remote in COMM_FILES.items():
     path = os.path.join(curdir, "_static", name)
     try:
-        content = urlopen(FIGURES_URL + name, timeout=30).read()
+        content = urlopen(COMM_URL + remote, timeout=30).read()
         with open(path, "wb") as f:
             f.write(content)
     except OSError:

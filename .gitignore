@@ -11,6 +11,7 @@ __pycache__
 /doc/sg_execution_times.rst
 /doc/_static/benchopt_overview*.svg
 /doc/_static/benchopt_add_method*.svg
+/doc/_static/logo_benchopt*.svg
 /examples/benchmark_*
 /examples/output_*
 .coverage
