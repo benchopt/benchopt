@@ -54,6 +54,10 @@ jobs:
             cd doc;
             make html;
 
+      - run:
+          name: Check the README against the doc
+          command: python .circleci/check_readme.py
+
       # Save the outputs
       - store_artifacts:
           path: doc/_build/html/
