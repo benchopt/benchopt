@@ -103,12 +103,12 @@ each dictionary represents a trace in the plot. Each dictionary must contain:
   override this, or to :code:`None` to hide the icon.
 - :code:`color` (optional): The color of the trace.
 - :code:`marker` (optional): The marker style of the trace.
-- :code:`marker_size` (optional): The size of the trace markers, 10 by
-  default.
 - :code:`tags` (optional): A list of strings, e.g. :code:`["GPU", "pareto"]`.
-  The sidebar of the HTML report selects traces from terms, each a tag, a
-  solver name or part of one, or :code:`all`, and shows or hides them, labels
-  them next to their last point or not, and dims them or not. A trace labeled
+  The ``Groups`` tab of the ``Customize plot`` panel of the HTML report lists
+  groups of traces. A group selects traces from terms, each a tag, a solver
+  name or part of one, or :code:`all`, and shows or hides them, labels them
+  next to their last point or not, and dims them or not. Groups are sorted by
+  priority: a trace follows the first group it is in. A trace labeled
   with a solver name is also tagged with its base name when several solvers
   share it. A trace tagged :code:`all`, e.g. a reference line, is never
   selected, and not in the legend.

@@ -20,7 +20,7 @@ BACKWARD_COMPAT_PLOTS = {
 
 ALL_PLOT_OPTIONS = [
     "plot_kind", "scale", "with_quantiles", "hidden_curves", "table_order",
-    "table_hidden_columns", "labelled_curves", "dimmed_curves",
+    "table_hidden_columns", "labelled_curves", "dimmed_curves", "style",
 ]
 
 

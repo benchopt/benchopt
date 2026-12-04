@@ -18,10 +18,10 @@ const UNDEFINED_COLOR = 'rgba(0.8627, 0.8627, 0.8627)'
  *   - objective_column (string),
  *   - plot_kind (string),
  *   - scale (string)
- *   - with_quantiles (boolean)
  *   - hidden_curves (array)
- *   - group (array of terms selecting curves)
+ *   - groups (array of {terms, visible, labelled, dimmed}, by priority)
  *   - labelled_curves, dimmed_curves (arrays, the plot's default if unset)
+ *   - style (object, the options of the style panel)
  * ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
  */
 
@@ -57,8 +57,6 @@ const setState = (partialState) => {
     hide(container);
   });
 
-  // Hide the size controls; renderPlot re-shows them for plot charts.
-  hide(document.getElementById('figsize_controls'));
   renderGroupSelector();
 
   if  (isChart('table')) {
@@ -97,11 +95,10 @@ const config_mapping = {
   'objective_column': 'objective_column',
   'plot_kind': 'plot_kind',
   'scale': 'change_scale',
-  'with_quantiles': 'change_shades',
   'hidden_curves': '',
-  'group': '',
   'labelled_curves': '',
   'dimmed_curves': '',
+  'style': '',
 };
 
 /*
@@ -128,8 +125,8 @@ const renderPlot = () => {
   let div = plot_container;
   if (isChart('scatter')) {
     plot_container.classList.remove('js-plotly-plot');
-    plot_container.style.width = '';
-    plot_container.style.height = '';
+    // Drop the ratio it had as a figure: show() left nothing else in its style.
+    plot_container.removeAttribute('style');
     show(plot_with_legend_container);
     div = plot_with_legend_container;
     renderLegend();
@@ -140,21 +137,25 @@ const renderPlot = () => {
   const layout = getLayout();
   Plotly.react(div, data, layout);
 
-  // Enable drag/typed resizing of this figure (works on touch too).
-  const controls = document.getElementById('figsize_controls');
-  controls.style.display = 'flex';
-  div.appendChild(controls);  // anchor the size overlay to the current figure
-  addResizeHandles(div);
+  // By default, the figure takes the width of the page and a fixed height.
+  // With a ratio set in the style panel, it is the largest figure of this
+  // ratio that fits in this box, centered.
+  const ratio = state().style.ratio;
+  Object.assign(div.style, {
+    aspectRatio: ratio ?? '',
+    width: ratio ? `calc(var(--fig-height) * ${ratio})` : '',
+    height: ratio ? 'auto' : '',
+    marginInline: ratio ? 'auto' : '',
+  });
   resizeFig(div);
 };
 
 /*
  * ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
- * FIGURE RESIZING
+ * FIGURE SIZE
  *
- * Resize the current Plotly figure by dragging its edges/corner or by typing
- * a width/height into the overlay tucked in the figure's corner. resizeFig
- * refits Plotly to the box and keeps the overlay inputs in sync.
+ * The figure takes the size of its div, which follows the page and the ratio
+ * set from the style panel. resizeFig refits Plotly to it.
  * ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
  */
 
@@ -178,51 +179,24 @@ const applyLogDtick = (div) => {
   if (Object.keys(update).length) Plotly.relayout(div, update);
 };
 
-// Refit Plotly to the figure box and reflect the actual size in the inputs.
+// Refit Plotly to the figure box.
 const resizeFig = (div) => {
   Plotly.Plots.resize(div).then(() => applyLogDtick(div));
-  document.getElementById('figsize_width').value = Math.round(div.offsetWidth);
-  document.getElementById('figsize_height').value = Math.round(div.offsetHeight);
 };
 
-const setFigSize = () => {
-  const div = getPlotDiv();
-  const w = parseInt(document.getElementById('figsize_width').value, 10);
-  const h = parseInt(document.getElementById('figsize_height').value, 10);
-  if (w > 0) div.style.width = `${w}px`;
-  if (h > 0) div.style.height = `${h}px`;
-  resizeFig(div);
-};
-
-// (Re)create the drag handles on the right ('x') and bottom ('y') edges.
-// Plotly.purge leaves these children in place, so clear any stale ones first.
-const addResizeHandles = (div) => {
-  // Clear both figure divs so handles left on the other chart type's div are
-  // removed too. Direct children only: the legend has its own handle.
-  document.querySelectorAll(
-    '#plot_container > .resize-handle, #plot_with_legend_container > .resize-handle'
-  ).forEach(h => h.remove());
-  ['x', 'y', 'xy'].forEach(axis => div.appendChild(makeResizeHandle(div, axis)));
-};
-
-const makeResizeHandle = (div, axis, onResize = resizeFig) => {
+// Drag handle on the right edge of `div`, to set its width.
+const makeResizeHandle = (div, onResize) => {
   const handle = document.createElement('div');
-  handle.className = `resize-handle resize-handle-${axis}`;
+  handle.className = 'resize-handle';
   handle.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     handle.setPointerCapture(e.pointerId);
-    div.classList.add('resizing');  // keep the size overlay visible while dragging
-    const startX = e.clientX, startY = e.clientY;
-    const startW = div.offsetWidth, startH = div.offsetHeight;
+    const startX = e.clientX, startW = div.offsetWidth;
     const onMove = (ev) => {
-      if (axis !== 'y')
-        div.style.width = `${Math.max(200, startW + ev.clientX - startX)}px`;
-      if (axis !== 'x')
-        div.style.height = `${Math.max(200, startH + ev.clientY - startY)}px`;
+      div.style.width = `${Math.max(200, startW + ev.clientX - startX)}px`;
       onResize(div);
     };
     const onUp = () => {
-      div.classList.remove('resizing');
       handle.removeEventListener('pointermove', onMove);
       handle.removeEventListener('pointerup', onUp);
     };
@@ -255,11 +229,11 @@ const getChartData = () => {
  */
 const getLayout = () => {
   if (isChart('scatter')) {
-    return getScatterChartLayout();
+    return styleLayout(getScatterChartLayout());
   } else if (isChart('bar_chart')) {
-    return getBarChartLayout();
+    return styleLayout(getBarChartLayout());
   } else if (isChart('boxplot')) {
-    return getBoxplotChartLayout();
+    return styleLayout(getBoxplotChartLayout());
   }
   throw new Error("Unknown plot kind : " + state().plot_kind);
 }
@@ -339,6 +313,22 @@ const getPlotData = () => {
 }
 
 
+// `color`, in any CSS format, with its opacity scaled by `alpha`.
+const fadeCanvas = document.createElement('canvas').getContext(
+  '2d', {willReadFrequently: true}
+);
+const fadeColor = (color, alpha) => {
+  fadeCanvas.clearRect(0, 0, 1, 1);
+  fadeCanvas.fillStyle = color;
+  fadeCanvas.fillRect(0, 0, 1, 1);
+  const [r, g, b, a] = fadeCanvas.getImageData(0, 0, 1, 1).data;
+  return `rgba(${r}, ${g}, ${b}, ${alpha * a / 255})`;
+};
+
+// Color of the quantile band of a curve: half transparent, and fading faster
+// than its curve, for the band of a dimmed curve not to cover the others.
+const bandColor = (color, opacity) => fadeColor(color, 0.5 * opacity ** 2);
+
 /**
  * Gives the data formatted for plotlyJS scatter chart.
  *
@@ -349,33 +339,39 @@ const getScatterData = () => {
   const curves = [];
   const labelled = labelledCurves();
   const dimmed = dimmedCurves();
+  const style = state().style;
 
   getPlotData().data.forEach(curveData => {
     label = curveData.label;
     y = curveData.y;
     // Labelled curves get their label next to their last point.
     const tagged = labelled.includes(label);
-    if ("y_low" in curveData && "y_high" in curveData && state().with_quantiles) {
+    // Dimmed curves fade with their quantiles, through the color of the band:
+    // Plotly drops the opacity of the traces of a filled area.
+    const opacity = dimmed.includes(label) ? 0.3 : 1;
+    if ("y_low" in curveData && "y_high" in curveData && style.quantiles) {
       y_low = curveData.y_low;
       y_high = curveData.y_high;
     }
-    else if ("x_low" in curveData && "x_high" in curveData && state().with_quantiles) {
+    else if ("x_low" in curveData && "x_high" in curveData && style.quantiles) {
       x_low = curveData.x_low;
       x_high = curveData.x_high;
     }
     curves.push({
       type: 'scatter',
       name: label,
-      mode: tagged ? 'lines+markers+text' : 'lines+markers',
+      mode: [style.lines && 'lines', style.markers && 'markers', tagged && 'text']
+        .filter(Boolean).join('+') || 'none',
       text: tagged ? curveData.x.map((_, i) => i === curveData.x.length - 1 ? label : '') : undefined,
       textposition: 'top right',
-      opacity: dimmed.includes(label) ? 0.3 : 1,
+      opacity: opacity,
       line: {
         color: curveData.color,
+        width: style.line_width,
       },
       marker: {
         symbol: curveData.marker % N_SYMBOLS,
-        size: curveData.marker_size ?? 10,
+        size: style.marker_size,
         color: curveData.color,
       },
       legendgroup: label,
@@ -386,7 +382,7 @@ const getScatterData = () => {
     });
 
 
-    if ("y_low" in curveData && "y_high" in curveData && state().with_quantiles) {
+    if ("y_low" in curveData && "y_high" in curveData && style.quantiles) {
       curves.push({
         type: 'scatter',
         mode: 'lines',
@@ -405,6 +401,7 @@ const getScatterData = () => {
         mode: 'lines',
         showlegend: false,
         fill: 'tonextx',
+        fillcolor: bandColor(curveData.color, opacity),
         line: {
           width: 0,
           color: curveData.color,
@@ -416,7 +413,7 @@ const getScatterData = () => {
         y: y_high,
       });
     }
-    else if ("x_low" in curveData && "x_high" in curveData && state().with_quantiles) {
+    else if ("x_low" in curveData && "x_high" in curveData && style.quantiles) {
       curves.push({
         type: 'scatter',
         mode: 'lines',
@@ -435,6 +432,7 @@ const getScatterData = () => {
         mode: 'lines',
         showlegend: false,
         fill: 'tonextx',
+        fillcolor: bandColor(curveData.color, opacity),
         line: {
           width: 0,
           color: curveData.color,
@@ -465,7 +463,6 @@ const DEFAULT_CONFIG_OPTIONS = [
   "plot_kind",
   "hidden_curves",
   "scale",
-  "with_quantiles",
 ];
 
 const setConfig = (config_item) => {
@@ -503,7 +500,7 @@ const setConfig = (config_item) => {
       ? {order: config.table_order ?? null, hidden: config.table_hidden_columns ?? []}
       : null;
     for(let key in config){
-      if (key === 'table_order' || key === 'table_hidden_columns') {
+      if (['table_order', 'table_hidden_columns', 'with_quantiles'].includes(key)) {
         continue;
       }
       const value = config[key];
@@ -530,6 +527,15 @@ const setConfig = (config_item) => {
       }
       update[key] = value;
     }
+    if ('style' in config) update.style = viewStyle(config.style);
+    // Views from before the style panel set the quantiles on their own.
+    if ('with_quantiles' in config) {
+      update.style = {
+        ...(update.style ?? state().style), quantiles: config.with_quantiles
+      };
+    }
+    // The curves of a view are set one by one, groups would override them.
+    if ('hidden_curves' in config) update.groups = [];
 
     setState(update);
   }
@@ -552,8 +558,13 @@ const saveView = () => {
   for (let option of DEFAULT_CONFIG_OPTIONS) {
     config[option] = state()[option];
   }
+  // Only the style options that differ from the defaults.
+  config.style = Object.fromEntries(Object.entries(state().style).filter(
+    ([key, value]) => value !== STYLE_DEFAULTS[key]
+  ));
   if (isChart('scatter')) {
     Object.assign(config, {
+      hidden_curves: getCurves().filter(curve => !isVisible(curve)),
       labelled_curves: labelledCurves(), dimmed_curves: dimmedCurves()
     });
   }
@@ -776,12 +787,13 @@ const embedDejaVu = (pdf) => loadDejaVu().then(base64 => {
 
 // Shrink the title to fit in the figure width.
 const fitTitle = (layout, width) => {
+  const full = layout.title.font.size;
   const ctx = document.createElement('canvas').getContext('2d');
-  ctx.font = `17px "${EXPORT_FONT}"`;
+  ctx.font = `${full}px ${layout.font.family}`;
   const lines = String((layout.title || {}).text || '')
     .split(/<br\s*\/?>/).map(line => line.replace(/<[^>]*>/g, ''));
   const widest = Math.max(...lines.map(line => ctx.measureText(line).width));
-  const size = Math.min(17, Math.floor(17 * (width - 20) / widest));
+  const size = Math.min(full, Math.floor(full * (width - 20) / widest));
   return {...layout.title, font: {...(layout.title || {}).font, size: size}};
 };
 
@@ -861,10 +873,12 @@ const legendSVG = () => {
     const hBar = item.querySelector('div[style*="border-top"]');
     const bar = at(hBar);
     // The stroke straddles y, the border is drawn below it: shift by half.
-    group.appendChild(svgNode('line', {
+    const plotStyle = state().style;
+    if (plotStyle.lines) group.appendChild(svgNode('line', {
       x1: bar.x, x2: bar.x + bar.w,
       y1: bar.y + bar.h / 2, y2: bar.y + bar.h / 2,
-      stroke: getComputedStyle(hBar).borderTopColor, 'stroke-width': 2,
+      stroke: getComputedStyle(hBar).borderTopColor,
+      'stroke-width': plotStyle.line_width,
     }));
 
     // Marker: the path is drawn around (15, 15) of its holder <svg>, so line
@@ -877,7 +891,7 @@ const legendSVG = () => {
     });
     Array.from(symbol.children).forEach(
       child => holder.appendChild(child.cloneNode(true)));
-    group.appendChild(holder);
+    if (plotStyle.markers) group.appendChild(holder);
 
     const label = item.querySelector('.curve');
     const style = getComputedStyle(label);
@@ -996,9 +1010,11 @@ const exportPDF = (kind) => {
     };
   }
 
-  loadDejaVu().catch(() => null)
+  // The other fonts map to the standard PDF ones, only DejaVu is embedded.
+  const dejaVu = state().style.font_family === STYLE_DEFAULTS.font_family;
+  (dejaVu ? loadDejaVu().catch(() => null) : Promise.resolve())
     .then(() => {
-      layout.font = {...layout.font, family: EXPORT_FONT};
+      if (dejaVu) layout.font = {...layout.font, family: EXPORT_FONT};
       layout.title = fitTitle(layout, width);
       return Plotly.toImage({data: data, layout: layout},
                             {format: 'svg', width: width, height: height});
@@ -1026,10 +1042,10 @@ const exportPDF = (kind) => {
  */
 const renderSidebar = () => {
   renderScaleSelector();
-  renderWithQuantilesToggle();
   mapSelectorsToState();
   renderPlotDropdowns();
   renderExportButtons();
+  renderStylePanel();
 }
 
 // Tables export to LaTeX, everything else to PDF.
@@ -1118,29 +1134,11 @@ document.addEventListener('mousemove', _moveParamsTooltip);
  * Render Scale selector
  */
 const renderScaleSelector = () => {
-  if (isChart(['table', 'image'])) {
-    hide(document.querySelectorAll("#scale-form-group"));
-  } else {
-    show(document.querySelectorAll("#scale-form-group"), 'block');
-  }
-
-  if (isChart(['boxplot', 'bar_chart'])) {
-    hide(document.querySelectorAll(".other_plot_option"));
-    show(document.querySelectorAll(".boxplot_option"));
-  } else {
-    hide(document.querySelectorAll(".boxplot_option"));
-    show(document.querySelectorAll(".other_plot_option"));
-  }
-};
-
-/**
- * Render WithQuantile toggle
- */
-const renderWithQuantilesToggle = () => {
-  if (isChart('scatter') && hasQuantiles()) {
-    show(document.querySelectorAll("#change-shades-form-group"), 'flex');
-  } else {
-    hide(document.querySelectorAll("#change-shades-form-group"));
+  // Boxplots and bar charts only have their values on a log scale.
+  const isBox = isChart(['boxplot', 'bar_chart']);
+  for (const option of document.getElementById('change_scale').options) {
+    const shown = option.value === 'linear' || (option.value === 'log') === isBox;
+    (shown ? show : hide)(option);
   }
 };
 
@@ -1169,7 +1167,6 @@ const mapSelectorsToState = () => {
   const currentState = state();
   document.getElementById('plot_kind').value = currentState.plot_kind;
   document.getElementById('change_scale').value = currentState.scale;
-  document.getElementById('change_shades').checked = currentState.with_quantiles;
 };
 
 /*
@@ -1215,27 +1212,39 @@ const isChart = chart => {
   return chart.includes(plot_kind);
 }
 
-const isVisible = curve => !state().hidden_curves.includes(curve);
+// A curve hidden from the legend stays hidden, whatever its group.
+const isVisible = curve => !state().hidden_curves.includes(curve)
+  && (curveGroup(curve)?.visible ?? true);
 
-// The selection: a list of terms, each a tag, a solver name or part of one.
-// The actions stamp the selected curves as labelled, dimmed or hidden. By
-// default, the curves matching the plot's `highlight` metadata, a term or a
-// list of terms, are labelled and the others are dimmed.
-const GROUP_KEYS = ['group', 'labelled_curves', 'dimmed_curves'];
-const groupTerms = () => state().group ?? [];
-// Curves tagged 'all', e.g. reference lines, are never selected nor stamped.
+// A group has a list of terms, each a tag, a solver name or part of one, and
+// tells if its curves are visible, labelled and dimmed. Groups are sorted by
+// priority: a curve follows the first group it is in. The others follow the
+// `labelled_curves` and `dimmed_curves` lists, which default to the plot's
+// `highlight` metadata, a term or a list of terms: the matching curves are
+// labelled and the others dimmed.
+const GROUP_KEYS = ['groups', 'labelled_curves', 'dimmed_curves'];
+const getGroups = () => state().groups ?? [];
+const curveGroup = (curve) => getGroups().find(
+  group => inGroup(data(curve), group.terms)
+);
+// Curves tagged 'all', e.g. reference lines, are never in a group.
 const groupCurves = () => getCurves().filter(c => !(data(c).tags ?? []).includes('all'));
-const selectedCurves = (terms = groupTerms()) => groupCurves().filter(
-  curve => !terms.length || inGroup(data(curve), terms)
+const selectedCurves = (terms) => groupCurves().filter(
+  curve => inGroup(data(curve), terms)
 );
-const defaultLabelled = () => {
-  const terms = [getPlotData().highlight ?? []].flat();
-  return terms.length ? selectedCurves(terms) : [];
-};
-const labelledCurves = () => state().labelled_curves ?? defaultLabelled();
-const dimmedCurves = () => state().dimmed_curves ?? (
+const defaultLabelled = () => selectedCurves(
+  [getPlotData().highlight ?? []].flat()
+);
+// The curves with `key` set, by their group or else by the `list`.
+const groupedCurves = (key, list) => groupCurves().filter(
+  curve => curveGroup(curve)?.[key] ?? list.includes(curve)
+);
+const labelledCurves = () => groupedCurves(
+  'labelled', state().labelled_curves ?? defaultLabelled()
+);
+const dimmedCurves = () => groupedCurves('dimmed', state().dimmed_curves ?? (
   getPlotData().highlight ? groupCurves().filter(c => !defaultLabelled().includes(c)) : []
-);
+));
 
 // A curve is in the group if a term is one of its tags, its label, or part of
 // its label for a term that is neither a tag nor a label, ignoring case. The
@@ -1341,14 +1350,6 @@ const _getScale = (scale) => {
   }
 }
 
-// Plotly draws 10^n tick labels 25% bigger than the others (formatLog), so a
-// log axis has to ask for less to tick at the same size as a linear one.
-const TICK_SIZE = 12;
-const axisScale = (type) => ({
-  type: type,
-  tickfont: { size: type === 'log' ? TICK_SIZE / 1.25 : TICK_SIZE },
-});
-
 const MPL_AXIS = {
   showline: true,
   linecolor: 'black',
@@ -1363,31 +1364,69 @@ const MPL_AXIS = {
   automargin: true,
   exponentformat: 'power',
   minexponent: 2,
-  tickfont: { size: TICK_SIZE },
   minor: { ticks: 'outside', ticklen: 4, tickcolor: 'black', showgrid: false },
 };
 const MPL_LAYOUT = {
   plot_bgcolor: 'white',
   paper_bgcolor: 'white',
-  font: { family: 'DejaVu Sans, Arial, sans-serif', color: 'black' },
+  font: { color: 'black' },
 };
 
-const TITLE_LINE_HEIGHT = 22;  // one title line at the default 17px font
-const TITLE_GAP = 7;           // space left under the title
+const TITLE_LINE_HEIGHT = 22 / 17;  // one title line, in font sizes
+const TITLE_GAP = 7;                // space left under the title
 
-const axisTitle = (text) => ({ text, standoff: 10, font: { size: 15 } });
+const axisTitle = (text) => ({ text, standoff: 10 });
 
 // Top margin sized from the title's line count; the title block is centered on
 // half of it, hence the 2x. Left/right/bottom are grown by the axes' automargin.
-const titleLayout = (text) => {
+const titleLayout = (text, size) => {
   const lines = String(text).split(/<br\s*\/?>/).length;
   return {
-    title: { text },
+    title: { text, font: { size } },
     margin: {
       l: 5, r: 5, b: 5,
-      t: 2 * (TITLE_LINE_HEIGHT * lines + TITLE_GAP) - 30,
+      t: 2 * (TITLE_LINE_HEIGHT * size * lines + TITLE_GAP) - 30,
     },
   };
+};
+
+const FONT_FAMILIES = {
+  'DejaVu Sans': 'DejaVu Sans, Arial, sans-serif',
+  'sans-serif': 'Helvetica, Arial, sans-serif',
+  'serif': '"Times New Roman", Times, serif',
+  'monospace': '"Courier New", Courier, monospace',
+};
+
+// Apply the style options to a layout: font, title, axis labels, ticks, grid.
+const styleLayout = (layout) => {
+  const style = state().style;
+  const title = style.title ? style.title_text || layout.title.text : '';
+  const styled = {
+    ...layout,
+    ...titleLayout(title, style.title_size),
+    font: {
+      ...layout.font,
+      family: FONT_FAMILIES[style.font_family] ?? style.font_family,
+    },
+  };
+  ['x', 'y'].forEach(name => {
+    const axis = layout[name + 'axis'];
+    const label = style[name + 'label'] || axis.title?.text;
+    styled[name + 'axis'] = {
+      ...axis,
+      title: label
+        ? {...axisTitle(label), font: { size: style.label_size }} : undefined,
+      // Plotly draws 10^n tick labels 25% bigger than the others (formatLog),
+      // so a log axis asks for less to tick at the same size as a linear one.
+      tickfont: {
+        size: axis.type === 'log' ? style.tick_size / 1.25 : style.tick_size,
+      },
+      showgrid: style.grid && axis.showgrid !== false,
+      griddash: style.grid_style,
+      mirror: style.frame,
+    };
+  });
+  return styled;
 };
 
 const getBarChartLayout = () => {
@@ -1399,7 +1438,7 @@ const getBarChartLayout = () => {
     },
     yaxis: {
       ...MPL_AXIS,
-      ...axisScale(getScale().yaxis),
+      type: getScale().yaxis,
       title: axisTitle(data["ylabel"]),
     },
     xaxis: {
@@ -1410,7 +1449,7 @@ const getBarChartLayout = () => {
       showgrid: false,  // X axis is text: no vertical gridlines
     },
     showlegend: false,
-    ...titleLayout(data["title"]),
+    title: { text: data["title"] },
     ...MPL_LAYOUT,
   };
 
@@ -1446,7 +1485,7 @@ const getBoxplotChartLayout = () => {
     },
     yaxis: {
       ...MPL_AXIS,
-      ...axisScale(getScale().yaxis),
+      type: getScale().yaxis,
       title: axisTitle(plot_info["ylabel"]),
     },
     xaxis: {
@@ -1455,7 +1494,7 @@ const getBoxplotChartLayout = () => {
       showgrid: typeof plot_info.data[0].x[0] !== "string",  // hide vertical gridlines for text X axis
     },
     showlegend: false,
-    ...titleLayout(plot_info["title"]),
+    title: { text: plot_info["title"] },
     ...MPL_LAYOUT,
   };
 
@@ -1488,16 +1527,16 @@ const getScatterChartLayout = () => {
     },
     xaxis: {
       ...MPL_AXIS,
-      ...axisScale(getScale().xaxis),
+      type: getScale().xaxis,
       title: axisTitle(customData.xlabel),
       tickangle: 0,
     },
     yaxis: {
       ...MPL_AXIS,
-      ...axisScale(getScale().yaxis),
+      type: getScale().yaxis,
       title: axisTitle(customData.ylabel),
     },
-    ...titleLayout(`${customData.title}`),
+    title: { text: `${customData.title}` },
     ...MPL_LAYOUT,
   };
 
@@ -2100,6 +2139,10 @@ const renderLegend = () => {
   show(container);
 
   legend.innerHTML = '';
+  // The legend follows the font of the figure, when one is picked.
+  const font = state().style.font_family;
+  legend.style.fontFamily = font === STYLE_DEFAULTS.font_family
+    ? '' : FONT_FAMILIES[font] ?? font;
 
   // Labelled curves first, then the others, the dimmed and the hidden ones
   // last. Curves tagged 'all', e.g. reference lines, are not in the legend.
@@ -2117,7 +2160,7 @@ const renderLegend = () => {
     legend.appendChild(item);
   });
 
-  // The group in the legend header, a link to edit it in the sidebar.
+  // The labelled curves in the legend header, a link to the groups tab.
   const summary = document.getElementById('legend_group_summary');
   summary.innerHTML = '';
   if (labelled.length) {
@@ -2127,13 +2170,9 @@ const renderLegend = () => {
     edit.className = 'text-blue-600';
     edit.addEventListener('click', event => {
       event.preventDefault();
-      groupMenuOpen = true;
-      groupInputRefocus = true;
-      if (isMobileLayout()) {
-        document.getElementById('mobile-plot-form').style.display = 'block';
-      }
-      renderGroupSelector();
-      document.getElementById('group-form-group').scrollIntoView({block: 'nearest'});
+      stylePanelTab = 'groups';
+      toggleStylePanel(true);
+      stylePanel.scrollIntoView({block: 'nearest'});
     });
     // The same blue edge as the labelled legend items.
     const swatch = document.createElement('span');
@@ -2146,28 +2185,24 @@ const renderLegend = () => {
 
   // Width drag handle (the height follows from how the items wrap). Appended
   // last since the loop above starts from an empty legend.
-  legend.appendChild(makeResizeHandle(legend, 'x', clampLegendWidth));
+  legend.appendChild(makeResizeHandle(legend, clampLegendWidth));
   legend.style.width = legendWidth;
 }
 
-// Whether the group controls are unfolded, set once the user folds or
-// unfolds them. By default, they are unfolded when the curves have tags.
-let groupMenuOpen = null;
-
-// Whether to give the focus back to the group box after a re-render, and
-// whether its suggestions are open.
-let groupInputRefocus = false;
-let groupSuggestOpen = false;
-// Closes the suggestions of the current group box.
+// The group whose box gets the focus back after a re-render, and the one
+// whose suggestions are open: their index, null for none.
+let groupInputRefocus = null;
+let groupSuggestOpen = null;
+// Closes the open suggestions.
 let closeGroupSuggestions = () => {};
 
-// A tap or click outside the group box closes its suggestions, once it has
+// A tap or click outside a group box closes its suggestions, once it has
 // reached its target.
 document.addEventListener('click', event => {
-  const box = document.querySelector('#group-form-group .group-box');
-  if (groupSuggestOpen && box && !box.contains(event.target)) {
-    closeGroupSuggestions();
-  }
+  const box = document.querySelectorAll(
+    '#group-form-group .group-box'
+  )[groupSuggestOpen];
+  if (box && !box.contains(event.target)) closeGroupSuggestions();
 });
 
 const styled = (tag, style, text) => {
@@ -2177,69 +2212,124 @@ const styled = (tag, style, text) => {
   return el;
 };
 
-const pill = (text, onClick, active = false) => {
+const pill = (text, onClick) => {
   const el = styled('button', {
     fontSize: '0.8rem', borderRadius: '9999px', padding: '0.1rem 0.6rem',
-    border: '1px solid #2563eb', marginRight: '0.3rem',
-    background: active ? '#2563eb' : 'white', color: active ? 'white' : '#1f2937',
+    border: '1px solid #2563eb', background: '#2563eb', color: 'white',
   }, text);
   el.type = 'button';
   el.addEventListener('click', onClick);
   return el;
 };
 
-// Group controls in the sidebar: a box to type terms, with suggestions, and
-// actions on the curves of the group.
-// Whether the screen is small, with the sidebar replaced by the mobile menu.
+// Whether the screen is small, with the style panel above the plot.
 const isMobileLayout = () => !window.matchMedia('(min-width: 1024px)').matches;
 
+// The "Groups" tab of the style panel: a button to add a group, and the
+// groups sorted by priority.
 const renderGroupSelector = () => {
   const container = document.getElementById('group-form-group');
-  const slot = document.getElementById(
-    isMobileLayout() ? 'group-mobile-slot' : 'group-desktop-slot'
-  );
-  if (container.parentElement !== slot) slot.appendChild(container);
   // Actions close the suggestions; only typing keeps them open.
-  if (!groupInputRefocus) groupSuggestOpen = false;
+  if (groupInputRefocus === null) groupSuggestOpen = null;
   // Only scatter charts apply the groups for now.
-  (isChart('scatter') ? show : hide)(container);
   if (!isChart('scatter')) return;
-  const terms = groupTerms();
-  const setTerms = group => setState({group});
-  // From the keyboard or the suggestions, keep typing after the re-render.
-  const typeTerms = group => { groupInputRefocus = true; setTerms(group); };
-  const selected = selectedCurves(terms);
+  const groups = getGroups();
   container.innerHTML = '';
 
-  const menu = document.createElement('details');
-  menu.open = groupMenuOpen ?? (getTags().length > 0 || Boolean(getPlotData().highlight));
-  menu.addEventListener('toggle', () => { groupMenuOpen = menu.open; });
-  const summary = styled('summary', {cursor: 'pointer'});
-  summary.className = 'text-sm font-medium text-white';
-  summary.textContent = 'Groups';
-  summary.append(styled('span', {color: '#d1d5db', marginLeft: '0.5rem'},
-                        terms.length ? `${selected.length} selected` : 'all selected'));
-  menu.appendChild(summary);
-  container.appendChild(menu);
+  // A new group goes first, for its switches to apply to all its curves.
+  const add = document.createElement('button');
+  add.type = 'button';
+  add.className = 'group-add';
+  add.textContent = '+ Add group';
+  add.addEventListener('click', event => {
+    // Not an outside click: it would take the focus back from the new group.
+    event.stopPropagation();
+    groupInputRefocus = 0;
+    setState({groups: [
+      {terms: [], visible: true, labelled: false, dimmed: false}, ...groups
+    ]});
+  });
+  const hint = document.createElement('p');
+  hint.textContent = groups.length
+    ? 'A curve follows the first group it is in.'
+    : 'Add a group to show, label or dim several curves at once.';
+  container.append(add, hint, ...groups.map((_, i) => groupCard(groups, i)));
+
+  container.querySelectorAll('.group-box input')[groupInputRefocus]?.focus();
+  groupInputRefocus = null;
+};
+
+// A group: a box to type its terms, with suggestions, and its switches.
+const groupCard = (groups, index) => {
+  const group = groups[index];
+  const terms = group.terms;
+  const setGroups = groups => setState({groups});
+  const setGroup = update => setGroups(
+    groups.map((other, i) => i === index ? {...group, ...update} : other)
+  );
+  const setTerms = terms => setGroup({terms});
+  // From the keyboard or the suggestions, keep typing after the re-render.
+  const typeTerms = terms => { groupInputRefocus = index; setTerms(terms); };
+  const card = document.createElement('div');
+  card.className = 'group-card';
+
+  // Title, with the buttons to move the group up or down, and to remove it.
+  const button = (text, title, onClick) => {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.textContent = text;
+    el.title = title;
+    el.addEventListener('click', onClick);
+    return el;
+  };
+  const move = (step, text, title) => {
+    const el = button(text, title, () => {
+      const moved = [...groups];
+      [moved[index], moved[index + step]] = [moved[index + step], group];
+      setGroups(moved);
+    });
+    el.disabled = !groups[index + step];
+    return el;
+  };
+  const tools = document.createElement('span');
+  tools.className = 'group-tools';
+  tools.append(
+    move(-1, '↑', 'Higher priority'), move(1, '↓', 'Lower priority'),
+    button('×', 'Remove this group', () => setGroups(
+      groups.filter((_, i) => i !== index)
+    ))
+  );
+  const header = styleRow(`Group ${index + 1}`, tools);
+  // The number of curves of the group, and of those left by the groups above.
+  const selected = selectedCurves(terms);
+  const followed = selected.filter(curve => curveGroup(curve) === group);
+  header.firstChild.dataset.hint = (
+    followed.length < selected.length ? `${followed.length} of ` : ''
+  ) + `${selected.length} curve${selected.length === 1 ? '' : 's'}`;
+  if (followed.length < selected.length) {
+    header.firstChild.title = 'The other curves follow a group above';
+  }
+  card.appendChild(header);
 
   // The terms as chips in the box, followed by the text input.
-  const wrap = styled('div', {position: 'relative', marginTop: '0.25rem'});
+  const wrap = styled('div', {position: 'relative', margin: '0.25rem 0'});
   wrap.className = 'group-box';
   const box = styled('div', {
     display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.2rem',
-    background: 'white', borderRadius: '0.375rem', padding: '0.2rem 0.3rem',
+    background: 'white', borderRadius: '0.25rem', padding: '0.2rem 0.3rem',
+    border: '1px solid #d1d5db',
   });
   terms.forEach(term => {
-    const chip = pill(`${term} ×`, () => setTerms(terms.filter(t => t !== term)), true);
-    chip.style.marginRight = '0';
-    box.appendChild(chip);
+    box.appendChild(
+      pill(`${term} ×`, () => setTerms(terms.filter(t => t !== term)))
+    );
   });
   const input = styled('input', {
     flex: '1', minWidth: '6rem', border: 'none', outline: 'none',
     fontSize: '0.85rem', padding: '0.1rem',
   });
   input.type = 'text';
-  input.placeholder = terms.length ? '' : 'Select: tag or solver name';
+  input.placeholder = terms.length ? '' : "Tag, solver name or 'all'";
   box.appendChild(input);
   box.addEventListener('click', () => input.focus());
   wrap.appendChild(box);
@@ -2283,7 +2373,7 @@ const renderGroupSelector = () => {
       // On small screens, close the list to uncover the actions.
       item.addEventListener('click', () => {
         if (isMobileLayout()) {
-          groupSuggestOpen = false;
+          groupSuggestOpen = null;
           setTerms([...terms, option]);
         } else {
           typeTerms([...terms, option]);
@@ -2292,15 +2382,22 @@ const renderGroupSelector = () => {
       suggest.appendChild(item);
     });
     suggest.children[active]?.scrollIntoView({block: 'nearest'});
-    (groupSuggestOpen && options.length ? show : hide)(suggest);
+    (groupSuggestOpen === index && options.length ? show : hide)(suggest);
   };
   wrap.appendChild(suggest);
-  menu.appendChild(wrap);
+  card.appendChild(wrap);
   // Closing on a click rather than on blur keeps the layout still until the
   // tap reaches its target.
-  closeGroupSuggestions = () => {
-    groupSuggestOpen = false;
+  const close = () => {
+    groupSuggestOpen = null;
     input.blur();
+    renderSuggestions();
+  };
+  const open = () => {
+    // Only one list of suggestions at a time.
+    if (groupSuggestOpen !== index) closeGroupSuggestions();
+    groupSuggestOpen = index;
+    closeGroupSuggestions = close;
     renderSuggestions();
   };
 
@@ -2312,17 +2409,16 @@ const renderGroupSelector = () => {
       text.parentElement.style.boxShadow = match ? '0 0 0 2px #2563eb' : '';
     });
   };
-  input.addEventListener('focus', () => { groupSuggestOpen = true; renderSuggestions(); });
+  input.addEventListener('focus', open);
   input.addEventListener('input', () => { active = -1; renderSuggestions(); preview(); });
   input.addEventListener('keydown', event => {
     // Enter adds the selected suggestion, else the typed text.
     const term = active >= 0 ? options[active] : input.value.trim();
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
-      groupSuggestOpen = true;
       const step = event.key === 'ArrowDown' ? 1 : -1;
       active = Math.max(-1, Math.min(options.length - 1, active + step));
-      renderSuggestions();
+      open();
     } else if (event.key === 'Enter' && term && !terms.includes(term)) {
       typeTerms([...terms, term]);
     } else if (event.key === 'Backspace' && !input.value && terms.length) {
@@ -2333,43 +2429,24 @@ const renderGroupSelector = () => {
         input.value = '';
         preview();
       } else {
-        groupSuggestOpen = false;
+        groupSuggestOpen = null;
       }
       renderSuggestions();
     }
   });
 
-  // Actions: stamp the selected curves, or remove the stamp.
-  const stamp = (key, list, add) => {
-    const rest = list.filter(c => !selected.includes(c));
-    setState({[key]: add ? [...rest, ...selected] : rest});
-  };
-  const actions = styled('div', {
-    display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.3rem', marginTop: '0.4rem',
+  ['visible', 'labelled', 'dimmed'].forEach(key => {
+    const label = key[0].toUpperCase() + key.slice(1);
+    const toggle = document.createElement('input');
+    toggle.type = 'checkbox';
+    toggle.checked = group[key];
+    toggle.setAttribute('aria-label', label);
+    toggle.addEventListener('change', () => setGroup({[key]: toggle.checked}));
+    card.appendChild(styleRow(label, styleSwitch(toggle)));
   });
-  [
-    ['Show', 'Hide', 'hidden_curves', () => state().hidden_curves, false],
-    ['Label', 'Unlabel', 'labelled_curves', labelledCurves, true],
-    ['Dim', 'Undim', 'dimmed_curves', dimmedCurves, true],
-  ].forEach(([on, off, key, list, onAdds]) => {
-    [[on, onAdds], [off, !onAdds]].forEach(([text, add]) => {
-      const button = pill(text, () => stamp(key, list(), add));
-      button.style.marginRight = '0';
-      actions.appendChild(button);
-    });
-  });
-  const reset = pill('Reset', () => setState({
-    hidden_curves: [], labelled_curves: undefined, dimmed_curves: undefined,
-  }));
-  reset.style.gridColumn = 'span 2';
-  reset.style.marginRight = '0';
-  reset.title = "Back to the plot's default labels, with no hidden curve";
-  actions.appendChild(reset);
-  menu.appendChild(actions);
 
   renderSuggestions();
-  if (groupInputRefocus) input.focus();
-  groupInputRefocus = false;
+  return card;
 };
 
 // Width the user dragged the legend to ('' until they do).
@@ -2440,13 +2517,18 @@ const createLegendItem = (curve, color, symbolNumber) => {
   // Hovering a legend item brings its curve forward and dims the others.
   item.addEventListener('mouseenter', () => {
     const div = getPlotDiv();
+    const opacity = trace => trace.legendgroup === curve ? 1 : 0.15;
     Plotly.restyle(div, {
-      opacity: div.data.map(trace => trace.legendgroup === curve ? 1 : 0.15)
+      opacity: div.data.map(opacity),
+      fillcolor: div.data.map(trace => trace.fill
+        ? bandColor(trace.line.color, opacity(trace)) : null),
     });
   });
   item.addEventListener('mouseleave', () => {
+    const traces = getScatterData();
     Plotly.restyle(getPlotDiv(), {
-      opacity: getScatterData().map(trace => trace.opacity ?? 1)
+      opacity: traces.map(trace => trace.opacity ?? 1),
+      fillcolor: traces.map(trace => trace.fillcolor ?? null),
     });
   });
 
@@ -2467,13 +2549,16 @@ const createLegendItem = (curve, color, symbolNumber) => {
   const hBar = document.createElement('div');
   hBar.style.height = '0';
   hBar.style.width = '30px';
-  hBar.style.borderTop = `2px solid ${color}`;
+  hBar.style.borderTop = `${state().style.line_width}px solid ${color}`;
+  if (!state().style.lines) hBar.style.visibility = 'hidden';
   hBar.style.position = 'absolute';
   hBar.style.left = '1em';
   hBar.style.zIndex = 10;
 
   // Append elements to the legend item
-  item.appendChild(createSymbol(symbolNumber, color));
+  const symbol = createSymbol(symbolNumber, color);
+  if (!state().style.markers) symbol.style.visibility = 'hidden';
+  item.appendChild(symbol);
   item.appendChild(hBar);
   item.appendChild(textContainer);
 
@@ -2501,6 +2586,249 @@ const createSymbol = (symbolNumber, color) => {
 
   return svg;
 }
+
+/*
+ * ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ * STYLE PANEL
+ *
+ * Options to customize the figures, in foldable sections of a panel on the
+ * right of the plot. They are kept in the `style` state and saved in the views.
+ * ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ */
+
+// The foldable sections of the "Style" tab, with the `charts` they are shown
+// for, some `collapsed` at first. Below them, a node with `children` is a title with its options indented, and can have a
+// `toggle` option switching them off. The other nodes are options, with a
+// `key` and a `default` whose type gives the input, or a list of `options`.
+// An option with `state` instead of `key` is kept in the state itself.
+const STYLE_TREE = [
+  {label: 'Curves', charts: ['scatter'], children: [
+    {key: 'quantiles', label: 'Quantiles', default: true},
+    {label: 'Lines', toggle: 'lines', children: [
+      {key: 'line_width', label: 'Width', default: 2, min: 0.5, step: 0.5},
+    ]},
+    {label: 'Markers', toggle: 'markers', children: [
+      {key: 'marker_size', label: 'Size', default: 10, min: 1},
+    ]},
+  ]},
+  {label: 'Axes', children: [
+    {state: 'scale', label: 'Scale',
+     options: ['linear', 'semilog-y', 'semilog-x', 'loglog', 'log']},
+    {label: 'Grid', toggle: 'grid', children: [
+      {key: 'grid_style', label: 'Style', default: 'dot',
+       options: ['dot', 'dash', 'solid']},
+    ]},
+    {key: 'frame', label: 'Frame', default: true},
+  ]},
+  {label: 'Text', collapsed: true, children: [
+    {key: 'font_family', label: 'Font', default: 'DejaVu Sans',
+     options: Object.keys(FONT_FAMILIES)},
+    {label: 'Title', toggle: 'title', children: [
+      {key: 'title_text', label: 'Text', default: '', placeholder: 'auto'},
+      {key: 'title_size', label: 'Size', default: 17, min: 4},
+    ]},
+    {label: 'Axis labels', children: [
+      {key: 'xlabel', label: 'X text', default: '', placeholder: 'auto'},
+      {key: 'ylabel', label: 'Y text', default: '', placeholder: 'auto'},
+      {key: 'label_size', label: 'Size', default: 15, min: 4},
+    ]},
+    {key: 'tick_size', label: 'Tick size', default: 12, min: 4},
+  ]},
+  {label: 'Figure', collapsed: true, children: [
+    // Width over height. By default, the width of the page for a fixed height.
+    {key: 'ratio', label: 'Ratio (w/h)', default: null, min: 0.2, step: 0.1,
+     placeholder: 'auto'},
+  ]},
+];
+
+const STYLE_DEFAULTS = {};
+const setStyleDefaults = (nodes) => nodes.forEach(node => {
+  if (node.toggle) STYLE_DEFAULTS[node.toggle] = true;
+  if (node.key) STYLE_DEFAULTS[node.key] = node.default;
+  setStyleDefaults(node.children ?? []);
+});
+setStyleDefaults(STYLE_TREE);
+
+// The style of a view: the defaults, updated with the options it sets.
+const viewStyle = (options) => {
+  const style = {...STYLE_DEFAULTS};
+  for (const key in options) {
+    if (key in STYLE_DEFAULTS) {
+      style[key] = options[key];
+    } else {
+      console.warn("Unknown style option: '" + key + "'");
+    }
+  }
+  return style;
+};
+
+// The same switch as the sidebar, around a checkbox.
+const styleSwitch = (input) => {
+  const toggle = document.createElement('label');
+  toggle.className = 'switch';
+  toggle.innerHTML = '<span class="slider round"></span>';
+  toggle.prepend(input);
+  return toggle;
+};
+
+// Input of an option.
+const styleInput = ({key, label, ...option}) => {
+  let input = document.createElement(option.options ? 'select' : 'input');
+  if (option.options) {
+    option.options.forEach(value => input.add(new Option(value)));
+  } else {
+    input.type = {boolean: 'checkbox', string: 'text'}[typeof option.default]
+      ?? 'number';
+    ['min', 'step', 'placeholder'].filter(attr => attr in option)
+      .forEach(attr => input.setAttribute(attr, option[attr]));
+  }
+  if (option.state) {
+    // With the id the rest of the page knows it by.
+    input.id = config_mapping[option.state];
+    input.dataset.state = option.state;
+  } else {
+    input.dataset.style = key;
+  }
+  input.setAttribute('aria-label', label);
+  return input.type === 'checkbox' ? styleSwitch(input) : input;
+};
+
+// A line of the panel: a label and its control, if any.
+const styleRow = (label, control = '') => {
+  const row = document.createElement('div');
+  row.className = 'style-row';
+  row.append(
+    Object.assign(document.createElement('span'), {textContent: label}),
+    control
+  );
+  return row;
+};
+
+// The children of a node, indented.
+const styleChildren = (node) => {
+  const children = document.createElement('div');
+  children.className = 'style-children';
+  children.append(...node.children.map(styleNode));
+  return children;
+};
+
+const styleNode = (node) => {
+  if (!node.children) return styleRow(node.label, styleInput(node));
+
+  // A title, with the switch of its options if they have one.
+  const element = document.createElement('div');
+  element.className = 'style-branch';
+  const children = styleChildren(node);
+  if (node.toggle) children.dataset.needs = node.toggle;
+  element.append(styleRow(node.label, node.toggle && styleInput(
+    {key: node.toggle, label: node.label, default: true}
+  )), children);
+  return element;
+};
+
+const styleSection = (section) => {
+  const element = document.createElement('details');
+  element.className = 'style-section';
+  element.open = !section.collapsed;
+  element.dataset.charts = (section.charts ?? []).join(' ');
+  element.appendChild(
+    Object.assign(document.createElement('summary'), {textContent: section.label})
+  );
+  element.appendChild(styleChildren(section));
+  return element;
+};
+
+const stylePanel = document.getElementById('style_panel');
+document.getElementById('style_tree').append(...STYLE_TREE.map(styleSection));
+
+stylePanel.addEventListener('change', (event) => {
+  const input = event.target;
+  const {style: key, state: stateKey} = input.dataset;
+  if (!key && !stateKey) return;  // an input of the groups
+
+  let value = input.type === 'checkbox' ? input.checked : input.value;
+  if (input.type === 'number') {
+    // An empty input goes back to the default.
+    value = value === '' ? STYLE_DEFAULTS[key]
+      : Math.max(Number(input.min), Number(value));
+  }
+  setAllViewsToNonActive();
+  setState(
+    stateKey ? {[stateKey]: value} : {style: {...state().style, [key]: value}}
+  );
+});
+
+let stylePanelOpen = false;
+let stylePanelTab = 'style';  // or 'groups'
+
+const setStyleTab = (tab) => {
+  stylePanelTab = tab;
+  renderStylePanel();
+};
+
+const toggleStylePanel = (open = !stylePanelOpen) => {
+  stylePanelOpen = open;
+  renderStylePanel();
+  resizeFig(getPlotDiv());  // the panel takes its width from the figure
+  return false;
+};
+
+// Reset what the current tab sets: the style, or the groups, with the plot's
+// default labels and no hidden curve.
+const resetStyle = () => {
+  setAllViewsToNonActive();
+  setState(stylePanelTab === 'style' ? {style: {...STYLE_DEFAULTS}} : {
+    groups: undefined, hidden_curves: [],
+    labelled_curves: undefined, dimmed_curves: undefined,
+  });
+  return false;
+};
+
+// Sync the panel and its toggle buttons with the state.
+const renderStylePanel = () => {
+  const style = state().style;
+  // Tables and images have nothing to style.
+  const isPlot = !isChart(['table', 'image']);
+  (isPlot && stylePanelOpen ? show : hide)(stylePanel);
+  document.querySelectorAll('.style-panel-toggle').forEach(button => {
+    (isPlot ? show : hide)(button);
+    button.classList.toggle('active', stylePanelOpen);
+  });
+
+  // Only scatter charts have groups.
+  if (!isChart('scatter')) stylePanelTab = 'style';
+  stylePanel.querySelectorAll('#style_tabs button').forEach(button => {
+    const tab = button.dataset.tab;
+    (tab === 'style' || isChart('scatter') ? show : hide)(button);
+    button.classList.toggle('active', tab === stylePanelTab);
+    (tab === stylePanelTab ? show : hide)(document.getElementById(
+      tab === 'style' ? 'style_tree' : 'group-form-group'
+    ));
+  });
+
+  stylePanel.querySelectorAll('[data-style]').forEach(input => {
+    const key = input.dataset.style;
+    if (input.type === 'checkbox') {
+      input.checked = style[key];
+    } else {
+      input.value = style[key] ?? '';
+    }
+    input.classList.toggle('modified', style[key] !== STYLE_DEFAULTS[key]);
+  });
+
+  stylePanel.querySelectorAll('.style-section').forEach(section => {
+    const charts = section.dataset.charts;
+    (!charts || isChart(charts.split(' ')) ? show : hide)(section);
+  });
+  // The quantiles switch is only there for curves that have some.
+  (isChart('scatter') && hasQuantiles() ? show : hide)(
+    stylePanel.querySelector('[data-style="quantiles"]').closest('.style-row')
+  );
+  // The options of what is switched off are greyed out.
+  stylePanel.querySelectorAll('[data-needs]').forEach(children => {
+    children.inert = !style[children.dataset.needs];
+  });
+};
 
 /**
  * ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -2541,7 +2869,7 @@ window.addEventListener('resize', () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
     resizeFig(getPlotDiv());
-    // The group controls follow the sidebar or the mobile menu.
+    // The group suggestions are laid out differently on small screens.
     renderGroupSelector();
   }, 150);
 });

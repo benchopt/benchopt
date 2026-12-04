@@ -113,7 +113,20 @@ The available options are:
   the plot. Each view corresponds to a name, with specified values to select
   one options for the plots. Common options for all plot kinds include:
 
-    ``plot_kind``, ``scale``, ``with_quantiles``, ``hidden_curves``.
+    ``plot_kind``, ``scale``, ``hidden_curves``, ``style``.
+
+  The ``style`` option is a dict with the options of the ``Customize plot``
+  panel of the HTML page that differ from the defaults, among:
+
+    ``ratio`` (width over height of the figure), ``font_family``
+    (``DejaVu Sans``, ``sans-serif``, ``serif`` or ``monospace``), ``title``,
+    ``title_text``, ``title_size``, ``xlabel``, ``ylabel``, ``label_size``,
+    ``tick_size``, ``lines``, ``line_width``, ``markers``, ``marker_size``,
+    ``quantiles``, ``grid``, ``grid_style`` (``dot``, ``dash`` or ``solid``),
+    ``frame``.
+
+  The ``with_quantiles`` option of older views is still read, as the
+  ``quantiles`` option of ``style``.
 
   Other options are specific to the plot kind and defined as the options in
   the plot definition, prefixed with the plot kind. Typically, when the plot
@@ -133,6 +146,12 @@ The available options are:
           plot_kind: boxplot
           boxplot_objective_column: objective_score_train
           scale: loglog
+      paper:
+          plot_kind: objective_curve
+          style:
+              font_family: serif
+              line_width: 3
+              markers: false
 
   These views can be easily created from the interactive HTML page, by hitting
   the ``Save as view`` button in the plot controls and downloading eiher the

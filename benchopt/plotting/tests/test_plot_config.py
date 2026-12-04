@@ -1,3 +1,5 @@
+import warnings
+
 import pytest
 from unittest.mock import patch
 
@@ -49,6 +51,30 @@ def test_plot_config_view_validation_warnings(config, expected_warning):
                 )
 
         out.check_output("Rendering benchmark results", repetition=1)
+
+
+def test_plot_config_view_style():
+    # The style options of a view are passed as is to the HTML report.
+    config = """
+    plot_configs:
+      my-view:
+        plot_kind: objective_curve
+        style:
+          font_family: serif
+          markers: false
+    """
+
+    with temp_benchmark(config=config) as bench:
+        with CaptureCmdOutput(), warnings.catch_warnings(record=True) as w:
+            warnings.simplefilter("always")
+            with patch("benchopt.plotting.plot_benchmark_html") as html:
+                run(
+                    f"{bench.benchmark_dir} -n 1 -r 1 --no-display".split(),
+                    standalone_mode=False
+                )
+    assert not any("invalid options" in str(warning.message) for warning in w)
+    view = html.call_args.args[2]["plot_configs"]["my-view"]
+    assert view["style"] == {"font_family": "serif", "markers": False}
 
 
 @pytest.mark.parametrize("key", ["plots", "hidden_plots"])
