@@ -74,6 +74,10 @@ FIX
   from a base class defined in ``benchmark_utils`` or in its own module, also
   when the component cannot be imported yet. By `Thomas Moreau`_ (:gh:`1046`)
 
+- The HTML report now opens correctly in the browser on Windows, where the
+  ``file://`` URL was malformed and gave a blank page.
+  By `Sagnik Pal`_ (:gh:`XXXX`)
+
 API
 ~~~
 
