@@ -31,6 +31,7 @@ benchopt_front_page_convergence.pdf
 /ci_template.github/
 /communication_materials/
 /benchopt.github.io/
+/temp_benchmark_*/
 
 # IDE specific folders
 .vscode
