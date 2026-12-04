@@ -19,8 +19,11 @@ const UNDEFINED_COLOR = 'rgba(0.8627, 0.8627, 0.8627)'
  *   - plot_kind (string),
  *   - scale (string)
  *   - hidden_curves (array)
- *   - groups (array of {terms, visible, labelled, dimmed}, by priority)
+ *   - groups (array of {terms, visible, labelled, dimmed, color, marker,
+ *     dash, width}, by priority; a null style keeps the curve's own)
  *   - labelled_curves, dimmed_curves (arrays, the plot's default if unset)
+ *   - curve_styles (object, the color, marker, dash and width of a curve,
+ *     by its label, saved in views from the groups)
  *   - style (object, the options of the style panel)
  * ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
  */
@@ -98,6 +101,7 @@ const config_mapping = {
   'hidden_curves': '',
   'labelled_curves': '',
   'dimmed_curves': '',
+  'curve_styles': '',
   'style': '',
 };
 
@@ -344,6 +348,7 @@ const getScatterData = () => {
   getPlotData().data.forEach(curveData => {
     label = curveData.label;
     y = curveData.y;
+    const look = curveStyle(label);
     // Labelled curves get their label next to their last point.
     const tagged = labelled.includes(label);
     // Dimmed curves fade with their quantiles, through the color of the band:
@@ -360,19 +365,20 @@ const getScatterData = () => {
     curves.push({
       type: 'scatter',
       name: label,
-      mode: [style.lines && 'lines', style.markers && 'markers', tagged && 'text']
+      mode: [style.lines && 'lines', style.markers && look.symbol !== null && 'markers', tagged && 'text']
         .filter(Boolean).join('+') || 'none',
       text: tagged ? curveData.x.map((_, i) => i === curveData.x.length - 1 ? label : '') : undefined,
       textposition: 'top right',
       opacity: opacity,
       line: {
-        color: curveData.color,
-        width: style.line_width,
+        color: look.color,
+        width: look.width,
+        dash: look.dash,
       },
       marker: {
-        symbol: curveData.marker % N_SYMBOLS,
+        symbol: look.symbol,
         size: style.marker_size,
-        color: curveData.color,
+        color: look.color,
       },
       legendgroup: label,
       hovertemplate: label + ' <br> (%{x:.3e},%{y:.3e}) <extra></extra>',
@@ -389,7 +395,7 @@ const getScatterData = () => {
         showlegend: false,
         line: {
           width: 0,
-          color: curveData.color,
+          color: look.color,
         },
         legendgroup: label,
         hovertemplate: '(%{x:.3e},%{y:.3e}) <extra></extra>',
@@ -401,10 +407,10 @@ const getScatterData = () => {
         mode: 'lines',
         showlegend: false,
         fill: 'tonextx',
-        fillcolor: bandColor(curveData.color, opacity),
+        fillcolor: bandColor(look.color, opacity),
         line: {
           width: 0,
-          color: curveData.color,
+          color: look.color,
         },
         legendgroup: label,
         hovertemplate: '(%{x:.3e},%{y:.3e}) <extra></extra>',
@@ -420,7 +426,7 @@ const getScatterData = () => {
         showlegend: false,
         line: {
           width: 0,
-          color: curveData.color,
+          color: look.color,
         },
         legendgroup: label,
         hovertemplate: '(%{x:.3e},%{y:.3e}) <extra></extra>',
@@ -432,10 +438,10 @@ const getScatterData = () => {
         mode: 'lines',
         showlegend: false,
         fill: 'tonextx',
-        fillcolor: bandColor(curveData.color, opacity),
+        fillcolor: bandColor(look.color, opacity),
         line: {
           width: 0,
-          color: curveData.color,
+          color: look.color,
         },
         legendgroup: label,
         hovertemplate: '(%{x:.3e},%{y:.3e}) <extra></extra>',
@@ -535,7 +541,10 @@ const setConfig = (config_item) => {
       };
     }
     // The curves of a view are set one by one, groups would override them.
-    if ('hidden_curves' in config) update.groups = [];
+    if ('hidden_curves' in config) {
+      update.groups = [];
+      update.curve_styles = config.curve_styles ?? {};
+    }
 
     setState(update);
   }
@@ -565,7 +574,8 @@ const saveView = () => {
   if (isChart('scatter')) {
     Object.assign(config, {
       hidden_curves: getCurves().filter(curve => !isVisible(curve)),
-      labelled_curves: labelledCurves(), dimmed_curves: dimmedCurves()
+      labelled_curves: labelledCurves(), dimmed_curves: dimmedCurves(),
+      curve_styles: curveStyles(),
     });
   }
 
@@ -874,16 +884,18 @@ const legendSVG = () => {
     const bar = at(hBar);
     // The stroke straddles y, the border is drawn below it: shift by half.
     const plotStyle = state().style;
+    const lineWidth = parseFloat(getComputedStyle(hBar).borderTopWidth);
     if (plotStyle.lines) group.appendChild(svgNode('line', {
       x1: bar.x, x2: bar.x + bar.w,
       y1: bar.y + bar.h / 2, y2: bar.y + bar.h / 2,
-      stroke: getComputedStyle(hBar).borderTopColor,
-      'stroke-width': plotStyle.line_width,
+      stroke: hBar.dataset.color,
+      'stroke-width': lineWidth,
+      'stroke-dasharray': DASHES[hBar.dataset.dash] || 'none',
     }));
 
     // Marker: the path is drawn around (15, 15) of its holder <svg>, so line
     // that point up with the middle of the box the <svg> actually occupies.
-    const symbol = item.querySelector('svg');
+    const symbol = item.querySelector(':scope > svg');
     const marker = at(symbol);
     const holder = svgNode('g', {
       transform: `translate(${marker.x + marker.w / 2 - 15}, `
@@ -891,7 +903,7 @@ const legendSVG = () => {
     });
     Array.from(symbol.children).forEach(
       child => holder.appendChild(child.cloneNode(true)));
-    if (plotStyle.markers) group.appendChild(holder);
+    if (symbol.style.visibility !== 'hidden') group.appendChild(holder);
 
     const label = item.querySelector('.curve');
     const style = getComputedStyle(label);
@@ -1222,11 +1234,41 @@ const isVisible = curve => !state().hidden_curves.includes(curve)
 // `labelled_curves` and `dimmed_curves` lists, which default to the plot's
 // `highlight` metadata, a term or a list of terms: the matching curves are
 // labelled and the others dimmed.
-const GROUP_KEYS = ['groups', 'labelled_curves', 'dimmed_curves'];
+const GROUP_KEYS = ['groups', 'labelled_curves', 'dimmed_curves', 'curve_styles'];
 const getGroups = () => state().groups ?? [];
 const curveGroup = (curve) => getGroups().find(
   group => inGroup(data(curve), group.terms)
 );
+// The look of a curve: its own, with what its group, or else the view, sets
+// on top.
+const LOOK_KEYS = ['color', 'marker', 'dash', 'width'];
+const curveLook = (curve) => {
+  const group = curveGroup(curve) ?? {};
+  const saved = (state().curve_styles ?? {})[curve] ?? {};
+  return Object.fromEntries(LOOK_KEYS.map(k => [k, group[k] ?? saved[k] ?? null])
+    .filter(([, value]) => value !== null));
+};
+// What the groups set, by curve, for a view to save.
+const curveStyles = () => Object.fromEntries(groupCurves()
+  .map(curve => [curve, curveLook(curve)])
+  .filter(([, look]) => Object.keys(look).length));
+const curveStyle = (curve) => {
+  const curveData = data(curve);
+  const group = curveLook(curve);
+  return {
+    color: group.color ?? curveData.color,
+    // 'none' hides the markers of the group's curves.
+    symbol: group.marker === 'none' ? null
+      : group.marker ? SYMBOLDEFS[group.marker].n
+      : curveData.marker % N_SYMBOLS,
+    dash: group.dash ?? 'solid',
+    width: group.width ?? state().style.line_width,
+  };
+};
+// Plotly dashes, drawn in the legend with these SVG dash arrays.
+const DASHES = {
+  solid: '', dash: '9,5', dot: '2,4', dashdot: '9,4,2,4', longdash: '16,6',
+};
 // Curves tagged 'all', e.g. reference lines, are never in a group.
 const groupCurves = () => getCurves().filter(c => !(data(c).tags ?? []).includes('all'));
 const selectedCurves = (terms) => groupCurves().filter(
@@ -2151,8 +2193,7 @@ const renderLegend = () => {
   const rank = curve => !isVisible(curve) ? 3 : dimmed.includes(curve) ? 2
     : labelled.includes(curve) ? 0 : 1;
   groupCurves().sort((a, b) => rank(a) - rank(b)).forEach(curve => {
-    const curve_data = data(curve);
-    const item = createLegendItem(curve, curve_data.color, curve_data.marker % N_SYMBOLS);
+    const item = createLegendItem(curve, curveStyle(curve));
     // The labelled curves are marked with a left border.
     if (labelled.includes(curve)) {
       item.style.borderLeft = '4px solid #2563eb';
@@ -2246,7 +2287,8 @@ const renderGroupSelector = () => {
     event.stopPropagation();
     groupInputRefocus = 0;
     setState({groups: [
-      {terms: [], visible: true, labelled: false, dimmed: false}, ...groups
+      {terms: [], visible: true, labelled: false, dimmed: false,
+       color: null, marker: null, dash: null, width: null}, ...groups
     ]});
   });
   const hint = document.createElement('p');
@@ -2445,6 +2487,46 @@ const groupCard = (groups, index) => {
     card.appendChild(styleRow(label, styleSwitch(toggle)));
   });
 
+  // The look of the curves; 'default' (null) keeps each curve's own.
+  const select = (key, label, options) => {
+    const input = document.createElement('select');
+    ['default', ...options].forEach(o => input.add(new Option(o)));
+    input.value = group[key] ?? 'default';
+    input.setAttribute('aria-label', label);
+    input.addEventListener('change', () => setGroup({
+      [key]: input.value === 'default' ? null : input.value
+    }));
+    card.appendChild(styleRow(label, input));
+  };
+  select('marker', 'Marker', ['none', ...Object.keys(SYMBOLDEFS)]);
+  select('dash', 'Line style', Object.keys(DASHES));
+
+  const width = document.createElement('input');
+  width.type = 'number';
+  Object.assign(width, {min: 0.5, step: 0.5, placeholder: 'default'});
+  width.value = group.width ?? '';
+  width.setAttribute('aria-label', 'Line width');
+  width.addEventListener('change', () => setGroup({
+    width: width.value === '' ? null : Number(width.value)
+  }));
+  card.appendChild(styleRow('Line width', width));
+
+  const color = document.createElement('input');
+  color.type = 'color';
+  color.value = group.color ?? '#000000';
+  color.setAttribute('aria-label', 'Color');
+  color.addEventListener('change', () => setGroup({color: color.value}));
+  const colorControl = styled('span', {display: 'flex', gap: '0.3rem'});
+  colorControl.appendChild(color);
+  if (group.color) {
+    colorControl.appendChild(button('×', 'Back to the curve colors',
+      () => setGroup({color: null})));
+  } else {
+    color.title = 'The curves keep their colors until one is picked';
+    color.style.opacity = 0.4;
+  }
+  card.appendChild(styleRow('Color', colorControl));
+
   renderSuggestions();
   return card;
 };
@@ -2465,11 +2547,10 @@ const clampLegendWidth = (legend) => {
  * the curve color.
  *
  * @param {String} curve
- * @param {String} color
- * @param {int} symbolNumber
+ * @param {Object} look, the color, symbol, dash and width of curveStyle()
  * @returns {HTMLElement}
  */
-const createLegendItem = (curve, color, symbolNumber) => {
+const createLegendItem = (curve, {color, symbol: symbolNumber, dash, width}) => {
   // Create item container
   const item = document.createElement('div');
   item.style.display = 'flex';
@@ -2546,18 +2627,29 @@ const createLegendItem = (curve, color, symbolNumber) => {
   }
 
   // The curve line, drawn as a top border. legendSVG() picks it out by that.
+  // A dashed line is drawn with an SVG, which can render each plotly dash.
   const hBar = document.createElement('div');
   hBar.style.height = '0';
   hBar.style.width = '30px';
-  hBar.style.borderTop = `${state().style.line_width}px solid ${color}`;
+  hBar.style.borderTop = `${width}px solid ${dash === 'solid' ? color : 'transparent'}`;
+  hBar.dataset.dash = dash;
+  hBar.dataset.color = color;
+  if (dash !== 'solid') {
+    hBar.innerHTML = `<svg width="30" height="${width}" style="position:absolute;`
+      + `top:-${width}px;left:0;overflow:visible"><line x1="0" x2="30" `
+      + `y1="${width / 2}" y2="${width / 2}" stroke="${color}" `
+      + `stroke-width="${width}" stroke-dasharray="${DASHES[dash]}"/></svg>`;
+  }
   if (!state().style.lines) hBar.style.visibility = 'hidden';
   hBar.style.position = 'absolute';
   hBar.style.left = '1em';
   hBar.style.zIndex = 10;
 
   // Append elements to the legend item
-  const symbol = createSymbol(symbolNumber, color);
-  if (!state().style.markers) symbol.style.visibility = 'hidden';
+  const symbol = createSymbol(symbolNumber ?? 0, color);
+  if (!state().style.markers || symbolNumber === null) {
+    symbol.style.visibility = 'hidden';
+  }
   item.appendChild(symbol);
   item.appendChild(hBar);
   item.appendChild(textContainer);
@@ -2779,7 +2871,7 @@ const resetStyle = () => {
   setAllViewsToNonActive();
   setState(stylePanelTab === 'style' ? {style: {...STYLE_DEFAULTS}} : {
     groups: undefined, hidden_curves: [],
-    labelled_curves: undefined, dimmed_curves: undefined,
+    labelled_curves: undefined, dimmed_curves: undefined, curve_styles: undefined,
   });
   return false;
 };
