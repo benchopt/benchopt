@@ -158,8 +158,10 @@ plot_configs:
     plot_kind: bar_chart
 ```
 
-- Common options for any kind: `plot_kind`, `scale`, `with_quantiles`,
-  `hidden_curves`. Kind-specific options are
+- Common options for any kind: `plot_kind`, `scale`, `hidden_curves`, and
+  `style`, a dict of the figure options set in the **Customize plot** panel of
+  the HTML page (e.g. `font_family: serif`, `line_width: 3`, `markers: false`,
+  `quantiles: false`, `title: false`). Kind-specific options are
   prefixed with the kind name (e.g. `boxplot_objective_column`); unspecified
   values keep the interface default.
 - Fastest way to author one: build the plot interactively in the HTML page, hit

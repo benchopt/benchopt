@@ -539,162 +539,54 @@ g.hovertext:has(path + [data-unformatted*="lower fence"])
     display: none;
 }
 
-/* Plot containers: fixed default size, freely resizable by dragging an
-   edge/corner or typing a size. Same behavior on phones and desktop -- a fixed
-   default plays better with drag-resize than the old per-orientation aspect
-   ratios (which fight the explicit width/height a drag sets). */
+/* Plot containers: as wide as the page, with a fixed height. A figure with an
+   aspect ratio set from the style panel fits in this box. */
 #plot_with_legend_container,
 #plot_container.js-plotly-plot {
+  --fig-height: 600px;
   aspect-ratio: auto;
   min-height: 200px;
   max-height: none;
-  height: 600px; /* default height, freely resizable down to min-height */
-  /* flex:none so dragged/typed sizes stick instead of being stretched by the
-     flex layout; position:relative anchors the edge resize handles; max-width
-     keeps the figure (and its right handle) clear of the scrollbar. */
+  height: var(--fig-height);
+  /* flex:none so the height sticks instead of being stretched by the flex
+     layout; max-width keeps the figure clear of the scrollbar. */
   flex: none;
-  position: relative;
   /* Margin, not padding, so it stays outside the box Plotly measures. */
   margin: 1.5rem;
   max-width: calc(100% - 4rem); /* 3rem of margin + 1rem clear of the scrollbar */
 }
 
-/* Drag handles on the right, bottom, and bottom-right corner of the figure. */
+/* Drag handle on the right edge of the legend, to set its width. */
 .resize-handle {
   position: absolute;
   z-index: 5;
-  background: transparent;
-  transition: background 0.15s;
-  touch-action: none; /* so a touch-drag resizes instead of scrolling the page */
-}
-/* Fatter edge handles on touch devices -- 8px is too thin for a fingertip. */
-@media (pointer: coarse) {
-  .resize-handle-x { width: 16px; }
-  .resize-handle-y { height: 16px; }
-}
-.resize-handle:hover {
-  background: rgba(59, 130, 246, 0.35);
-}
-/* Hovering the diagonal corner highlights both edge handles too. */
-:has(> .resize-handle-xy:hover) > .resize-handle-x,
-:has(> .resize-handle-xy:hover) > .resize-handle-y {
-  background: rgba(59, 130, 246, 0.35);
-}
-.resize-handle-x {
   top: 0;
   right: 0;
   width: 8px;
   height: 100%;
   cursor: ew-resize;
+  background: transparent;
+  transition: background 0.15s;
+  touch-action: none; /* so a touch-drag resizes instead of scrolling the page */
 }
-.resize-handle-y {
-  left: 0;
-  bottom: 0;
-  height: 8px;
-  width: 100%;
-  cursor: ns-resize;
+/* Fatter on touch devices -- 8px is too thin for a fingertip. */
+@media (pointer: coarse) {
+  .resize-handle { width: 16px; }
 }
-/* Centered grip lines so the edges read as draggable. */
-.resize-handle-x::after,
-.resize-handle-y::after {
+.resize-handle:hover {
+  background: rgba(59, 130, 246, 0.35);
+}
+/* Centered grip line so the edge reads as draggable. */
+.resize-handle::after {
   content: "";
   position: absolute;
   top: 50%;
   left: 50%;
+  width: 2px;
+  height: 30px;
   transform: translate(-50%, -50%);
   background: rgba(59, 130, 246, 0.7);
   border-radius: 2px;
-}
-.resize-handle-x::after { width: 2px; height: 30px; }
-.resize-handle-y::after { width: 30px; height: 2px; }
-
-/* Diagonal corner handle, resizes both dimensions at once. */
-.resize-handle-xy {
-  right: 0;
-  bottom: 0;
-  width: 16px;
-  height: 16px;
-  z-index: 6; /* above the edge handles it overlaps */
-  background: transparent;
-  cursor: nwse-resize;
-}
-.resize-handle-xy:hover { background: transparent; }
-.resize-handle-xy::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(135deg,
-    transparent 0 46%,
-    rgba(59, 130, 246, 0.7) 46% 54%,
-    transparent 54% 70%,
-    rgba(59, 130, 246, 0.7) 70% 78%,
-    transparent 78%);
-}
-
-/* Shift the figure's own handles out into its margin, so they sit beside the
-   plot instead of over it. Scoped to the figure divs: the legend carries a
-   .resize-handle-x too, and that one belongs on the legend's edge. */
-#plot_container,
-#plot_with_legend_container {
-  --handle: 10px;      /* thickness of the drag bands */
-  --handle-xy: 20px;   /* corner grip */
-  --handle-gap: 4px;   /* clear space between a band and the plot */
-  --handle-offset: calc(-1 * (var(--handle) + var(--handle-gap)));
-}
-#plot_container > .resize-handle-x,
-#plot_with_legend_container > .resize-handle-x {
-  right: var(--handle-offset);
-  width: var(--handle);
-}
-#plot_container > .resize-handle-y,
-#plot_with_legend_container > .resize-handle-y {
-  bottom: var(--handle-offset);
-  height: var(--handle);
-}
-#plot_container > .resize-handle-xy,
-#plot_with_legend_container > .resize-handle-xy {
-  right: var(--handle-offset);
-  bottom: var(--handle-offset);
-  width: var(--handle-xy);
-  height: var(--handle-xy);
-}
-
-/* Compact size readout, tucked into the figure's bottom-right corner (the
-   handles sit outside it). Stays out of the way until you hover the figure or
-   drag a handle. JS appends it into the current figure div. */
-#figsize_controls {
-  position: absolute;
-  bottom: 0.5rem;
-  right: 0.5rem;
-  z-index: 7;
-  gap: 0.25rem;
-  padding: 0.15rem 0.4rem;
-  font-size: 0.75rem;
-  color: #6b7280;
-  background: rgba(255, 255, 255, 0.85);
-  border: 1px solid #e5e7eb;
-  border-radius: 0.375rem;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.15s;
-}
-#plot_container:hover > #figsize_controls,
-#plot_with_legend_container:hover > #figsize_controls,
-#plot_container.resizing > #figsize_controls,
-#plot_with_legend_container.resizing > #figsize_controls {
-  opacity: 1;
-  pointer-events: auto;
-}
-#figsize_controls input {
-  width: 4rem;
-  padding: 0.05rem 0.3rem;
-  background: #fff;
-  border: 1px solid #d1d5db;
-  border-radius: 0.25rem;
-}
-#figsize_controls .unit {
-  color: #9ca3af;
 }
 
 /* Dropdown next to the PDF button: what to put in the exported file.
@@ -725,6 +617,156 @@ g.hovertext:has(path + [data-unformatted*="lower fence"])
 .pdf-menu a:hover {
   background-color: #f3f4f6;
 }
+
+/*----------------------------------------*/
+/***** Style panel *****/
+/*----------------------------------------*/
+
+/* Toggle button of the sidebar, lit while the panel is open. */
+.style-panel-toggle a {
+  background-color: #4b5563;
+  border: 1px solid #6b7280;
+}
+.style-panel-toggle a:hover {
+  background-color: #6b7280;
+}
+.style-panel-toggle.active a {
+  background-color: #1f2937;
+  border-color: #60a5fa;
+}
+
+/* The plot and, on its right, the panel. */
+#plot_row {
+  display: flex;
+  flex: 1 1 0%;
+}
+#style_panel {
+  flex: none;
+  width: 20rem;
+  font-size: 0.875rem;
+  color: #374151;
+  background: #f9fafb;
+  border-left: 1px solid #e5e7eb;
+}
+/* On small screens, the panel goes above the plot. */
+@media (max-width: 1023px) {
+  #plot_row { flex-direction: column-reverse; }
+  #style_panel {
+    width: auto;
+    border-left: 0;
+    border-bottom: 1px solid #e5e7eb;
+  }
+}
+
+#style_panel header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  font-weight: 500;
+  color: #111827;
+  border-bottom: 1px solid #e5e7eb;
+}
+#style_panel header span { flex: 1; }
+#style_panel header button { color: #6b7280; }
+#style_panel header button:hover { color: #111827; }
+
+/* Tabs, underlined like the plot views, with the reset link at their end. */
+#style_tabs {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0 1rem;
+  border-bottom: 1px solid #e5e7eb;
+}
+#style_tabs button {
+  padding: 0.5rem 0.25rem;
+  margin-bottom: -1px;
+  color: #6b7280;
+  border-bottom: 2px solid transparent;
+}
+#style_tabs button:hover { color: #374151; border-color: #d1d5db; }
+#style_tabs button.active { color: #2563eb; border-color: #2563eb; }
+#style_tabs a { margin-left: auto; font-size: 0.75rem; color: #2563eb; }
+#style_tabs a:hover { text-decoration: underline; }
+
+/* Foldable sections. Their content, and the options under a title, are
+   indented along a guide line. */
+#style_tree { padding: 0.5rem 1rem 1rem; }
+.style-section { margin-top: 0.5rem; }
+.style-section summary {
+  padding: 0.35rem 0;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #6b7280;
+  cursor: pointer;
+  user-select: none;
+}
+.style-section summary::marker { color: #9ca3af; }
+.style-children {
+  margin-left: 0.3rem;
+  padding-left: 0.85rem;
+  border-left: 1px solid #d1d5db;
+}
+.style-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.25rem 0;
+}
+.style-children[inert] { opacity: 0.4; }
+/* Title of a group of options. */
+.style-branch > .style-row > span { font-weight: 500; }
+.style-row > input,
+.style-row > select {
+  width: 8rem;
+  padding: 0.1rem 0.35rem;
+  background: #fff;
+  border: 1px solid #d1d5db;
+  border-radius: 0.25rem;
+}
+/* Options changed from their default. */
+.style-row:has(.modified) > span { color: #2563eb; }
+
+/* Groups tab: the button to add a group, then a card per group. */
+#group-form-group { padding: 1rem; }
+#group-form-group > p {
+  margin: 0.5rem 0 0.75rem;
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+.group-add {
+  width: 100%;
+  padding: 0.35rem;
+  color: #4b5563;
+  border: 1px dashed #9ca3af;
+  border-radius: 0.375rem;
+}
+.group-add:hover { color: #2563eb; border-color: #2563eb; }
+.group-card {
+  padding: 0.35rem 0.75rem 0.5rem;
+  margin-bottom: 0.75rem;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.375rem;
+}
+.group-card > .style-row:first-child > span { font-weight: 500; }
+/* Number of curves in the group, after its name. */
+.group-card [data-hint]::after {
+  content: attr(data-hint);
+  margin-left: 0.5rem;
+  font-weight: 400;
+  color: #9ca3af;
+}
+/* Move up, move down and remove. */
+.group-tools { display: flex; gap: 0.5rem; }
+.group-tools button { padding: 0 0.1rem; line-height: 1; color: #6b7280; }
+.group-tools button:hover { color: #2563eb; }
+.group-tools button:last-child:hover { color: #dc2626; }
+.group-tools button:disabled { visibility: hidden; }
 
 /* Image grid: no boxes, images keep their own aspect ratio */
 .image-title {

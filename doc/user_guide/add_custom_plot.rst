@@ -103,8 +103,15 @@ each dictionary represents a trace in the plot. Each dictionary must contain:
   override this, or to :code:`None` to hide the icon.
 - :code:`color` (optional): The color of the trace.
 - :code:`marker` (optional): The marker style of the trace.
-- :code:`marker_size` (optional): The size of the trace markers, 10 by
-  default.
+- :code:`tags` (optional): A list of strings, e.g. :code:`["GPU", "pareto"]`.
+  The ``Groups`` tab of the ``Customize plot`` panel of the HTML report lists
+  groups of traces. A group selects traces from terms, each a tag, a solver
+  name or part of one, or :code:`all`, and shows or hides them, labels them
+  next to their last point or not, and dims them or not. Groups are sorted by
+  priority: a trace follows the first group it is in. A trace labeled
+  with a solver name is also tagged with its base name when several solvers
+  share it. A trace tagged :code:`all`, e.g. a reference line, is never
+  selected, and not in the legend.
 - :code:`y_low`, :code:`y_high` (optional): Lists of values to display uncertainty in the plot.
   They will be used to display shaded area around the plot.
 - :code:`x_low`, :code:`x_high` (optional): Lists of values to display uncertainty in the plot.
@@ -120,6 +127,8 @@ The metadata dictionary returned by :code:`get_metadata` should contain:
   This only affects the matplotlib backend, not the html page.
 - :code:`scale` (optional, default="loglog"): The scale of the axes in the matplotlib backend,
   can be either "linear", "semilog-x", "semilog-y" or "loglog".
+- :code:`highlight` (optional): A term or list of terms, see :code:`tags`
+  above. The matching traces are labelled by default, and the others dimmed.
 
 .. code-block:: python
 

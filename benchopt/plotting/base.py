@@ -35,8 +35,8 @@ class BasePlot(ParametrizedNameMixin, DependenciesMixin, ABC):
         -------
         The plot data structure, depending on the plot type:
         - scatter: list of dict for each trace, requires: 'x', 'y',
-                'label', optional: 'marker', 'marker_size', 'color',
-                'x_low', 'x_high', 'description'.
+                'label', optional: 'marker', 'color', 'x_low', 'x_high',
+                'description', 'tags'.
         - bar_chart: list of dict for each bar, requires: 'y',
                 'label', optional: 'color', 'text'.
         - boxplot: list of dict for each box, requires: 'x', 'y',
@@ -184,11 +184,23 @@ class BasePlot(ParametrizedNameMixin, DependenciesMixin, ABC):
             k: [v['value'] for v in values] for k, values in options.items()
         })
 
+        # Solvers sharing a base name are tagged with it in scatter plots.
+        solver_tags = {}
+        if "solver_tag" in df:
+            solver_tags = df.dropna(subset=["solver_tag"]).drop_duplicates(
+                "solver_name"
+            ).set_index("solver_name")["solver_tag"].to_dict()
+
         plots = {}
         for kwargs in combinations:
             data = self.get_metadata(df, **kwargs)
             data["type"] = self.type
             data["data"] = self.plot(df, **kwargs)
+            if self.type in ("scatter", "bar_chart", "boxplot"):
+                for trace in data["data"]:
+                    tag = solver_tags.get(trace["label"])
+                    if tag and tag not in trace.setdefault("tags", []):
+                        trace["tags"].append(tag)
             if self.type == "scatter":
                 for trace in data["data"]:
                     trace.setdefault(

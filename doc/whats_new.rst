@@ -111,8 +111,15 @@ API
 PLOT
 ~~~~
 
-- Custom ``scatter`` plots can set the size of a trace's markers with
-  ``marker_size``. By `Thomas Moreau`_ (:gh:`1052`)
+- Traces of custom ``scatter`` plots can have ``tags``, and solvers sharing
+  a base name are tagged with it. In the ``Groups`` tab of the ``Customize
+  plot`` panel of the HTML report, groups of traces are defined by typing tags
+  or solver names, to show or hide, label or dim their traces. Groups are
+  sorted by priority, and views save the resulting traces. The plot metadata sets
+  the traces labelled by default with ``highlight``. Hovering a legend item
+  highlights its trace. The menu also allows to configure the plot style; with
+  scale, quantiles toggle and fig size moved there.
+  By `Thomas Moreau`_ & `Hippolyte Verninas`_ (:gh:`1061`)
 
 - The "Suboptimal Curve" and "Relative Curve" toggles are replaced by a
   ``Y_axis`` option of the ``objective_curve`` plot, so they no longer apply
