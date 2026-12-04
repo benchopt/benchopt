@@ -58,7 +58,8 @@ def plot(benchmark, filename=None, kinds=('suboptimality_curve',),
         assert html, '`--all` can only be used for HTML plot generation.'
         filename = 'all'
 
-    if html and len(kinds) > 0:
+    # A custom template may only need some plots: keep `--kind` for it.
+    if html and len(kinds) > 0 and html_template is None:
         warnings.warn("Cannot specify '--kind' for HTML plot, this options "
                       "will be ignored.")
         kinds = []
