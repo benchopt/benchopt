@@ -348,7 +348,7 @@ def plot_benchmark_html(
     # Display the file in the default browser
     if display:
         result_filename = (html_root / results[-1]['page']).absolute()
-        webbrowser.open_new_tab('file://' + quote(str(result_filename)))
+        webbrowser.open_new_tab(result_filename.as_uri())
 
 
 def plot_benchmark_html_all(patterns=(), benchmark_paths=(), root=None,
@@ -436,4 +436,4 @@ def plot_benchmark_html_all(patterns=(), benchmark_paths=(), root=None,
 
     # Display the file in the default browser
     if display:
-        webbrowser.open_new_tab('file://' + str(index_filename.absolute()))
+        webbrowser.open_new_tab(index_filename.absolute().as_uri())
