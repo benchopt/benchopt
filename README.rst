@@ -2,22 +2,79 @@
    :width: 350
    :align: center
 
-*—A framework for reproducible, comparable benchmarks—*
+**Compare AI and optimization methods, fairly and reproducibly.**
+*Same data, same metrics, every method.*
 
 ----
 
 |Test Status| |codecov| |Documentation| |Python 3.10+| |install-per-months| |discord| |SWH|
 
-``Benchopt`` is a benchmarking suite tailored for machine learning workflows.
-It is built for simplicity, transparency, and reproducibility.
-It is implemented in Python but can run algorithms written in **many programming languages**.
+You have data, a metric and a few methods to compare? Turn them into a
+benchopt benchmark, or start from an existing one.
 
+- **Less work for you.** Add a method or a dataset in one file. Benchopt
+  reruns every baseline, caches the results and plots the figures for your
+  paper, on your laptop or on a cluster.
+- **Code others can actually rerun.** Each method declares its dependencies,
+  tests check every component, and one command installs and reruns the whole
+  comparison. It works on someone else's machine, not only on yours.
+- **Fair by construction.** Every method gets the same data and is scored by
+  the same code. Built-in helpers make the results easy to reproduce: seeding,
+  repetitions and per-method environments.
 
-So far, ``benchopt`` has been tested with `Python <https://www.python.org/>`_,
-`R <https://www.r-project.org/>`_, `Julia <https://julialang.org/>`_
-and `C/C++ <https://isocpp.org/>`_ (compiled binaries with a command line interface).
-Programs available via `conda <https://docs.conda.io/en/latest/>`_ should be compatible as well.
-See, for instance, an `example of usage <https://benchopt.github.io/stable/auto_examples/run_r_solver.html>`_ with ``R``.
+Add your method or your data to an existing benchmark, and compare it with
+every baseline on the same data and metric:
+
+.. image:: https://raw.githubusercontent.com/benchopt/communication_materials/main/landing_figures/web/benchopt_add_method.svg
+   :width: 100%
+   :alt: Add your method or your data to an existing benchmark: benchopt runs every method with the same data and metric, and shows how they compare.
+
+Start with your project
+-----------------------
+
+Browse the `available benchmarks <https://benchopt.github.io/dev/available_benchmarks.html>`__
+for a starting point or ideas for your own comparison. When you're ready to
+try Benchopt on your project, open your project folder in your coding agent and
+paste this prompt:
+
+.. code-block:: text
+
+   Set up a benchopt benchmark for <task>, starting from <the paper, repository or evaluation code I am using>.
+
+   Install benchopt in this project's environment if needed (python -m pip install benchopt), run `benchopt sync-skills` in this folder, then read .agents/skills/using-benchopt/SKILL.md and follow it.
+
+`See what the agent will do <https://github.com/benchopt/benchopt/blob/main/benchopt/skills/using-benchopt/create.md>`_.
+
+One benchmark, three uses
+-------------------------
+
+- **Compare my method:** compare your method with the baselines on the same
+  data and metrics, add the datasets you think matter, and get figures for
+  your paper and results others can rerun. Example: the `simulated benchmark
+  <https://github.com/soda-inria/crossing-the-validation-crisis/tree/main/simulated>`_
+  behind the NeurIPS 2026 paper *Crossing the Validation Crisis*.
+- **Run a competition:** score every submission with the same code, on hidden
+  test data, and rank them on a leaderboard. Participants run the same
+  benchmark locally before submitting. Example: the `EEG/EMG Foundation
+  Challenge 2026 <https://neural-interfaces26.github.io/>`_, run on Codabench.
+- **Maintain a reference benchmark:** keep a living comparison for your field.
+  Contributors add methods and datasets through pull requests, tests check
+  every change, and results are published online. Examples: `L2-regularized
+  logistic regression <https://github.com/benchopt/benchmark_logreg_l2>`_,
+  `unsupervised domain adaptation <https://github.com/scikit-adaptation/skada-bench>`_.
+
+Benchopt provides the toolbox for these campaigns:
+
+- `parallel runs, locally or on SLURM <https://benchopt.github.io/dev/user_guide/distributed_run.html>`_;
+- `caching <https://benchopt.github.io/dev/benchmark_workflow/run_benchmark.html#run-caching>`_ and checkpointing;
+- `seeded <https://benchopt.github.io/dev/user_guide/controlling_randomness.html>`_ and
+  `tested <https://benchopt.github.io/dev/benchmark_workflow/test_benchmark.html>`_ runs;
+- `profiling <https://benchopt.github.io/dev/user_guide/CLI_ref.html#cmdoption-benchopt-run-profile>`_;
+- `interactive reports <https://benchopt.github.io/dev/benchmark_workflow/manage_benchmark_results.html#plotting-results>`_;
+- `agent skills <https://benchopt.github.io/dev/user_guide/agent_skills.html>`_ for coding agents;
+- methods in `many programming languages <https://benchopt.github.io/dev/user_guide/solver_languages.html>`_:
+  benchopt is written in Python and has been tested with R, Julia and C/C++
+  compiled binaries with a command line interface.
 
 
 Install
@@ -91,13 +148,13 @@ These steps illustrate how to reproduce the `L2-logistic Regression benchmark <h
 Find the complete list of the `Available benchmarks`_.
 Also, refer to the `documentation <https://benchopt.github.io/>`_ to learn more about ``benchopt`` CLI and its features.
 You can also easily extend this benchmark by adding a dataset, solver or metric.
-Learn that and more in the `Benchmark workflow <https://benchopt.github.io/stable/benchmark_workflow/index.html>`_.
+Learn that and more in the `Benchmark workflow <https://benchopt.github.io/dev/benchmark_workflow/index.html>`_.
 
 
 Creating a benchmark
 ^^^^^^^^^^^^^^^^^^^^
 
-The section `Write a benchmark <https://benchopt.github.io/stable/benchmark_workflow/write_benchmark.html>`_ of the documentation provides a tutorial
+The section `Write a benchmark <https://benchopt.github.io/dev/benchmark_workflow/write_benchmark.html>`_ of the documentation provides a tutorial
 for creating a benchmark. The ``benchopt`` community also maintains
 a `template benchmark <https://github.com/benchopt/template_benchmark>`_ to quickly and easily start a new benchmark.
 

@@ -53,6 +53,7 @@ class _Callback:
         self.meta = meta
         self.stopping_criterion = stopping_criterion
         self._last_result = None
+        self._last_it_log = None
 
         # Initialize local variables
         self.info = get_sys_info()

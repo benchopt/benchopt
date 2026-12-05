@@ -1,0 +1,3 @@
+Set up a benchopt benchmark for <task>, starting from <the paper, repository or evaluation code I am using>.
+
+Install benchopt in this project's environment if needed (python -m pip install benchopt), run `benchopt sync-skills` in this folder, then read .agents/skills/using-benchopt/SKILL.md and follow it.
