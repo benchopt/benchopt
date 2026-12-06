@@ -400,6 +400,27 @@ def test_merge_parameters_inherit_only_cuts_its_class():
     assert Solver.parameters == attrs['parameters'] == {'n': [1], 'm': [2]}
 
 
+def test_merge_parameters_inherit_not_bool():
+    # A non-bool `__inherit__` raises, with or without importing the class.
+    solver = """
+    from benchmark_utils.base import MyBase
+
+    class Solver(MyBase):
+        name = 'my-solver'
+        parameters = {'__inherit__': 'no', 'n': [1]}
+    """
+    with temp_benchmark(
+        solvers=solver, benchmark_utils={"base": MERGE_BASE}
+    ) as bench:
+        with pytest.raises(ValueError, match="'__inherit__' in parameters"):
+            get_class_attrs(
+                bench.benchmark_dir / "solvers" / "solver_0.py", BaseSolver,
+                bench.benchmark_dir
+            )
+        with pytest.raises(ValueError, match="'__inherit__' in parameters"):
+            bench.check_solver_patterns(["my-solver"])
+
+
 @pytest.mark.parametrize("params", [
     # no name
     "pass",

@@ -44,7 +44,13 @@ def merge_declared_attrs(declared):
             params, base = attrs['parameters'], merged.get('parameters', {})
             if isinstance(params, dict):
                 params = dict(params)
-                if params.pop('__inherit__', True) and isinstance(base, dict):
+                inherit = params.pop('__inherit__', True)
+                if not isinstance(inherit, bool):
+                    raise ValueError(
+                        "'__inherit__' in parameters should be a bool, got "
+                        f"{inherit!r}."
+                    )
+                if inherit and isinstance(base, dict):
                     # A key, maybe grouped as 'a, b', replaces the base keys
                     # with the same parameter names.
                     names = {n.strip() for k in params for n in k.split(',')}
