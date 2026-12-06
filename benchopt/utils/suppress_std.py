@@ -19,6 +19,10 @@ class SuppressStd(object):
         self.output = None
 
     def __enter__(self):
+        # Flush pending output so it is not captured in the temp file.
+        sys.stdout.flush()
+        sys.stderr.flush()
+
         # Redirect the stdout/stderr fd to temp file
         self.orig_stdout_dup = os.dup(self.orig_stdout_fileno)
         self.orig_stderr_dup = os.dup(self.orig_stderr_fileno)
