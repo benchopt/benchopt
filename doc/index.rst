@@ -1,25 +1,163 @@
+:html_theme.sidebar_secondary.remove: true
 
 ``Benchopt``
 =============
 
-*—A framework for reproducible, comparable benchmarks—*
+**Compare AI and optimization methods, fairly and reproducibly.**
+*Same data, same metrics, every method.*
+
+You have data, a metric and a few methods to compare? Turn them into a
+benchopt benchmark, or start from an existing one.
+
+- **Less work for you.** Add a method or a dataset in one file. Benchopt
+  reruns every baseline, caches the results and plots the figures for your
+  paper, on your laptop or on a cluster.
+- **Code others can actually rerun.** Each method declares its dependencies,
+  tests check every component, and one command installs and reruns the whole
+  comparison. It works on someone else's machine, not only on yours.
+- **Fair by construction.** Every method gets the same data and is scored by
+  the same code. Built-in helpers make the results easy to reproduce: seeding,
+  repetitions and per-method environments.
+
+.. raw:: html
+
+   <p class="benchopt-add-title">Compare methods on your data. Or add your own method.</p>
+
+.. tab-set::
+    :class: example-tabs
+
+    .. tab-item:: House prices
+        :sync: house
+
+        Which method predicts house prices with the smallest error?
+        `See the benchmark <https://github.com/benchopt/benchmark_house_prices>`_.
+
+    .. tab-item:: LLM training
+        :sync: llm
+
+        Which optimizer trains a small GPT to the lowest loss?
+        `Code <https://github.com/benchopt/benchmark_nanogpt>`_ ·
+        `Results <https://benchopt.github.io/results/benchmark_nanogpt_benchmark_nanogpt_benchopt_run_2026-02-20_22h18m17.html>`_
+
+    .. tab-item:: Time series
+        :sync: ts
+
+        Which foundation model forecasts time series best?
+        `See the benchmark <https://github.com/benchopt/benchmark_tsfm>`_.
+
+    .. tab-item:: EEG/EMG challenge
+        :sync: bci
+
+        Which submission predicts hand pose from wrist EMG best, on sealed users?
+        `Challenge <https://neural-interfaces26.github.io/>`_ ·
+        `Leaderboard <https://www.codabench.org/competitions/18482/>`_
+
+.. raw:: html
+
+   <div class="benchopt-add" aria-label="Add your method or your data to an existing benchmark: benchopt runs every method with the same data and metric, and shows how they compare.">
+
+.. raw:: html
+   :file: _static/benchopt_add_method.svg
+
+.. raw:: html
+   :file: _static/benchopt_add_method_v.svg
+
+.. raw:: html
+
+   </div>
 
 
-|Python 3.10+| |PyPI version| |License|
+.. _start_project:
 
-Benchopt is a benchmarking framework for **machine learning and optimization**.
-You bring **datasets**, **metrics**, and the **methods** to compare —
-Benchopt provides the loop that connects them and runs reproducible comparisons
-at scale. Out of the box:
+Start with your project
+-----------------------
 
-* **Scale experiments:** loop over grid of parameters, run in parallel locally or on HPC clusters, with native SLURM support.
-* **Save time:** cache results to avoid recomputing unchanged runs.
-* **Trust comparisons:** control randomness with seeds and stable protocols.
-* **Integrate broadly:** use implementations from Python, R, Julia, or binaries.
-* **Share outcomes:** merge and publish results from multiple runs, with easy interactive visualization.
-* **Maintain and Extend:** modular design to easily add new datasets, solvers, and metrics, and CI tools to test them.
+Browse :ref:`existing benchmarks <available_benchmarks>` for a starting point
+or ideas for your own comparison. When you're ready to try Benchopt on your
+project, open your project folder in your coding agent and paste the prompt
+below.
 
-Learn how to construct and run a benchmark with the following pages!
+.. literalinclude:: start_project_prompt.txt
+   :language: none
+   :class: agent-prompt
+
+The agent adds the benchopt skill to your project, in ``.agents/skills/``,
+and follows it: `see what it will do <https://github.com/benchopt/benchopt/blob/main/benchopt/skills/using-benchopt/create.md>`_.
+Without an agent, start from a template and follow :ref:`get_started`.
+
+
+Beyond your paper
+-----------------
+
+The benchmark you build for a paper can also run a competition or become the
+reference benchmark of your field.
+
+.. tab-set::
+    :class: goal-tabs
+
+    .. tab-item:: :octicon:`person` Compare my method
+        :sync: research
+
+        Compare your method with the baselines on the same data and metrics,
+        add the datasets you think matter, and get figures for your paper and
+        results others can rerun.
+
+        **Example:** the `simulated benchmark
+        <https://github.com/soda-inria/crossing-the-validation-crisis/tree/main/simulated>`_
+        behind the NeurIPS 2026 paper *Crossing the Validation Crisis*.
+
+        **Start from a template:**
+        `ML <https://github.com/benchopt/template_benchmark_ml>`_ |
+        `optimization <https://github.com/benchopt/template_benchmark>`_
+
+    .. tab-item:: :octicon:`people` Run a competition
+        :sync: competition
+
+        Score every submission with the same code, on hidden test data, and
+        rank them on a leaderboard. Participants run the same benchmark locally
+        before submitting.
+
+        **Example:** the `EEG/EMG Foundation Challenge 2026
+        <https://neural-interfaces26.github.io/>`_, run on Codabench.
+
+        **Start from the** `Codabench template
+        <https://github.com/benchopt/template_codabench>`_.
+
+    .. tab-item:: :octicon:`organization` Maintain a reference benchmark
+        :sync: reference
+
+        Keep a living comparison for your field: contributors add methods and
+        datasets through pull requests, tests check every change, and results
+        are published online.
+
+        **Examples:** `L2-regularized logistic regression
+        <https://github.com/benchopt/benchmark_logreg_l2>`_,
+        `unsupervised domain adaptation
+        <https://github.com/scikit-adaptation/skada-bench>`_.
+
+        **Start from a template**
+        (`ML <https://github.com/benchopt/template_benchmark_ml>`_ |
+        `optimization <https://github.com/benchopt/template_benchmark>`_),
+        **then publish results:** see :ref:`publish_benchmark`.
+
+.. raw:: html
+
+   <object class="benchopt-figure benchopt-overview" data="_static/benchopt_overview.svg"
+           type="image/svg+xml"
+           aria-label="Research, competitions and reference benchmarks all rely on one benchopt benchmark, which produces paper figures, reusable results, leaderboards and a live results site.">
+   </object>
+   <object class="benchopt-figure benchopt-overview benchopt-overview-v" data="_static/benchopt_overview_v.svg"
+           type="image/svg+xml"
+           aria-label="Research, competitions and reference benchmarks all rely on one benchopt benchmark, which produces paper figures, reusable results, leaderboards and a live results site.">
+   </object>
+   <p class="overview-hint">Pick or hover a use to see what it relies on and
+   produces, click a box, a tool or an arrow to open its documentation.</p>
+
+
+Use benchopt
+------------
+
+Go further with the documentation.
 
 .. grid:: 2
     :gutter: 1
@@ -58,78 +196,11 @@ Learn how to construct and run a benchmark with the following pages!
         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
         Gallery of use-cases crafted by the benchopt community
 
-.. tip::
-   **Want to create a new benchmark with benchopt?** Use our templates to get started:
-   `ML benchmarks <https://github.com/benchopt/template_benchmark_ml>`_ |
-   `Optimization benchmarks <https://github.com/benchopt/template_benchmark>`_
-
 
 .. _faq:
 
 .. Frequently Asked Questions (FAQ) subsection
 .. include:: faq.rst
-
-Example benchmarks
-------------------
-
-Reproducing an existing benchmark should be as easy as running the following commands:
-
-.. tab-set::
-
-   .. tab-item:: NanoGPT
-
-      A benchmark comparing various optimizers on training ``NanoGPT`` models.
-
-      .. prompt:: bash $
-
-         git clone https://github.com/benchopt/benchmark_nanogpt.git
-         benchopt run benchmark_nanogpt
-
-      which will produce an interactive HTML report to visualize the results.
-
-      .. raw:: html
-
-         <iframe class="benchmark_result"
-               src="https://benchopt.github.io/results/benchmark_nanogpt_benchmark_nanogpt_benchopt_run_2025-10-31_13h48m48.html"
-            frameBorder='0' style="position: relative; width: 100%;">
-         </iframe>
-
-   .. tab-item:: Unsupervised Domain Adaptation
-
-      A benchmark comparing various methods for unsupervised domain adaptation.
-
-      .. prompt:: bash $
-
-         git clone https://github.com/scikit-adaptation/skada-bench.git
-         benchopt run skada-bench --config configs/Simulated.yml --no-plot
-
-      which will produce a parquet file with the results that can be visualized
-      using instruction on the ``README.md`` of the https://github.com/scikit-adaptation/skada-bench.
-
-   .. tab-item:: Minimal benchmark
-
-      A minimal benchmark comparing various solvers on a toy problem.
-
-      .. prompt:: bash $
-
-         benchopt run examples/minimal_benchmark
-
-      which will produce an interactive HTML report to visualize the results.
-
-      .. raw:: html
-
-         <iframe class="benchmark_result"
-               src="auto_examples/html_results/sphx_glr_run_minimal_benchmark_002.html"
-            frameBorder='0' style="position: relative; width: 100%;">
-         </iframe>
-
-
-These different tabs illustrate the diversity of benchmarks that can be built
-with benchopt, from deep learning optimization to more classical machine
-learning tasks.
-
-There are already many :ref:`available_benchmarks` that have been created using benchopt.
-
 
 Join the community
 ------------------
@@ -161,14 +232,6 @@ Join this endeavor! If you use benchopt in a scientific publication, please cite
       booktitle = {NeurIPS},
       url       = {https://arxiv.org/abs/2206.13424}
    }
-
-
-.. |Python 3.10+| image:: https://img.shields.io/badge/python-3.10%2B-blue
-   :target: https://www.python.org/downloads/release/python-3100/
-.. |License| image:: https://img.shields.io/badge/License-BSD_3--Clause-blue.svg
-   :target: https://github.com/benchopt/benchopt/blob/main/LICENSE
-.. |PyPI version| image:: https://badge.fury.io/py/benchopt.svg
-   :target: https://pypi.org/project/benchopt/
 
 
 .. it mandatory to keep the toctree here although it doesn't show up in the page

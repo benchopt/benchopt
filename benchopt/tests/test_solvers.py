@@ -169,6 +169,47 @@ def test_solver_return_early_callback(eval_every):
         out.check_output("EVAL#3", repetition=0)
 
 
+@pytest.mark.parametrize('criterion,n_calls', [
+    ("NoCriterion()", 0),
+    ("SingleRunCriterion(stop_val=5)", 3),
+])
+def test_solver_return_before_first_callback_log(criterion, n_calls):
+    solver = f"""from benchopt.utils.temp_benchmark import TempSolver
+    from benchopt.stopping_criterion import NoCriterion, SingleRunCriterion
+
+    class Solver(TempSolver):
+        name = 'test-solver'
+        sampling_strategy = 'callback'
+        stopping_criterion = {criterion}
+        def set_objective(self, X, y, lmbd):
+            self.val = -1
+        def run(self, cb):
+            for i in range({n_calls}):
+                self.val = i
+                if not cb():
+                    break
+        def get_result(self): return {{'val': self.val}}
+    """
+    objective = """from benchopt.utils.temp_benchmark import TempObjective
+    class Objective(TempObjective):
+        name = "test-objective"
+        def evaluate_result(self, val):
+            print(f"EVAL#{val}")
+            return 1
+    """
+
+    with temp_benchmark(solvers=solver, objective=objective) as bench:
+        with CaptureCmdOutput() as out:
+            run(
+                [str(bench.benchmark_dir), "-d", "test-dataset",
+                 "-n", "10", "--no-plot"],
+                "benchopt", standalone_mode=False
+            )
+        expected_val = n_calls - 1
+        out.check_output(f"EVAL#{expected_val}", repetition=1)
+        out.check_output("test-solver: done", repetition=1)
+
+
 def test_solver_setup_error(no_debug_log):
 
     solver_fail = """from benchopt.utils.temp_benchmark import TempSolver

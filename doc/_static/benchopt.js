@@ -39,3 +39,72 @@ window.addEventListener("load", function() {
     bodySummary.classList.add("folded-summary");
   }
 });
+
+// Pass the page theme to the landing page figures, and sync the overview with the goal tabs
+function initFigure(obj) {
+  const svg = obj?.contentDocument?.documentElement;
+  if (!svg || svg.tagName.toLowerCase() !== "svg" || svg.dataset.synced) return;
+  svg.dataset.synced = "1";
+
+  const html = document.documentElement;
+  const setTheme = () => svg.setAttribute("data-theme", html.dataset.theme || "light");
+  setTheme();
+  new MutationObserver(setTheme).observe(html, {attributes: true, attributeFilter: ["data-theme"]});
+  // Links open in the page, resolved against the figure's own URL
+  svg.querySelectorAll("a[href]").forEach((a) => {
+    a.addEventListener("click", (e) => {
+      e.preventDefault();
+      window.location.href = new URL(a.getAttribute("href"), obj.data).href;
+    });
+  });
+
+  if (!obj.classList.contains("benchopt-overview")) return;
+
+  // The figure highlights the selected goal tab once the reader interacts.
+  // The SVG styles let a hover take over, so no pointer state is kept here.
+  const tabs = document.querySelector(".goal-tabs");
+  if (!tabs) return;
+  const inputs = [...tabs.querySelectorAll(":scope > input")];
+  let active = false;
+  const apply = () => active
+    ? svg.setAttribute("data-focus", inputs.findIndex(x => x.checked))
+    : svg.removeAttribute("data-focus");
+  tabs.addEventListener("change", () => { active = true; apply(); });
+  // Clicking the selected tab again, or the figure background, shows everything
+  tabs.querySelectorAll(":scope > label").forEach((label) => {
+    let wasChecked = false;
+    label.addEventListener("pointerdown", () => { wasChecked = label.control.checked; });
+    label.addEventListener("click", () => { if (wasChecked) { active = !active; apply(); } });
+  });
+  svg.addEventListener("click", (e) => { if (!e.target.closest(".goal, a")) { active = false; apply(); } });
+  inputs.forEach((input, i) => {
+    const goal = svg.getElementById("goal" + i);
+    const select = () => { input.checked = true; active = true; apply(); };
+    goal?.addEventListener("mouseenter", select);
+    goal?.addEventListener("pointerup", (e) => { if (e.pointerType === "touch") select(); });
+  });
+}
+// The inline example figures (wide, and vertical for phones): the tabs above choose the benchmark they show
+function initExampleFigure() {
+  const svgs = ["bo-add", "bo-add-v"].map((id) => document.getElementById(id)).filter(Boolean);
+  const tabs = document.querySelector(".example-tabs");
+  if (!svgs.length || !tabs) return;
+  const html = document.documentElement;
+  const setTheme = () => svgs.forEach((svg) => svg.setAttribute("data-theme", html.dataset.theme || "light"));
+  setTheme();
+  new MutationObserver(setTheme).observe(html, {attributes: true, attributeFilter: ["data-theme"]});
+
+  const keys = ["house", "llm", "ts", "bci"];
+  const inputs = [...tabs.querySelectorAll(":scope > input")];
+  const show = () => svgs.forEach((svg) => svg.setAttribute("data-example", keys[inputs.findIndex(x => x.checked)]));
+  show();
+  tabs.addEventListener("change", show);
+}
+
+window.addEventListener("load", function() {
+  initExampleFigure();
+  for (const obj of document.querySelectorAll("object.benchopt-figure")) {
+    initFigure(obj);
+    obj.addEventListener("load", () => initFigure(obj));
+  }
+});

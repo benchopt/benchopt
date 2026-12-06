@@ -18,6 +18,9 @@ blockquote {
 section {
     text-align: justify;
 }
+section :is(h1, h2, h3, h4, h5, h6), .sd-summary-title {
+    text-align: left;
+}
 
 .alert-info {
     background-color: #adb8cb !important;
@@ -155,3 +158,204 @@ html[data-theme="dark"] details.sd-dropdown.has-folded-summary .folded-summary {
     color: #d6e2f2;
 }
 
+
+/* Overview figure on the landing page */
+object.benchopt-figure {
+    display: block;
+    width: 100%;
+    max-width: 1200px;
+    aspect-ratio: 2 / 1;
+    margin: 1.5rem auto;
+    border-radius: 12px;
+}
+/* Vertical overview figure on phones */
+object.benchopt-overview-v {
+    display: none;
+    aspect-ratio: 580 / 936;
+    max-width: 580px;
+}
+@media (max-width: 600px) {
+    object.benchopt-overview:not(.benchopt-overview-v) {
+        display: none;
+    }
+    object.benchopt-overview-v {
+        display: block;
+    }
+}
+
+p.overview-hint {
+    text-align: center;
+    font-size: 0.9rem;
+    color: var(--pst-color-text-muted);
+    margin-top: -0.8rem;
+}
+
+div.benchopt-add svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 1200px;
+    margin: 0.5rem auto 1.5rem;
+}
+/* Vertical example figure on phones */
+#bo-add-v {
+    display: none;
+}
+@media (max-width: 600px) {
+    div.benchopt-add #bo-add {
+        display: none;
+    }
+    div.benchopt-add #bo-add-v {
+        display: block;
+        max-width: 560px;
+    }
+}
+
+/* Example switch above the landing figure: pills tied to the figure */
+p.benchopt-add-title {
+    text-align: center;
+    font-weight: 600;
+    font-size: 1.25rem;
+    margin: 1.5rem 0 0.5rem;
+}
+.sd-tab-set.example-tabs {
+    justify-content: center;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+}
+.sd-tab-set.example-tabs::before {
+    content: "Examples:";
+    color: var(--pst-color-text-muted);
+    font-size: 0.9rem;
+    margin-right: 0.2rem;
+}
+.sd-tab-set.example-tabs > label {
+    border: 1.5px solid var(--pst-color-border);
+    border-radius: 999px;
+    padding: 0.2rem 0.95rem;
+    margin: 0;
+    line-height: 1.6;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--pst-color-text-base);
+    background: var(--pst-color-background);
+    transition: background-color 150ms, color 150ms;
+}
+.sd-tab-set.example-tabs > label:hover {
+    background: var(--pst-color-surface);
+    color: var(--pst-color-text-base);
+}
+.sd-tab-set.example-tabs > input:checked + label {
+    border-radius: 999px;
+    border-width: 1.5px;
+    border-style: solid;
+    transform: none;
+    padding: 0.2rem 0.95rem;
+    background: var(--pst-color-text-base);
+    border-color: var(--pst-color-text-base);
+    color: var(--pst-color-background);
+}
+.sd-tab-set.example-tabs > input:focus-visible + label {
+    outline: 2px solid var(--pst-color-primary);
+    outline-offset: 2px;
+}
+.sd-tab-set.example-tabs > .sd-tab-content {
+    background: transparent;
+    box-shadow: none;
+    border: none;
+    text-align: center;
+    font-size: 0.88rem;
+    color: var(--pst-color-text-muted);
+    padding: 0.4rem 0 0;
+}
+.sd-tab-set.example-tabs > .sd-tab-content p {
+    margin: 0;
+}
+
+/* Goal tabs of the overview figure: rounded buttons over a soft panel */
+.sd-tab-set.goal-tabs {
+    gap: 0.5rem;
+}
+.sd-tab-set.goal-tabs > label {
+    border: 1.5px solid var(--pst-color-border);
+    border-radius: 999px;
+    margin: 0 0 0.6rem;
+    padding: 0.35rem 1.1rem;
+    line-height: 1.5;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--pst-color-text-base);
+    background: var(--pst-color-background);
+    transition: background-color 150ms, border-color 150ms, color 150ms;
+}
+.sd-tab-set.goal-tabs > label:hover {
+    background: var(--pst-color-surface);
+    color: var(--pst-color-text-base);
+}
+.sd-tab-set.goal-tabs > input:checked + label {
+    border-radius: 999px;
+    border-width: 1.5px;
+    border-style: solid;
+    transform: none;
+    border-color: var(--pst-color-primary);
+    color: var(--pst-color-primary);
+    background: color-mix(in srgb, var(--pst-color-primary) 10%, var(--pst-color-background));
+}
+.sd-tab-set.goal-tabs > input:focus-visible + label {
+    outline: 2px solid var(--pst-color-primary);
+    outline-offset: 2px;
+}
+.sd-tab-set.goal-tabs > .sd-tab-content {
+    border: 1px solid var(--pst-color-border);
+    border-radius: 14px;
+    box-shadow: none;
+    background: var(--pst-color-surface);
+    padding: 1rem 1.25rem;
+}
+
+/* Landing page: use the width freed by the removed secondary sidebar */
+.bd-article-container:has(#bo-add) {
+    max-width: 64rem;
+}
+
+/* Navigation pinned to the left edge on wide screens, with a slightly larger font */
+.bd-page-width {
+    max-width: none;
+}
+:root {
+    --pst-sidebar-font-size: 1rem;
+}
+@media (min-width: 960px) {
+    .bd-sidebar-primary {
+        max-width: 19rem;
+    }
+}
+.bd-main .bd-content {
+    justify-content: center;
+}
+
+/* Agent prompt: wrapped, with room for the copy button */
+.agent-prompt pre {
+    white-space: pre-wrap;
+    text-align: left;
+    padding-right: 3rem;
+}
+
+/* Phones: no justified text, and compact goal tabs that share rows */
+@media (max-width: 600px) {
+    section {
+        text-align: left;
+    }
+    .sd-tab-set.goal-tabs {
+        gap: 0.35rem;
+    }
+    .sd-tab-set.goal-tabs > label {
+        margin: 0 0 0.25rem;
+        padding: 0.2rem 0.7rem;
+        font-size: 0.85rem;
+    }
+    .sd-tab-set.goal-tabs > .sd-tab-content {
+        padding: 0.75rem 0.9rem;
+    }
+}

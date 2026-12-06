@@ -21,6 +21,14 @@ CLI
   :ref:`run_grouping`. By `Bruno Aristimunha`_ and `Thomas Moreau`_ (:gh:`903`)
 
 
+DOC
+~~~
+
+- Update the landing page and the README to give a higher-level overview of
+  what benchopt is for, with a prompt for coding agents to start a benchmark.
+  By `Thomas Moreau`_ (:gh:`1056`)
+
+
 FIX
 ~~~
 
