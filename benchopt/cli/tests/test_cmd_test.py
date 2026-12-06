@@ -544,7 +544,8 @@ class TestCmdTest:
         out.check_output(
             "Skipped every test_solver_run variants", repetition=0
         )
-        out.check_output("Solver is not installed", repetition=1)
+        # Skipped once by test_solver_run and once by test_solver_checkpoint.
+        out.check_output("Solver is not installed", repetition=2)
 
     def test_all_skipped_error_on_unexpected_skip(self):
         # When every ``test_solver_run`` variant skips for a reason other
