@@ -85,28 +85,31 @@ def _c3_merge(sequences):
     return merged
 
 
-def _get_mro(module_file, class_def, benchmark_dir, classes, stack=()):
-    """MRO of the classes defined in the benchmark, as keys of ``classes``.
+def _get_mro(module_file, class_def, benchmark_dir, stack=()):
+    """MRO of the classes defined in the benchmark, and these classes.
 
-    ``classes`` maps each key ``(file, lineno)`` to ``(file, ClassDef, mro)``.
+    The MRO lists keys ``(file, lineno)``, and ``classes`` maps each key of
+    the MRO and of the MRO of its bases to ``(file, ClassDef, mro)``.
     """
     key = (module_file, class_def.lineno)
-    base_mros = []
+    base_mros, classes = [], {}
     for base in class_def.bases:
         found = isinstance(base, ast.Name) and _resolve_class_def(
             module_file, base.id, benchmark_dir, before=class_def.lineno
         )
         if found and (found[0], found[1].lineno) not in stack:
-            base_mros.append(_get_mro(
-                *found, benchmark_dir, classes, stack=(*stack, key)
-            ))
+            base_mro, base_classes = _get_mro(
+                *found, benchmark_dir, stack=(*stack, key)
+            )
+            base_mros.append(base_mro)
+            classes.update(base_classes)
     try:
         mro = [key, *_c3_merge([*base_mros, [m[0] for m in base_mros]])]
     except TypeError:
         # Python cannot build this class either: keep its own attributes.
         mro = [key]
     classes[key] = (module_file, class_def, mro)
-    return mro
+    return mro, classes
 
 
 def _get_class_nodes(class_def):
@@ -189,8 +192,7 @@ def get_class_attrs(module_file, base_cls, benchmark_dir):
     found = _resolve_class_def(module_file, cls_name, benchmark_dir)
     if found is None:
         return None
-    classes = {}
-    mro = _get_mro(*found, benchmark_dir, classes)
+    mro, classes = _get_mro(*found, benchmark_dir)
 
     # Attributes ending with `_` are computed, e.g. `dataset_`.
     names = ['name'] + [
