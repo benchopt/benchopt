@@ -209,4 +209,5 @@ def test_shorten_names_solver_tag():
     })
     short_df = shorten_names(df)
     # Only the base names shared by several solvers are tags.
-    assert list(short_df["solver_tag"]) == ["S", "S", None]
+    # pandas 3 stores missing tags as NaN, pandas 2 as None.
+    assert list(short_df["solver_tag"].fillna("")) == ["S", "S", ""]
