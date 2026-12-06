@@ -315,14 +315,8 @@ MERGE_BASE = """
 
 @pytest.mark.parametrize("bases, body, requirements, parameters", [
     ("MyBase", "parameters = {'lr': [1]}", ['base'], {'lr': [1], 'seed': [0]}),
-    ("MyBase", "parameters = {'n': [1], **MyBase.parameters}", ['base'],
-     {'lr': [0.1], 'seed': [0], 'n': [1]}),
     ("MyBase", "parameters = {'__inherit__': False, 'n': [1]}", ['base'],
      {'n': [1]}),
-    ("MyBase", "parameters = {'lr': [1], **MyBase.parameters}", ['base'],
-     {'lr': [0.1], 'seed': [0]}),
-    ("Mid", "parameters = {'__inherit__': False, **MyBase.parameters}",
-     ['base'], {'lr': [0.1], 'seed': [0]}),
     ("MyBase", "parameters = {'lr, n': [(1, 2)]}", ['base'],
      {'seed': [0], 'lr, n': [(1, 2)]}),
     ("Mixin, MyBase", "requirements = ['base', 'child']",
@@ -370,11 +364,42 @@ def test_merge_requirements_non_literal_base():
         requirements = ['child']
     """
     with temp_benchmark(solvers=solver, benchmark_utils=utils) as bench:
-        attrs = get_class_attrs(
-            bench.benchmark_dir / "solvers" / "solver_0.py", BaseSolver,
-            bench.benchmark_dir
-        )
+        with pytest.warns(UserWarning, match="'requirements' of MyBase"):
+            attrs = get_class_attrs(
+                bench.benchmark_dir / "solvers" / "solver_0.py", BaseSolver,
+                bench.benchmark_dir
+            )
     assert attrs['requirements'] == ['child']
+
+
+@pytest.mark.parametrize("bases, body, parameters", [
+    ("MyBase", "parameters = {'n': [1], **MyBase.parameters}",
+     {'lr': [0.1], 'seed': [0], 'n': [1]}),
+    ("MyBase", "parameters = {'lr': [1], **MyBase.parameters}",
+     {'lr': [0.1], 'seed': [0]}),
+    ("Mid", "parameters = {'__inherit__': False, **MyBase.parameters}",
+     {'lr': [0.1], 'seed': [0]}),
+])
+def test_merge_parameters_unpacking(bases, body, parameters):
+    # Unpacking base parameters works on import, and warns without it.
+    solver = f"""
+    from benchmark_utils.base import MyBase, Mid
+
+    class Solver({bases}):
+        name = 'my-solver'
+        {body}
+    """
+    with temp_benchmark(
+        solvers=solver, benchmark_utils={"base": MERGE_BASE}
+    ) as bench:
+        Solver, _ = bench.check_solver_patterns(["my-solver"])[0]
+        with pytest.warns(UserWarning, match="Unpacking in the parameters"):
+            attrs = get_class_attrs(
+                bench.benchmark_dir / "solvers" / "solver_0.py", BaseSolver,
+                bench.benchmark_dir
+            )
+    assert Solver.parameters == parameters
+    assert isinstance(attrs['parameters'], AttributeError)
 
 
 def test_merge_parameters_inherit_only_cuts_its_class():

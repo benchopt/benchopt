@@ -5,6 +5,7 @@ importing the modules, which may fail before installing the dependencies.
 """
 import ast
 import inspect
+import warnings
 from pathlib import Path
 
 from .parametrized_name_mixin import merge_declared_attrs
@@ -89,7 +90,7 @@ def _get_mro(module_file, class_def, benchmark_dir, stack=()):
     """MRO of the classes defined in the benchmark, and these classes.
 
     The MRO lists keys ``(file, lineno)``, and ``classes`` maps each key of
-    the MRO and of the MRO of its bases to ``(file, ClassDef, mro)``.
+    the MRO and of the MRO of its bases to ``(file, ClassDef)``.
     """
     key = (module_file, class_def.lineno)
     base_mros, classes = [], {}
@@ -108,7 +109,7 @@ def _get_mro(module_file, class_def, benchmark_dir, stack=()):
     except TypeError:
         # Python cannot build this class either: keep its own attributes.
         mro = [key]
-    classes[key] = (module_file, class_def, mro)
+    classes[key] = (module_file, class_def)
     return mro, classes
 
 
@@ -131,30 +132,6 @@ def _get_class_nodes(class_def):
                 if isinstance(target, ast.Name) and node.value:
                     nodes[target.id] = node.value
     return nodes
-
-
-def _literal_eval(node, class_file, class_def, benchmark_dir, merged):
-    """Evaluate ``node``, with ``**Base.parameters`` for a base in ``merged``.
-
-    ``merged`` maps the classes of the MRO to their merged attributes.
-    """
-    if not isinstance(node, ast.Dict):
-        return ast.literal_eval(node)
-    value = {}
-    for k, v in zip(node.keys, node.values):
-        if k is not None:
-            value[ast.literal_eval(k)] = ast.literal_eval(v)
-            continue
-        found = (
-            isinstance(v, ast.Attribute) and v.attr == 'parameters'
-            and isinstance(v.value, ast.Name) and _resolve_class_def(
-                class_file, v.value.id, benchmark_dir, before=class_def.lineno
-            )
-        )
-        if not found or (found[0], found[1].lineno) not in merged:
-            raise ValueError(f"Cannot evaluate {ast.unparse(v)}.")
-        value.update(merged[found[0], found[1].lineno].get('parameters', {}))
-    return value
 
 
 def get_class_attrs(module_file, base_cls, benchmark_dir):
@@ -199,9 +176,9 @@ def get_class_attrs(module_file, base_cls, benchmark_dir):
         p.name for p in inspect.classify_class_attrs(base_cls)
         if not p.name.startswith('_') and not p.name.endswith('_')
     ]
-    declared, merged = {}, {}
+    declared = {}
     for key in mro[::-1]:
-        class_file, class_def, class_mro = classes[key]
+        class_file, class_def = classes[key]
         attrs = {}
         for attr, node in _get_class_nodes(class_def).items():
             if attr not in names:
@@ -210,10 +187,23 @@ def get_class_attrs(module_file, base_cls, benchmark_dir):
                 attrs[attr] = node
                 continue
             try:
-                attrs[attr] = _literal_eval(
-                    node, class_file, class_def, benchmark_dir, merged
-                )
+                attrs[attr] = ast.literal_eval(node)
             except Exception:
+                if attr == 'parameters' and isinstance(node, ast.Dict) \
+                        and None in node.keys:
+                    warnings.warn(
+                        f"Unpacking in the parameters of {class_def.name} in "
+                        f"{class_file} is not needed: parameters are merged "
+                        "along the MRO. Without importing the class, its "
+                        "parameters cannot be read.", UserWarning
+                    )
+                elif key != mro[0] and attr in ['requirements', 'parameters']:
+                    warnings.warn(
+                        f"Could not read statically '{attr}' of "
+                        f"{class_def.name} in {class_file}: without "
+                        f"importing {cls_name}, it is not merged in its "
+                        "subclasses.", UserWarning
+                    )
                 attrs[attr] = AttributeError(
                     f"Could not evaluate statically '{attr}' of the class "
                     f"{cls_name} in {class_file}.\nBy default, this should "
@@ -221,9 +211,6 @@ def get_class_attrs(module_file, base_cls, benchmark_dir):
                     "use `safe_import_context`."
                 )
         declared[key] = attrs
-        merged[key] = merge_declared_attrs(
-            declared[k] for k in class_mro[::-1]
-        )
     attrs = {k: v for d in declared.values() for k, v in d.items()}
-    attrs.update(merged[mro[0]])
+    attrs.update(merge_declared_attrs(declared.values()))
     return attrs
