@@ -48,8 +48,7 @@ const setState = (partialState) => {
   if (plotKindChanged) {
     if (!("groups" in partialState)) delete window._state.groups;
     if (!("style" in partialState)) {
-      window._state.style = visitedStyles[window._state.plot_kind]
-        ?? {...plotDefaultStyle(), ...sharedStyle};
+      window._state.style = visitedStyles[window._state.plot_kind] ?? plotDefaultStyle();
     }
   }
 
@@ -2799,10 +2798,8 @@ setStyleDefaults(STYLE_TREE);
 const plotDefaultStyle = () => ({...STYLE_DEFAULTS, ...Object.fromEntries(
   Object.entries(getPlotData()?.style ?? {}).filter(([key]) => key in STYLE_DEFAULTS)
 )});
-// The style of each plot kind at its last visit, and the options given to
-// all the plots, for their first visit.
+// The style of each plot kind at its last visit.
 const visitedStyles = {};
-const sharedStyle = {};
 
 // The style of a view: the default of the plot, updated with its options.
 const viewStyle = (options) => {
