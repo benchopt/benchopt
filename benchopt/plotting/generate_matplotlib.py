@@ -51,18 +51,112 @@ def get_plot_figure(plot_datas, output_dir):
     return figs
 
 
+GRID_STYLES = {"dot": ":", "dash": "--", "solid": "-"}
+FONT_FAMILIES = {
+    "DejaVu Sans": "DejaVu Sans", "sans-serif": "sans-serif",
+    "serif": "serif", "monospace": "monospace",
+}
+
+
+def _apply_style(fig, ax, plot_data, scale, grid_axis):
+    """Apply the `style` metadata of a plot to its figure.
+
+    The options are the ones of the ``Customize plot`` panel of the HTML
+    report. Unset, the figure keeps the look of the matplotlib backend.
+    """
+    style = plot_data.get("style", {})
+    scale = style.get("scale", scale)
+    if scale in ("loglog", "log", "semilog-x"):
+        ax.set_xscale("log")
+    if scale in ("loglog", "log", "semilog-y"):
+        ax.set_yscale("log")
+
+    if style.get("grid", True):
+        ls = GRID_STYLES[style.get("grid_style", "dash")]
+        ax.grid(axis=grid_axis, ls=ls, lw=0.5)
+    if not style.get("frame", True):
+        for spine in ax.spines.values():
+            spine.set_visible(False)
+
+    ax.set_title(
+        style.get("title_text") or plot_data["title"]
+        if style.get("title", True) else "",
+        fontsize=style.get("title_size", 14),
+    )
+    label_size = style.get("label_size", 14)
+    ax.set_xlabel(
+        style.get("xlabel") or plot_data.get("xlabel", ""), fontsize=label_size
+    )
+    ax.set_ylabel(
+        style.get("ylabel") or plot_data.get("ylabel", ""), fontsize=label_size
+    )
+    if "tick_size" in style:
+        ax.tick_params(labelsize=style["tick_size"])
+    if "font_family" in style:
+        family = FONT_FAMILIES.get(style["font_family"], style["font_family"])
+        for text in fig.findobj(plt.Text):
+            text.set_family(family)
+    if style.get("ratio"):
+        height = fig.get_figheight()
+        fig.set_size_inches(height * style["ratio"], height)
+    fig.tight_layout()
+
+
+def _highlighted(plot_data):
+    """The curves labelled by the `highlight` metadata, or None if unset.
+
+    A term is a tag, a label, or part of the label when it is neither, and
+    'all' takes every curve. Curves tagged 'all' are never highlighted.
+    """
+    terms = plot_data.get("highlight") or []
+    terms = [terms] if isinstance(terms, str) else terms
+    if not terms:
+        return None
+    terms = [t.lower() for t in terms]
+    all_tags = {
+        t.lower() for c in plot_data["data"] for t in c.get("tags", [])
+    }
+    labels = {c["label"].lower() for c in plot_data["data"]}
+    highlighted = set()
+    for curve_data in plot_data["data"]:
+        tags = [t.lower() for t in curve_data.get("tags", [])]
+        label = curve_data["label"].lower()
+        if "all" not in tags and any(
+            t == "all" or t in tags or t == label
+            or (t not in all_tags and t not in labels and t in label)
+            for t in terms
+        ):
+            highlighted.add(curve_data["label"])
+    return highlighted
+
+
 def get_plot_scatter(plot_data):
     fig = plt.figure()
+    style = plot_data.get("style", {})
+    highlighted = _highlighted(plot_data)
     for curve_data in plot_data["data"]:
         always = "all" in curve_data.get("tags", [])
+        tagged = highlighted is not None and curve_data["label"] in highlighted
+        dimmed = highlighted is not None and not tagged and not always
         plt.plot(
             curve_data["x"], curve_data["y"],
             color=curve_data["color"],
-            marker=curve_data["marker"],
+            marker=curve_data["marker"] if style.get("markers", True) else "",
+            markersize=style.get("marker_size", 6),
+            linestyle="-" if style.get("lines", True) else "",
             label=None if always else curve_data["label"],
-            linewidth=3,
+            linewidth=style.get("line_width", 3),
+            alpha=.3 if dimmed else 1,
         )
+        if tagged:
+            plt.annotate(
+                curve_data["label"],
+                (curve_data["x"][-1], curve_data["y"][-1]),
+                xytext=(5, 5), textcoords="offset points",
+            )
 
+        if not style.get("quantiles", True):
+            continue
         if "y_low" in curve_data and "y_high" in curve_data:
             y_low = curve_data["y_low"]
             y_high = curve_data["y_high"]
@@ -80,25 +174,19 @@ def get_plot_scatter(plot_data):
                 alpha=.3
             )
 
-    plt.xscale("log")
-    plt.yscale("log")
-
-    # Format the plot to be nice
     plt.legend(fontsize=14)
-    plt.xlabel(plot_data["xlabel"], fontsize=14)
-    plt.ylabel(plot_data["ylabel"], fontsize=14)
-    plt.title(plot_data["title"], fontsize=14)
-    plt.grid(axis="both", ls="--", lw=0.5)
-    plt.tight_layout()
+    _apply_style(fig, fig.gca(), plot_data, "loglog", "both")
 
     return fig
 
 
 def get_plot_barchart(plot_data):
     fig = plt.figure()
+    style = plot_data.get("style", {})
     n_bars = len(plot_data["data"])
 
-    width = 1 / (n_bars + 2)
+    step = 1 / (n_bars + 2)
+    width = step * style.get("bar_width", 1)
     colors = []
 
     val_list = []
@@ -111,7 +199,7 @@ def get_plot_barchart(plot_data):
 
     for idx in range(n_bars):
         no_cv = np.isnan(val_list[idx]).any()
-        xi = (idx+1.5)*width
+        xi = (idx+1.5)*step
         height = np.median(val_list[idx])
         edges = colors[idx] if not no_cv else "k"
         ax.bar(
@@ -124,23 +212,19 @@ def get_plot_barchart(plot_data):
                 ha="center", va="center", color='k',
                 rotation=90, transform=ax.transAxes
             )
-        else:
+        elif style.get("points", True):
             plt.scatter(
                 np.ones_like(val_list[idx]) * xi, val_list[idx],
                 marker='_', color='k', zorder=10
             )
 
-    ax.set_xticks([(i+1.5)*width for i in range(n_bars)])
+    ax.set_xticks([(i+1.5)*step for i in range(n_bars)])
     ax.set_xticklabels(
         [data["label"] for data in plot_data["data"]],
         rotation=60
     )
-    ax.set_yscale('log')
     ax.set_xlim(0, 1)
-    ax.set_ylabel(plot_data["ylabel"])
-    ax.set_title(plot_data["title"], fontsize=12)
-    plt.grid(axis="y", ls="--", lw=0.5)
-    fig.tight_layout()
+    _apply_style(fig, ax, {"xlabel": "", **plot_data}, "semilog-y", "y")
 
     return fig
 
@@ -148,6 +232,7 @@ def get_plot_barchart(plot_data):
 def get_plot_boxplot(plot_data):
     fig = plt.figure()
     ax = fig.gca()
+    style = plot_data.get("style", {})
 
     # collect the union of all labels (x tick names)
     all_labels = []
@@ -164,9 +249,10 @@ def get_plot_boxplot(plot_data):
             data["y"],
             positions=positions,
             label=data["label"],
-            widths=0.6,
+            widths=style.get("box_width", 0.6),
+            whis=1.5 if style.get("whiskers", True) else 0,
             patch_artist=True,
-            showfliers=False,
+            showfliers=style.get("outliers", False),
         )
 
         color = data["color"]
@@ -181,9 +267,6 @@ def get_plot_boxplot(plot_data):
             cap.set(color=color, linewidth=1)
 
     ax.set_xticks(range(len(all_labels)), all_labels, rotation=45)
-    ax.set_title(plot_data["title"])
-    ax.set_ylabel(plot_data["ylabel"])
-    plt.grid(axis="y", ls="--", lw=0.5)
 
     # Plot unique labels in the legend
     handles, labels = ax.get_legend_handles_labels()
@@ -193,8 +276,7 @@ def get_plot_boxplot(plot_data):
             unique[label] = handle
     if unique:
         ax.legend(unique.values(), unique.keys())
-
-    fig.tight_layout()
+    _apply_style(fig, ax, {"xlabel": "", **plot_data}, "linear", "y")
 
     return fig
 

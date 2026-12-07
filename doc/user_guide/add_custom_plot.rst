@@ -45,6 +45,16 @@ the resulting visualization, and the :code:`plot` method outputs the data
 necessary to render it.
 The visualization is rendered using either the ``plotly`` or ``matplotly`` backend.
 
+For ``scatter``, ``bar_chart`` and ``boxplot`` plots, the metadata can also
+contain :code:`style`, the default style of the plot: a dict of the options of
+the ``Customize plot`` panel of the HTML report, as in the :code:`style` of a
+view (see :ref:`plot_configs`), with the axes :code:`scale` ("linear",
+"semilog-x", "semilog-y" or "loglog"). For instance,
+:code:`{"scale": "semilog-y", "markers": False, "font_family": "serif"}`.
+The HTML report uses it on the first visit of the plot, and the style of a
+view is relative to it. The matplotlib backend applies it too, and keeps its
+own look for the options it does not set.
+
 .. code-block:: python
 
     from benchopt import BasePlot
@@ -123,6 +133,10 @@ The metadata dictionary returned by :code:`get_metadata` should contain:
 - :code:`title`: The title of the plot.
 - :code:`xlabel`: The label of the x-axis.
 - :code:`ylabel`: The label of the y-axis.
+- :code:`highlight` (optional): A term or list of terms, see :code:`tags`
+  above, e.g. to point at the best solvers. The matching traces are labelled
+  by default, and the others dimmed. The groups of the ``Customize plot``
+  panel, and views, take precedence.
 
 .. code-block:: python
 

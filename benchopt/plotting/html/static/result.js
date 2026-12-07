@@ -23,7 +23,8 @@ const UNDEFINED_COLOR = 'rgba(0.8627, 0.8627, 0.8627)'
  *     next groups, then to the curve's own; the legend hides or shows a
  *     curve with a group of its label)
  *   - style (object, the options of the style panel, kept for each plot
- *     kind, and the defaults on a first visit)
+ *     kind, and the plot's `style` metadata over the defaults on a first
+ *     visit)
  * ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
  */
 
@@ -43,10 +44,12 @@ const setState = (partialState) => {
 
   window._state = {...state(), ...partialState};
 
-  // When changing chart type, apply the style of the last visit of this
-  // kind, or its default.
+  // When changing chart type, apply the scale set by the plot's style
+  // metadata, and the style of the last visit of this kind, or its default.
   if (plotKindChanged) {
     if (!("groups" in partialState)) delete window._state.groups;
+    const scale = getPlotData()?.style?.scale;
+    if (scale) window._state.scale = scale;
     if (!("style" in partialState)) {
       window._state.style = visitedStyles[window._state.plot_kind] ?? plotDefaultStyle();
     }
@@ -580,13 +583,15 @@ const setConfig = (config_item) => {
     delete update.style;
     setState(update);
 
-    // The style of a view is relative to the default of its plot. Views
-    // from before the style panel set the quantiles on their own.
+    // The scale and style of a view apply over the defaults of its plot, and
+    // its style is relative to them. Views from before the style panel set
+    // the quantiles on their own.
+    const after = 'scale' in config ? {scale: config.scale} : {};
     if ('style' in config || 'with_quantiles' in config) {
-      const style = 'style' in config ? viewStyle(config.style) : state().style;
-      if ('with_quantiles' in config) style.quantiles = config.with_quantiles;
-      setState({style});
+      after.style = 'style' in config ? viewStyle(config.style) : state().style;
+      if ('with_quantiles' in config) after.style.quantiles = config.with_quantiles;
     }
+    if (Object.keys(after).length) setState(after);
   }
 };
 
@@ -1264,8 +1269,9 @@ const isChart = chart => {
 // A group has a list of terms, each a tag, a solver name or part of one, and
 // tells if its curves are visible, labelled and dimmed, and their look.
 // Groups are sorted by priority: each value of a curve comes from the first
-// group it is in that sets it. Unset, a curve is visible, not labelled and
-// not dimmed.
+// group it is in that sets it. Unset, a curve is visible, and labelled or
+// dimmed as set by the plot's `highlight` metadata, a term or a list of
+// terms: the matching curves are labelled and the others dimmed.
 const getGroups = () => state().groups ?? [];
 const curveGroup = (curve) => getGroups().find(
   group => inGroup(data(curve), group.terms)
@@ -1301,12 +1307,17 @@ const groupCurves = () => getCurves().filter(c => !(data(c).tags ?? []).includes
 const selectedCurves = (terms) => groupCurves().filter(
   curve => inGroup(data(curve), terms)
 );
-// The curves with `key` set by their groups.
-const groupedCurves = (key) => groupCurves().filter(
-  curve => groupValue(curve, key) ?? false
+const defaultLabelled = () => selectedCurves(
+  [getPlotData().highlight ?? []].flat()
 );
-const labelledCurves = () => groupedCurves('labelled');
-const dimmedCurves = () => groupedCurves('dimmed');
+// The curves with `key` set, by their groups or else by the `list`.
+const groupedCurves = (key, list) => groupCurves().filter(
+  curve => groupValue(curve, key) ?? list.includes(curve)
+);
+const labelledCurves = () => groupedCurves('labelled', defaultLabelled());
+const dimmedCurves = () => groupedCurves('dimmed', getPlotData().highlight
+  ? groupCurves().filter(c => !defaultLabelled().includes(c)) : []
+);
 
 // A curve is in the group if a term is one of its tags, its label, or part of
 // its label for a term that is neither a tag nor a label, ignoring case. The

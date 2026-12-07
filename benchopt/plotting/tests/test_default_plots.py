@@ -274,17 +274,86 @@ def test_table_cells_descriptions():
     ]
 
 
-def test_scatter_all_tag_matplotlib():
-    # A curve tagged 'all' is not in the legend.
+def test_scatter_highlight_tag_matplotlib():
     from benchopt.plotting.generate_matplotlib import get_plot_scatter
 
     trace = dict(x=[1, 2], y=[1, 2], color="C0", marker="o")
-    plot_data = dict(title="", xlabel="", ylabel="", data=[
-        dict(trace, label="tagged", tags=["GPU"]),
-        dict(trace, label="frontier", tags=["all"]),
-    ])
+    plot_data = dict(
+        title="", xlabel="", ylabel="", highlight=["GPU", "pareto"], data=[
+            dict(trace, label="tagged", tags=["GPU"]),
+            dict(trace, label="other", tags=["CPU"]),
+            dict(trace, label="no_tags"),
+            dict(trace, label="frontier", tags=["all"]),
+        ]
+    )
+    fig = get_plot_scatter(plot_data)
+    ax = fig.axes[0]
+    assert [t.get_text() for t in ax.texts] == ["tagged"]
+    assert [line.get_alpha() for line in ax.lines] == [1, .3, .3, 1]
+    # The curve tagged 'all' is not in the legend.
+    assert [t.get_text() for t in ax.get_legend().get_texts()] == [
+        "tagged", "other", "no_tags"
+    ]
+
+    plot_data["highlight"] = "all"
     ax = get_plot_scatter(plot_data).axes[0]
-    assert [t.get_text() for t in ax.get_legend().get_texts()] == ["tagged"]
+    assert [t.get_text() for t in ax.texts] == ["tagged", "other", "no_tags"]
+
+    # A term that is no tag can be part of a label, and a tag only matches
+    # tags, even if it is part of a label.
+    plot_data["highlight"] = "OTH"
+    ax = get_plot_scatter(plot_data).axes[0]
+    assert [t.get_text() for t in ax.texts] == ["other"]
+    plot_data["data"][1]["label"] = "other_gpu"
+    plot_data["highlight"] = "gpu"
+    ax = get_plot_scatter(plot_data).axes[0]
+    assert [t.get_text() for t in ax.texts] == ["tagged"]
+
+    # A label only matches its curve, even if it is part of another label.
+    plot_data["highlight"] = "tagged"
+    plot_data["data"][2]["label"] = "tagged_too"
+    ax = get_plot_scatter(plot_data).axes[0]
+    assert [t.get_text() for t in ax.texts] == ["tagged"]
+
+
+def test_plot_metadata_style_matplotlib():
+    # The `style` metadata applies to the matplotlib figures; unset, they
+    # keep their look.
+    from benchopt.plotting.generate_matplotlib import (
+        get_plot_scatter, get_plot_barchart, get_plot_boxplot
+    )
+
+    trace = dict(x=[1, 2], y=[1, 2], color="C0", marker="o", label="S",
+                 y_low=[0, 1], y_high=[2, 3])
+    plot_data = dict(title="T", xlabel="X", ylabel="Y", data=[trace])
+    ax = get_plot_scatter(plot_data).axes[0]
+    assert (ax.get_xscale(), ax.get_yscale()) == ("log", "log")
+    assert ax.xaxis.get_gridlines()[0].get_visible()
+    assert ax.get_title() == "T" and ax.lines[0].get_marker() == "o"
+    assert len(ax.collections) == 1
+
+    plot_data["style"] = dict(
+        scale="semilog-y", grid=False, title=False, xlabel="new x",
+        markers=False, line_width=1, quantiles=False, frame=False,
+    )
+    ax = get_plot_scatter(plot_data).axes[0]
+    assert (ax.get_xscale(), ax.get_yscale()) == ("linear", "log")
+    assert not ax.xaxis.get_gridlines()[0].get_visible()
+    assert ax.get_title() == "" and ax.get_xlabel() == "new x"
+    assert ax.lines[0].get_marker() in ("", "None")
+    assert ax.lines[0].get_linewidth() == 1
+    assert len(ax.collections) == 0
+    assert not ax.spines["left"].get_visible()
+
+    plot_data = dict(title="T", ylabel="Y", data=[
+        dict(x=["S"], y=[[1, 2, 3]], label="S", color="C0")
+    ], style=dict(scale="linear", title_text="new title"))
+    ax = get_plot_boxplot(plot_data).axes[0]
+    assert ax.get_title() == "new title" and ax.get_yscale() == "linear"
+    plot_data["data"] = [dict(label="S", y=[1, 2], color="C0")]
+    plot_data["style"] = dict(points=False)
+    ax = get_plot_barchart(plot_data).axes[0]
+    assert ax.get_yscale() == "log" and len(ax.collections) == 0
 
 
 @pytest.mark.parametrize("Y_axis", ["Objective", "Suboptimality"])

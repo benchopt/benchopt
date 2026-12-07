@@ -160,8 +160,8 @@ plot_configs:
 
 - Common options for any kind: `plot_kind`, `scale`, and `style`, a dict of
   the figure options set in the **Customize plot** panel of the HTML page
-  (e.g. `font_family: serif`, `title: false`), relative to the
-  defaults. Scatter plots also take `groups`, a list by priority of
+  (e.g. `font_family: serif`, `title: false`), relative to the plot's
+  default style. Scatter plots also take `groups`, a list by priority of
   `{terms, visible, labelled, dimmed, color, marker, dash, width}` where
   `terms` are tags, curve labels or `all`, and the curve options of `style`
   (e.g. `line_width: 3`, `markers: false`). Kind-specific options are prefixed
@@ -177,8 +177,10 @@ For visualizations the built-in kinds don't cover, add a Python file under the
 benchmark's `plots/` directory with a class inheriting from `benchopt.BasePlot`:
 set `name` and `type` (`scatter`/`bar_chart`/`boxplot`/`table`/`image`),
 implement `plot(df, **options)` (returns data shaped by `type`) and
-`get_metadata` (title/labels), and use `self.get_style(label)` for a
-consistent color/marker per solver. The `name` then appears in the HTML menu and
+`get_metadata` (title/labels, a default `style` dict as in views plus
+`scale`, and for scatter `highlight`, terms whose traces are labelled and the
+others dimmed), and use `self.get_style(label)` for a consistent color/marker
+per solver. The `name` then appears in the HTML menu and
 works as a `plot_kind` in `plot_configs` (above). Table cells accept
 `**bold**`, `*italic*` and `__underlined__` markers, rendered in the HTML
 report and in the LaTeX export; escape a literal marker with `r"a \* b"`.
