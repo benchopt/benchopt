@@ -53,7 +53,8 @@ const setState = (partialState) => {
       window._state.scale = plotData.scale;
     }
     if (!("style" in partialState)) {
-      window._state.style = visitedStyles[window._state.plot_kind] ?? plotDefaultStyle();
+      window._state.style = visitedStyles[window._state.plot_kind]
+        ?? {...plotDefaultStyle(), ...sharedStyle};
     }
   }
 
@@ -2762,8 +2763,10 @@ setStyleDefaults(STYLE_TREE);
 const plotDefaultStyle = () => ({...STYLE_DEFAULTS, ...Object.fromEntries(
   Object.entries(getPlotData()?.style ?? {}).filter(([key]) => key in STYLE_DEFAULTS)
 )});
-// The style of each plot kind at its last visit.
+// The style of each plot kind at its last visit, and the options given to
+// all the plots, for their first visit.
 const visitedStyles = {};
+const sharedStyle = {};
 
 // The style of a view: the default of the plot, updated with its options.
 const viewStyle = (options) => {
@@ -2897,11 +2900,17 @@ const resetStyle = () => {
   return false;
 };
 
-// Give the current style to all the plot kinds.
+// Give the options changed from the plot's default to all the plot kinds,
+// the ones visited and, on their first visit, the others.
 const applyStyleToAll = () => {
-  document.querySelectorAll('#plot_kind option').forEach(option => {
-    visitedStyles[option.value] = {...state().style};
-  });
+  const defaultStyle = plotDefaultStyle();
+  const changed = Object.fromEntries(Object.entries(state().style).filter(
+    ([key, value]) => value !== defaultStyle[key]
+  ));
+  Object.assign(sharedStyle, changed);
+  for (const kind in visitedStyles) {
+    visitedStyles[kind] = {...visitedStyles[kind], ...changed};
+  }
   return false;
 };
 

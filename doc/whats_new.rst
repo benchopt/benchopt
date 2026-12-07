@@ -116,7 +116,8 @@ PLOT
   scatter plots, the width of the lines, the markers and the quantiles. The
   scale, quantiles toggle and figure size options moved there. Each plot
   keeps its style, set by default with the ``style`` of its metadata, and
-  ``All plots`` gives the current style to all of them. Views save the style.
+  ``All plots`` gives the options changed from the plot's default to all of
+  them. Views save the style.
   By `Hippolyte Verninas`_ & `Thomas Moreau`_ (:gh:`1061`)
 
 - Traces of custom ``scatter`` plots can have ``tags``, and solvers sharing
