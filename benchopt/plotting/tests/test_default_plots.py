@@ -246,7 +246,7 @@ def test_scatter_solver_tags():
         'solver_name': ['S[a=1]', 'S[a=2]', 'T'],
         'solver_tag': ['S', 'S', None],
     })
-    traces = next(iter(Plot()._get_all_plots(df)[0].values()))['data']
+    traces = list(Plot()._get_all_plots(df)[0].values())[0]['data']
     assert [t.get('tags') for t in traces] == [['GPU', 'S'], ['S'], None]
 
 
