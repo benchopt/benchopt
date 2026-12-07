@@ -29,12 +29,13 @@ ALL_PLOT_OPTIONS = [
 def _sanitize_config(config):
     """Flatten a pytree into a list."""
     if isinstance(config, (list, tuple)):
-        # Avoid duplicates while preserving order
-        seen = set()
-        return [
-            _sanitize_config(item) for item in config
-            if item not in seen and not seen.add(item)
-        ]
+        # Avoid duplicates while preserving order, items can be unhashable
+        # like the dicts of `groups`.
+        out = []
+        for item in map(_sanitize_config, config):
+            if item not in out:
+                out.append(item)
+        return out
     elif isinstance(config, dict):
         return {
             k: _sanitize_config(v) for k, v in config.items()
