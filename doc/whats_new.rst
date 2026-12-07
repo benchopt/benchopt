@@ -111,14 +111,19 @@ API
 PLOT
 ~~~~
 
+- A ``Customize plot`` panel in the HTML report sets the style of the
+  figure: fonts, title and axis labels, grid, frame, figure size and, for
+  scatter plots, the width of the lines, the markers and the quantiles. The
+  scale, quantiles toggle and figure size options moved there. Views save the
+  style. By `Hippolyte Verninas`_ & `Thomas Moreau`_ (:gh:`1061`)
+
 - Traces of custom ``scatter`` plots can have ``tags``, and solvers sharing
   a base name are tagged with it. In the ``Groups`` tab of the ``Customize
-  plot`` panel of the HTML report, groups of traces are defined by typing tags
-  or solver names, to show or hide, label or dim their traces. Groups are
-  sorted by priority, and views save the resulting traces. The plot metadata sets
-  the traces labelled by default with ``highlight``. Hovering a legend item
-  highlights its trace. The menu also allows to configure the plot style; with
-  scale, quantiles toggle and fig size moved there.
+  plot`` panel, groups of traces are defined by typing tags or solver names,
+  to show or hide, label or dim their traces, and set their style. Groups are
+  sorted by priority, and views save the resulting traces. The plot metadata
+  sets the traces labelled by default with ``highlight``. Hovering a legend
+  item highlights its trace.
   By `Thomas Moreau`_ & `Hippolyte Verninas`_ (:gh:`1061`)
 
 - The "Suboptimal Curve" and "Relative Curve" toggles are replaced by a
