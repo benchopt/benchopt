@@ -24,7 +24,8 @@ const UNDEFINED_COLOR = 'rgba(0.8627, 0.8627, 0.8627)'
  *   - labelled_curves, dimmed_curves (arrays, the plot's default if unset)
  *   - curve_styles (object, the color, marker, dash and width of a curve,
  *     by its label, saved in views from the groups)
- *   - style (object, the options of the style panel)
+ *   - style (object, the options of the style panel, the plot's `style`
+ *     metadata over the defaults when the plot changes)
  * ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
  */
 
@@ -38,15 +39,26 @@ const setState = (partialState) => {
   const plotKindChanged = (
     "plot_kind" in partialState && partialState.plot_kind !== window._state?.plot_kind
   );
+  const previousPlotStyle = window._state ? plotStyle() : {};
 
   window._state = {...state(), ...partialState};
+  window._state.style ??= {...STYLE_DEFAULTS};
 
-  // When changing chart type, apply the default scale defined by the plot data
+  // When changing chart type, apply the default scale and style defined by
+  // the plot data, unless a view sets the style. The style options set by
+  // the previous plot, and not changed since, go back to their default.
   if (plotKindChanged) {
     GROUP_KEYS.filter(k => !(k in partialState)).forEach(k => delete window._state[k]);
     const plotData = getPlotData();
     if (plotData && "scale" in plotData) {
       window._state.scale = plotData.scale;
+    }
+    if (!("style" in partialState)) {
+      const style = {...window._state.style};
+      for (const [key, value] of Object.entries(previousPlotStyle)) {
+        if (style[key] === value) style[key] = STYLE_DEFAULTS[key];
+      }
+      window._state.style = {...style, ...plotStyle()};
     }
   }
 
@@ -99,8 +111,6 @@ const config_mapping = {
   'plot_kind': 'plot_kind',
   'scale': 'change_scale',
   'hidden_curves': '',
-  'labelled_curves': '',
-  'dimmed_curves': '',
   'curve_styles': '',
   'style': '',
 };
@@ -541,9 +551,20 @@ const setConfig = (config_item) => {
       };
     }
     // The curves of a view are set one by one, groups would override them.
-    if ('hidden_curves' in config) {
-      update.groups = [];
-      update.curve_styles = config.curve_styles ?? {};
+    if ('curve_styles' in config) {
+      const flagged = flag => Object.keys(config.curve_styles).filter(
+        curve => config.curve_styles[curve][flag]
+      );
+      Object.assign(update, {
+        groups: [], hidden_curves: flagged('hidden'),
+        labelled_curves: flagged('labelled'), dimmed_curves: flagged('dimmed'),
+      });
+    } else if ('hidden_curves' in config) {
+      // Views from before the groups only hide curves.
+      Object.assign(update, {
+        groups: [], curve_styles: {},
+        labelled_curves: undefined, dimmed_curves: undefined,
+      });
     }
 
     setState(update);
@@ -572,11 +593,16 @@ const saveView = () => {
     ([key, value]) => value !== STYLE_DEFAULTS[key]
   ));
   if (isChart('scatter')) {
-    Object.assign(config, {
-      hidden_curves: getCurves().filter(curve => !isVisible(curve)),
-      labelled_curves: labelledCurves(), dimmed_curves: dimmedCurves(),
-      curve_styles: curveStyles(),
-    });
+    // Each curve with its look, and if it is hidden, labelled or dimmed.
+    const looks = curveStyles();
+    const labelled = labelledCurves(), dimmed = dimmedCurves();
+    delete config.hidden_curves;
+    config.curve_styles = Object.fromEntries(getCurves().map(curve => [curve, {
+      ...looks[curve],
+      ...(isVisible(curve) ? {} : {hidden: true}),
+      ...(labelled.includes(curve) ? {labelled: true} : {}),
+      ...(dimmed.includes(curve) ? {dimmed: true} : {}),
+    }]).filter(([, curveStyle]) => Object.keys(curveStyle).length));
   }
 
   // Persist the table order and hidden columns when viewing a table.
@@ -2741,6 +2767,11 @@ const setStyleDefaults = (nodes) => nodes.forEach(node => {
 });
 setStyleDefaults(STYLE_TREE);
 
+// The style options set by the `style` metadata of the current plot.
+const plotStyle = () => Object.fromEntries(
+  Object.entries(getPlotData()?.style ?? {}).filter(([key]) => key in STYLE_DEFAULTS)
+);
+
 // The style of a view: the defaults, updated with the options it sets.
 const viewStyle = (options) => {
   const style = {...STYLE_DEFAULTS};
@@ -2869,7 +2900,7 @@ const toggleStylePanel = (open = !stylePanelOpen) => {
 // default labels and no hidden curve.
 const resetStyle = () => {
   setAllViewsToNonActive();
-  setState(stylePanelTab === 'style' ? {style: {...STYLE_DEFAULTS}} : {
+  setState(stylePanelTab === 'style' ? {style: {...STYLE_DEFAULTS, ...plotStyle()}} : {
     groups: undefined, hidden_curves: [],
     labelled_curves: undefined, dimmed_curves: undefined, curve_styles: undefined,
   });

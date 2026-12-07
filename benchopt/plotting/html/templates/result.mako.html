@@ -505,7 +505,6 @@
                     'plot_kind': document.getElementById('plot_kind').value,
                     'scale': document.getElementById('change_scale').value,
                     'hidden_curves': [],
-                    'style': {...STYLE_DEFAULTS},
                     % for kind, params in result["plot_options"].items():
                         % for param in params:
                             '${kind}_${param}': document.getElementById('change_${kind}_${param}').value,

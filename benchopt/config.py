@@ -113,7 +113,12 @@ The available options are:
   the plot. Each view corresponds to a name, with specified values to select
   one options for the plots. Common options for all plot kinds include:
 
-    ``plot_kind``, ``scale``, ``hidden_curves``, ``style``.
+    ``plot_kind``, ``scale``, ``style``.
+
+  Views of ``scatter`` plots also set ``curve_styles``, a dict giving for each
+  curve label the ``color``, ``marker``, ``dash`` and ``width`` set by the
+  groups, and ``hidden``, ``labelled`` and ``dimmed`` when they are true.
+  The ``hidden_curves`` list of older views is still read.
 
   The ``style`` option is a dict with the options of the ``Customize plot``
   panel of the HTML page that differ from the defaults, among:

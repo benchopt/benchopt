@@ -250,6 +250,36 @@ def test_scatter_solver_tags():
     assert [t.get('tags') for t in traces] == [['GPU', 'S'], ['S'], None]
 
 
+@pytest.mark.parametrize("metadata, style", [
+    ({}, {}),
+    ({'grid': False}, {'grid': False}),
+    ({'style': {'grid': True, 'markers': False}, 'grid': False},
+     {'grid': True, 'markers': False}),
+])
+def test_plot_metadata_style(metadata, style):
+    # `grid` is a shortcut for the style option, which takes precedence.
+    from benchopt.plotting.generate_matplotlib import get_plot_scatter
+
+    class Plot(BasePlot):
+        name = 'scatter'
+        type = 'scatter'
+        options = {}
+
+        def plot(self, df):
+            return [{'x': [1], 'y': [1], 'label': 'S', 'color': 'C0',
+                     'marker': 'o'}]
+
+        def get_metadata(self, df):
+            return {'title': '', 'xlabel': '', 'ylabel': '', **metadata}
+
+    plot_data = list(Plot()._get_all_plots(pd.DataFrame())[0].values())[0]
+    assert 'grid' not in plot_data
+    assert plot_data['style'] == style
+    ax = get_plot_scatter(plot_data).axes[0]
+    grid = style.get('grid', True)
+    assert ax.xaxis.get_gridlines()[0].get_visible() == grid
+
+
 def test_table_cells_descriptions():
     # String cells naming an object get its description, in any column and
     # through markup; explicit `{value, description}` cells are kept.

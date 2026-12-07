@@ -18,10 +18,11 @@ BACKWARD_COMPAT_PLOTS = {
     "relative_suboptimality_curve": "objective_curve"
 }
 
+# `with_quantiles` and `hidden_curves` are read for views saved before the
+# `style` and `curve_styles` options.
 ALL_PLOT_OPTIONS = [
     "plot_kind", "scale", "with_quantiles", "hidden_curves", "table_order",
-    "table_hidden_columns", "labelled_curves", "dimmed_curves", "curve_styles",
-    "style",
+    "table_hidden_columns", "curve_styles", "style",
 ]
 
 

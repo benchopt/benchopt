@@ -161,11 +161,11 @@ plot_configs:
 - Common options for any kind: `plot_kind`, `scale`, and `style`, a dict of
   the figure options set in the **Customize plot** panel of the HTML page
   (e.g. `font_family: serif`, `title: false`). Scatter plots also take
-  `hidden_curves`, `labelled_curves`, `dimmed_curves` and `curve_styles`, and
-  the curve options of `style` (e.g. `line_width: 3`, `markers: false`,
-  `quantiles: false`). Kind-specific options are prefixed with the kind name
-  (e.g. `boxplot_objective_column`); unspecified values keep the interface
-  default.
+  `curve_styles`, `{label: {color, marker, dash, width, hidden, labelled,
+  dimmed}}`, and the curve options of `style` (e.g. `line_width: 3`,
+  `markers: false`, `quantiles: false`). Kind-specific options are prefixed
+  with the kind name (e.g. `boxplot_objective_column`); unspecified values
+  keep the interface default.
 - Fastest way to author one: build the plot interactively in the HTML page, hit
   **Save as view**, and download the config snippet — drop it into the
   benchmark's config so the view is embedded in every future plot automatically.
@@ -176,7 +176,7 @@ For visualizations the built-in kinds don't cover, add a Python file under the
 benchmark's `plots/` directory with a class inheriting from `benchopt.BasePlot`:
 set `name` and `type` (`scatter`/`bar_chart`/`boxplot`/`table`/`image`),
 implement `plot(df, **options)` (returns data shaped by `type`) and
-`get_metadata` (title/labels/scale), and use `self.get_style(label)` for a
+`get_metadata` (title/labels/scale, and a `style` dict as in views), and use `self.get_style(label)` for a
 consistent color/marker per solver. The `name` then appears in the HTML menu and
 works as a `plot_kind` in `plot_configs` (above). Table cells accept
 `**bold**`, `*italic*` and `__underlined__` markers, rendered in the HTML
