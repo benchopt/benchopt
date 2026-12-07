@@ -179,15 +179,15 @@ def get_class_attrs(module_file, base_cls, benchmark_dir):
     declared = {}
     for key in mro[::-1]:
         class_file, class_def = classes[key]
-        attrs = {}
+        declared[key] = cls_attrs = {}
         for attr, node in _get_class_nodes(class_def).items():
             if attr not in names:
                 continue
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                attrs[attr] = node
+                cls_attrs[attr] = node
                 continue
             try:
-                attrs[attr] = ast.literal_eval(node)
+                cls_attrs[attr] = ast.literal_eval(node)
             except Exception:
                 if attr == 'parameters' and isinstance(node, ast.Dict) \
                         and None in node.keys:
@@ -204,13 +204,12 @@ def get_class_attrs(module_file, base_cls, benchmark_dir):
                         f"importing {cls_name}, it is not merged in its "
                         "subclasses.", UserWarning
                     )
-                attrs[attr] = AttributeError(
+                cls_attrs[attr] = AttributeError(
                     f"Could not evaluate statically '{attr}' of the class "
                     f"{cls_name} in {class_file}.\nBy default, this should "
                     "be a string literal. If dynamic evaluation is necessary, "
                     "use `safe_import_context`."
                 )
-        declared[key] = attrs
     attrs = {k: v for d in declared.values() for k, v in d.items()}
     attrs.update(merge_declared_attrs(declared.values()))
     return attrs
