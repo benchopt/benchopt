@@ -18,14 +18,13 @@ const UNDEFINED_COLOR = 'rgba(0.8627, 0.8627, 0.8627)'
  *   - objective_column (string),
  *   - plot_kind (string),
  *   - scale (string)
- *   - hidden_curves (array)
  *   - groups (array of {terms, visible, labelled, dimmed, color, marker,
- *     dash, width}, by priority; a null style keeps the curve's own)
- *   - labelled_curves, dimmed_curves (arrays, the plot's default if unset)
- *   - curve_styles (object, the color, marker, dash and width of a curve,
- *     by its label, saved in views from the groups)
- *   - style (object, the options of the style panel, the plot's `style`
- *     metadata over the defaults when the plot changes)
+ *     dash, width}, by priority; an unset or null value is left to the
+ *     next groups, then to the curve's own; the legend hides or shows a
+ *     curve with a group of its label)
+ *   - style (object, the options of the style panel, kept for each plot
+ *     kind, and the plot's `style` metadata over the defaults on a first
+ *     visit)
  * ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
  */
 
@@ -39,26 +38,22 @@ const setState = (partialState) => {
   const plotKindChanged = (
     "plot_kind" in partialState && partialState.plot_kind !== window._state?.plot_kind
   );
-  const previousPlotStyle = window._state ? plotStyle() : {};
+  if (plotKindChanged && window._state) {
+    visitedStyles[window._state.plot_kind] = window._state.style;
+  }
 
   window._state = {...state(), ...partialState};
-  window._state.style ??= {...STYLE_DEFAULTS};
 
-  // When changing chart type, apply the default scale and style defined by
-  // the plot data, unless a view sets the style. The style options set by
-  // the previous plot, and not changed since, go back to their default.
+  // When changing chart type, apply the default scale defined by the plot
+  // data, and the style of the last visit of this kind, or its default.
   if (plotKindChanged) {
-    GROUP_KEYS.filter(k => !(k in partialState)).forEach(k => delete window._state[k]);
+    if (!("groups" in partialState)) delete window._state.groups;
     const plotData = getPlotData();
     if (plotData && "scale" in plotData) {
       window._state.scale = plotData.scale;
     }
     if (!("style" in partialState)) {
-      const style = {...window._state.style};
-      for (const [key, value] of Object.entries(previousPlotStyle)) {
-        if (style[key] === value) style[key] = STYLE_DEFAULTS[key];
-      }
-      window._state.style = {...style, ...plotStyle()};
+      window._state.style = visitedStyles[window._state.plot_kind] ?? plotDefaultStyle();
     }
   }
 
@@ -111,7 +106,7 @@ const config_mapping = {
   'plot_kind': 'plot_kind',
   'scale': 'change_scale',
   'hidden_curves': '',
-  'curve_styles': '',
+  'groups': '',
   'style': '',
 };
 
@@ -477,7 +472,6 @@ const getScatterData = () => {
 
 const DEFAULT_CONFIG_OPTIONS = [
   "plot_kind",
-  "hidden_curves",
   "scale",
 ];
 
@@ -543,31 +537,23 @@ const setConfig = (config_item) => {
       }
       update[key] = value;
     }
-    if ('style' in config) update.style = viewStyle(config.style);
-    // Views from before the style panel set the quantiles on their own.
-    if ('with_quantiles' in config) {
-      update.style = {
-        ...(update.style ?? state().style), quantiles: config.with_quantiles
-      };
-    }
-    // The curves of a view are set one by one, groups would override them.
-    if ('curve_styles' in config) {
-      const flagged = flag => Object.keys(config.curve_styles).filter(
-        curve => config.curve_styles[curve][flag]
+    // Views from before the groups hide curves one by one.
+    if ('hidden_curves' in config) {
+      delete update.hidden_curves;
+      update.groups ??= config.hidden_curves.map(
+        curve => ({terms: [curve], visible: false})
       );
-      Object.assign(update, {
-        groups: [], hidden_curves: flagged('hidden'),
-        labelled_curves: flagged('labelled'), dimmed_curves: flagged('dimmed'),
-      });
-    } else if ('hidden_curves' in config) {
-      // Views from before the groups only hide curves.
-      Object.assign(update, {
-        groups: [], curve_styles: {},
-        labelled_curves: undefined, dimmed_curves: undefined,
-      });
     }
-
+    delete update.style;
     setState(update);
+
+    // The style of a view is relative to the default of its plot. Views
+    // from before the style panel set the quantiles on their own.
+    if ('style' in config || 'with_quantiles' in config) {
+      const style = 'style' in config ? viewStyle(config.style) : state().style;
+      if ('with_quantiles' in config) style.quantiles = config.with_quantiles;
+      setState({style});
+    }
   }
 };
 
@@ -588,21 +574,13 @@ const saveView = () => {
   for (let option of DEFAULT_CONFIG_OPTIONS) {
     config[option] = state()[option];
   }
-  // Only the style options that differ from the defaults.
+  // Only the style options that differ from the default of the plot.
+  const defaultStyle = plotDefaultStyle();
   config.style = Object.fromEntries(Object.entries(state().style).filter(
-    ([key, value]) => value !== STYLE_DEFAULTS[key]
+    ([key, value]) => value !== defaultStyle[key]
   ));
   if (isChart('scatter')) {
-    // Each curve with its look, and if it is hidden, labelled or dimmed.
-    const looks = curveStyles();
-    const labelled = labelledCurves(), dimmed = dimmedCurves();
-    delete config.hidden_curves;
-    config.curve_styles = Object.fromEntries(getCurves().map(curve => [curve, {
-      ...looks[curve],
-      ...(isVisible(curve) ? {} : {hidden: true}),
-      ...(labelled.includes(curve) ? {labelled: true} : {}),
-      ...(dimmed.includes(curve) ? {dimmed: true} : {}),
-    }]).filter(([, curveStyle]) => Object.keys(curveStyle).length));
+    config.groups = getGroups();
   }
 
   // Persist the table order and hidden columns when viewing a table.
@@ -1250,34 +1228,25 @@ const isChart = chart => {
   return chart.includes(plot_kind);
 }
 
-// A curve hidden from the legend stays hidden, whatever its group.
-const isVisible = curve => !state().hidden_curves.includes(curve)
-  && (curveGroup(curve)?.visible ?? true);
-
 // A group has a list of terms, each a tag, a solver name or part of one, and
-// tells if its curves are visible, labelled and dimmed. Groups are sorted by
-// priority: a curve follows the first group it is in. The others follow the
-// `labelled_curves` and `dimmed_curves` lists, which default to the plot's
-// `highlight` metadata, a term or a list of terms: the matching curves are
-// labelled and the others dimmed.
-const GROUP_KEYS = ['groups', 'labelled_curves', 'dimmed_curves', 'curve_styles'];
+// tells if its curves are visible, labelled and dimmed, and their look.
+// Groups are sorted by priority: each value of a curve comes from the first
+// group it is in that sets it. Unset, a curve is visible, and labelled or
+// dimmed as set by the plot's `highlight` metadata, a term or a list of
+// terms: the matching curves are labelled and the others dimmed.
 const getGroups = () => state().groups ?? [];
 const curveGroup = (curve) => getGroups().find(
   group => inGroup(data(curve), group.terms)
 );
-// The look of a curve: its own, with what its group, or else the view, sets
-// on top.
+const groupValue = (curve, key) => getGroups().find(
+  group => group[key] != null && inGroup(data(curve), group.terms)
+)?.[key];
+const isVisible = curve => groupValue(curve, 'visible') ?? true;
+// The look of a curve: what its groups set over its own.
 const LOOK_KEYS = ['color', 'marker', 'dash', 'width'];
-const curveLook = (curve) => {
-  const group = curveGroup(curve) ?? {};
-  const saved = (state().curve_styles ?? {})[curve] ?? {};
-  return Object.fromEntries(LOOK_KEYS.map(k => [k, group[k] ?? saved[k] ?? null])
-    .filter(([, value]) => value !== null));
-};
-// What the groups set, by curve, for a view to save.
-const curveStyles = () => Object.fromEntries(groupCurves()
-  .map(curve => [curve, curveLook(curve)])
-  .filter(([, look]) => Object.keys(look).length));
+const curveLook = (curve) => Object.fromEntries(
+  LOOK_KEYS.map(k => [k, groupValue(curve, k)]).filter(([, v]) => v != null)
+);
 const curveStyle = (curve) => {
   const curveData = data(curve);
   const group = curveLook(curve);
@@ -1303,16 +1272,14 @@ const selectedCurves = (terms) => groupCurves().filter(
 const defaultLabelled = () => selectedCurves(
   [getPlotData().highlight ?? []].flat()
 );
-// The curves with `key` set, by their group or else by the `list`.
+// The curves with `key` set, by their groups or else by the `list`.
 const groupedCurves = (key, list) => groupCurves().filter(
-  curve => curveGroup(curve)?.[key] ?? list.includes(curve)
+  curve => groupValue(curve, key) ?? list.includes(curve)
 );
-const labelledCurves = () => groupedCurves(
-  'labelled', state().labelled_curves ?? defaultLabelled()
+const labelledCurves = () => groupedCurves('labelled', defaultLabelled());
+const dimmedCurves = () => groupedCurves('dimmed', getPlotData().highlight
+  ? groupCurves().filter(c => !defaultLabelled().includes(c)) : []
 );
-const dimmedCurves = () => groupedCurves('dimmed', state().dimmed_curves ?? (
-  getPlotData().highlight ? groupCurves().filter(c => !defaultLabelled().includes(c)) : []
-));
 
 // A curve is in the group if a term is one of its tags, its label, or part of
 // its label for a term that is neither a tag nor a label, ignoring case. The
@@ -1671,13 +1638,34 @@ const getCurveFromEvent = event => {
   return text ? text.dataset.curve : null;
 };
 
-const purgeHiddenCurves = () => setState({hidden_curves: []});
+// Set the visibility of curves, by their label, with a group of the label
+// moved first, which keeps what it sets besides.
+const setVisibility = visibility => {
+  const own = group => group.terms.length === 1 && group.terms[0] in visibility;
+  const groups = Object.fromEntries(
+    getGroups().filter(own).map(group => [group.terms[0], group])
+  );
+  setState({groups: [
+    ...Object.entries(visibility).map(([curve, visible]) => (
+      {...(groups[curve] ?? {terms: [curve]}), visible}
+    )),
+    ...getGroups().filter(group => !own(group)),
+  ]});
+};
 
-const hideAllCurvesExcept = curve => {setState({hidden_curves: getCurves().filter(elmt => elmt !== curve)})};
+// Show all the curves: groups that only hide or show are dropped.
+const purgeHiddenCurves = () => setState({groups: getGroups()
+  .filter(group => Object.keys(group).some(k => !['terms', 'visible'].includes(k)))
+  .map(group => ({...group, visible: true}))
+});
 
-const hideCurve = curve => isVisible(curve) ? setState({hidden_curves: [...state().hidden_curves, curve]}) : null;
+const hideAllCurvesExcept = curve => setVisibility(Object.fromEntries(
+  getCurves().map(other => [other, other === curve])
+));
 
-const showCurve = curve => setState({hidden_curves: state().hidden_curves.filter(hidden => hidden !== curve)});
+const hideCurve = curve => setVisibility({[curve]: false});
+
+const showCurve = curve => setVisibility({[curve]: true});
 
 /**
  * Add or remove curve name from the list of hidden curves.
@@ -1697,7 +1685,7 @@ const handleCurveClick = curve => {
 
 const handleCurveDoubleClick = curve => {
   // If all curves except one are hidden, so double click should show all curves
-  if (state().hidden_curves.length === getCurves().length - 1) {
+  if (getCurves().filter(c => !isVisible(c)).length === getCurves().length - 1) {
     purgeHiddenCurves();
 
     return;
@@ -2319,7 +2307,7 @@ const renderGroupSelector = () => {
   });
   const hint = document.createElement('p');
   hint.textContent = groups.length
-    ? 'A curve follows the first group it is in.'
+    ? 'Each setting of a curve comes from the first group that sets it.'
     : 'Add a group to show, label or dim several curves at once.';
   container.append(add, hint, ...groups.map((_, i) => groupCard(groups, i)));
 
@@ -2507,7 +2495,9 @@ const groupCard = (groups, index) => {
     const label = key[0].toUpperCase() + key.slice(1);
     const toggle = document.createElement('input');
     toggle.type = 'checkbox';
-    toggle.checked = group[key];
+    toggle.checked = group[key] ?? false;
+    // Unset, e.g. in a group of the legend: left to the next groups.
+    toggle.indeterminate = group[key] == null;
     toggle.setAttribute('aria-label', label);
     toggle.addEventListener('change', () => setGroup({[key]: toggle.checked}));
     card.appendChild(styleRow(label, styleSwitch(toggle)));
@@ -2767,14 +2757,17 @@ const setStyleDefaults = (nodes) => nodes.forEach(node => {
 });
 setStyleDefaults(STYLE_TREE);
 
-// The style options set by the `style` metadata of the current plot.
-const plotStyle = () => Object.fromEntries(
+// The default style of the current plot: its `style` metadata over the
+// defaults.
+const plotDefaultStyle = () => ({...STYLE_DEFAULTS, ...Object.fromEntries(
   Object.entries(getPlotData()?.style ?? {}).filter(([key]) => key in STYLE_DEFAULTS)
-);
+)});
+// The style of each plot kind at its last visit.
+const visitedStyles = {};
 
-// The style of a view: the defaults, updated with the options it sets.
+// The style of a view: the default of the plot, updated with its options.
 const viewStyle = (options) => {
-  const style = {...STYLE_DEFAULTS};
+  const style = plotDefaultStyle();
   for (const key in options) {
     if (key in STYLE_DEFAULTS) {
       style[key] = options[key];
@@ -2896,13 +2889,18 @@ const toggleStylePanel = (open = !stylePanelOpen) => {
   return false;
 };
 
-// Reset what the current tab sets: the style, or the groups, with the plot's
-// default labels and no hidden curve.
+// Reset what the current tab sets: the style, to the plot's default, or the
+// groups, with the plot's default labels and no hidden curve.
 const resetStyle = () => {
   setAllViewsToNonActive();
-  setState(stylePanelTab === 'style' ? {style: {...STYLE_DEFAULTS, ...plotStyle()}} : {
-    groups: undefined, hidden_curves: [],
-    labelled_curves: undefined, dimmed_curves: undefined, curve_styles: undefined,
+  setState(stylePanelTab === 'style' ? {style: plotDefaultStyle()} : {groups: undefined});
+  return false;
+};
+
+// Give the current style to all the plot kinds.
+const applyStyleToAll = () => {
+  document.querySelectorAll('#plot_kind option').forEach(option => {
+    visitedStyles[option.value] = {...state().style};
   });
   return false;
 };
@@ -2928,6 +2926,7 @@ const renderStylePanel = () => {
       tab === 'style' ? 'style_tree' : 'group-form-group'
     ));
   });
+  (stylePanelTab === 'style' ? show : hide)(document.getElementById('style_to_all'));
 
   stylePanel.querySelectorAll('[data-style]').forEach(input => {
     const key = input.dataset.style;
@@ -2936,7 +2935,7 @@ const renderStylePanel = () => {
     } else {
       input.value = style[key] ?? '';
     }
-    input.classList.toggle('modified', style[key] !== STYLE_DEFAULTS[key]);
+    input.classList.toggle('modified', style[key] !== plotDefaultStyle()[key]);
   });
 
   stylePanel.querySelectorAll('.style-section').forEach(section => {

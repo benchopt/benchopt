@@ -115,13 +115,17 @@ The available options are:
 
     ``plot_kind``, ``scale``, ``style``.
 
-  Views of ``scatter`` plots also set ``curve_styles``, a dict giving for each
-  curve label the ``color``, ``marker``, ``dash`` and ``width`` set by the
-  groups, and ``hidden``, ``labelled`` and ``dimmed`` when they are true.
-  The ``hidden_curves`` list of older views is still read.
+  Views of ``scatter`` plots also set ``groups``, the groups of curves of
+  the ``Customize plot`` panel, by priority. Each group has ``terms``, a list
+  of tags, curve labels or parts of labels, or ``all``, and can set
+  ``visible``, ``labelled``, ``dimmed``, ``color``, ``marker``, ``dash`` and
+  ``width`` for its curves. Each value of a curve comes from the first group
+  it is in that sets it. Hiding a curve from the legend adds a group with its
+  label. The ``hidden_curves`` list of older views is read as such groups.
 
   The ``style`` option is a dict with the options of the ``Customize plot``
-  panel of the HTML page that differ from the defaults, among:
+  panel of the HTML page that differ from the default style of the plot, set
+  by its ``style`` metadata, among:
 
     ``ratio`` (width over height of the figure), ``font_family``
     (``DejaVu Sans``, ``sans-serif``, ``serif`` or ``monospace``), ``title``,

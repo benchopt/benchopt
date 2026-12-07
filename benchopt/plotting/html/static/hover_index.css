@@ -263,6 +263,15 @@ input:checked+.slider:before {
   transform: translateX(var(--slider-on));
 }
 
+/* Unset, e.g. left to the next groups: the knob in the middle. */
+input:indeterminate+.slider {
+  background-color: #e5e7eb;
+}
+
+input:indeterminate+.slider:before {
+  transform: translateX(calc(var(--slider-on) / 2));
+}
+
 .slider.round {
   border-radius: var(--slider-height);
 }

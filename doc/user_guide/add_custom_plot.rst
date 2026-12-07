@@ -126,7 +126,8 @@ The metadata dictionary returned by :code:`get_metadata` should contain:
 - :code:`style` (optional): A dict of the options of the ``Customize plot``
   panel of the HTML report, the same as the :code:`style` of a view (see
   :ref:`plot_configs`), e.g. :code:`{"markers": False, "font_family": "serif"}`.
-  The HTML report applies them when showing the plot. The matplotlib backend
+  It is the default style of the plot in the HTML report, on its first
+  visit, and the style of a view is relative to it. The matplotlib backend
   only uses :code:`grid`.
 - :code:`grid` (optional, default=True): Whether to show grid lines in the plot,
   a shortcut for the :code:`grid` option of :code:`style`.

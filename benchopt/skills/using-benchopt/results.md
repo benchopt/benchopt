@@ -160,10 +160,11 @@ plot_configs:
 
 - Common options for any kind: `plot_kind`, `scale`, and `style`, a dict of
   the figure options set in the **Customize plot** panel of the HTML page
-  (e.g. `font_family: serif`, `title: false`). Scatter plots also take
-  `curve_styles`, `{label: {color, marker, dash, width, hidden, labelled,
-  dimmed}}`, and the curve options of `style` (e.g. `line_width: 3`,
-  `markers: false`, `quantiles: false`). Kind-specific options are prefixed
+  (e.g. `font_family: serif`, `title: false`), relative to the plot's
+  default style. Scatter plots also take `groups`, a list by priority of
+  `{terms, visible, labelled, dimmed, color, marker, dash, width}` where
+  `terms` are tags, curve labels or `all`, and the curve options of `style`
+  (e.g. `line_width: 3`, `markers: false`). Kind-specific options are prefixed
   with the kind name (e.g. `boxplot_objective_column`); unspecified values
   keep the interface default.
 - Fastest way to author one: build the plot interactively in the HTML page, hit
