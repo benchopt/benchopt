@@ -538,7 +538,7 @@ const setConfig = (config_item) => {
       ? {order: config.table_order ?? null, hidden: config.table_hidden_columns ?? []}
       : null;
     for(let key in config){
-      if (['table_order', 'table_hidden_columns'].includes(key)) {
+      if (key === 'table_order' || key === 'table_hidden_columns') {
         continue;
       }
       const value = config[key];
@@ -1269,8 +1269,7 @@ const curveStyle = (curve) => {
     color: group.color ?? curveData.color,
     // 'none' hides the markers of the group's curves.
     symbol: group.marker === 'none' ? null
-      : group.marker ? SYMBOLDEFS[group.marker].n
-      : curveData.marker % N_SYMBOLS,
+      : SYMBOLDEFS[group.marker]?.n ?? curveData.marker % N_SYMBOLS,
     dash: group.dash ?? 'solid',
     width: group.width ?? state().style.line_width,
   };
@@ -1307,8 +1306,8 @@ const inGroup = (curveData, terms) => {
   return !tags.includes('all') && terms.some(term => {
     term = term.toLowerCase();
     if (term === 'all') return true;
-    if (allTags.includes(term)) return tags.includes(term);
     if (labels.includes(term)) return label === term;
+    if (allTags.includes(term)) return tags.includes(term);
     return label.includes(term);
   });
 };
@@ -1675,7 +1674,7 @@ const purgeHiddenCurves = () => setState({groups: getGroups()
 });
 
 const hideAllCurvesExcept = curve => setVisibility(Object.fromEntries(
-  getCurves().map(other => [other, other === curve])
+  groupCurves().map(other => [other, other === curve])
 ));
 
 const hideCurve = curve => setVisibility({[curve]: false});
@@ -1700,7 +1699,7 @@ const handleCurveClick = curve => {
 
 const handleCurveDoubleClick = curve => {
   // If all curves except one are hidden, so double click should show all curves
-  if (getCurves().filter(c => !isVisible(c)).length === getCurves().length - 1) {
+  if (groupCurves().filter(c => !isVisible(c)).length === groupCurves().length - 1) {
     purgeHiddenCurves();
 
     return;
@@ -2986,11 +2985,16 @@ document.getElementById('btn-main-menu').addEventListener('click', () => {
 // Refit the current figure to its container when the window is resized so it
 // keeps the right dimensions. Debounced to avoid refitting on every event.
 let resizeTimer;
+let wasMobileLayout = isMobileLayout();
 window.addEventListener('resize', () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
     resizeFig(getPlotDiv());
-    // The group suggestions are laid out differently on small screens.
-    renderGroupSelector();
+    // The group suggestions are laid out differently on small screens. Only
+    // the layout changing rebuilds them: a phone keyboard also resizes.
+    if (isMobileLayout() !== wasMobileLayout) {
+      wasMobileLayout = !wasMobileLayout;
+      renderGroupSelector();
+    }
   }, 150);
 });

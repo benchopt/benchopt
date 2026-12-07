@@ -65,11 +65,12 @@ def _update_legacy_view(name, view):
             "Relative Suboptimality" if relative
             else "Suboptimality" if subopt else "Objective"
         )
-    hidden = view.pop("hidden_curves", None)
+    hidden = view.pop("hidden_curves", None) or []
     if hidden:
-        view.setdefault(
-            "groups", [{"terms": [c], "visible": False} for c in hidden]
-        )
+        view["groups"] = [
+            *({"terms": [c], "visible": False} for c in hidden),
+            *view.get("groups", []),
+        ]
     style = {}
     if "scale" in view:
         style["scale"] = view.pop("scale")

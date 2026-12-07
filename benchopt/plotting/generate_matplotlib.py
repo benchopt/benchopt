@@ -52,10 +52,6 @@ def get_plot_figure(plot_datas, output_dir):
 
 
 GRID_STYLES = {"dot": ":", "dash": "--", "solid": "-"}
-FONT_FAMILIES = {
-    "DejaVu Sans": "DejaVu Sans", "sans-serif": "sans-serif",
-    "serif": "serif", "monospace": "monospace",
-}
 
 
 def _apply_style(fig, ax, plot_data, scale, grid_axis):
@@ -66,7 +62,7 @@ def _apply_style(fig, ax, plot_data, scale, grid_axis):
     """
     style = plot_data.get("style", {})
     scale = style.get("scale", scale)
-    if scale in ("loglog", "log", "semilog-x"):
+    if scale in ("loglog", "semilog-x"):
         ax.set_xscale("log")
     if scale in ("loglog", "log", "semilog-y"):
         ax.set_yscale("log")
@@ -93,9 +89,8 @@ def _apply_style(fig, ax, plot_data, scale, grid_axis):
     if "tick_size" in style:
         ax.tick_params(labelsize=style["tick_size"])
     if "font_family" in style:
-        family = FONT_FAMILIES.get(style["font_family"], style["font_family"])
         for text in fig.findobj(plt.Text):
-            text.set_family(family)
+            text.set_family(style["font_family"])
     if style.get("ratio"):
         height = fig.get_figheight()
         fig.set_size_inches(height * style["ratio"], height)
@@ -148,7 +143,7 @@ def get_plot_scatter(plot_data):
             linewidth=style.get("line_width", 3),
             alpha=.3 if dimmed else 1,
         )
-        if tagged:
+        if tagged and len(curve_data["x"]):
             plt.annotate(
                 curve_data["label"],
                 (curve_data["x"][-1], curve_data["y"][-1]),

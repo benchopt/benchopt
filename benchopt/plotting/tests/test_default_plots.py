@@ -355,6 +355,48 @@ def test_plot_metadata_style_matplotlib():
     ax = get_plot_barchart(plot_data).axes[0]
     assert ax.get_yscale() == "log" and len(ax.collections) == 0
 
+    # 'log', the scale of bars and boxes in the HTML, only applies to y.
+    plot_data["style"] = dict(scale="log")
+    ax = get_plot_barchart(plot_data).axes[0]
+    assert (ax.get_xscale(), ax.get_yscale()) == ("linear", "log")
+
+
+def test_legacy_plot_metadata_style():
+    # Style metadata of older versions are moved to `style`, with a warning,
+    # and the `style` returned by the plot takes precedence.
+    class Plot(BasePlot):
+        name = 'old'
+        type = 'boxplot'
+        options = {'n': [1, 2]}
+
+        def plot(self, df, n):
+            return []
+
+        def get_metadata(self, df, n):
+            return {'title': '', 'scale': 'log', 'grid': False,
+                    'showfliers': True, 'style': {'grid': True}}
+
+    with pytest.warns(FutureWarning, match="deprecated metadata") as record:
+        plots, _ = Plot()._get_all_plots(pd.DataFrame())
+    assert len(record) == 1
+    for data in plots.values():
+        assert not {'scale', 'grid', 'showfliers'} & set(data)
+        assert data['style'] == {
+            'scale': 'log', 'grid': True, 'outliers': True
+        }
+
+
+def test_scatter_highlight_empty_trace_matplotlib():
+    # A highlighted trace without points is not annotated.
+    from benchopt.plotting.generate_matplotlib import get_plot_scatter
+
+    plot_data = dict(title="", xlabel="", ylabel="", highlight="all", data=[
+        dict(x=[], y=[], color="C0", marker="o", label="empty"),
+        dict(x=[1], y=[1], color="C1", marker="o", label="full"),
+    ])
+    ax = get_plot_scatter(plot_data).axes[0]
+    assert [t.get_text() for t in ax.texts] == ["full"]
+
 
 @pytest.mark.parametrize("Y_axis", ["Objective", "Suboptimality"])
 def test_objective_curve_nan_column(Y_axis):

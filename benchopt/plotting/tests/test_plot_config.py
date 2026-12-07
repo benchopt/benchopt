@@ -130,6 +130,10 @@ def test_hidden_plots():
         {"terms": ["a"], "visible": False}, {"terms": ["b"], "visible": False}
     ]}),
     ({"hidden_curves": []}, {}),
+    ({"hidden_curves": ["a"],
+      "groups": [{"terms": ["GPU"], "labelled": True}]},
+     {"groups": [{"terms": ["a"], "visible": False},
+                 {"terms": ["GPU"], "labelled": True}]}),
     ({"scale": "loglog", "with_quantiles": False},
      {"style": {"scale": "loglog", "quantiles": False}}),
     ({"scale": "loglog", "style": {"grid": False}},

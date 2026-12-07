@@ -116,9 +116,9 @@ PLOT
   Each plot keeps its style, and views save it. Custom plots set their
   default style, for the HTML report and the matplotlib backend, with a
   ``style`` dict in their metadata, which replaces the ``grid``, ``scale``,
-  ``box_width`` and ``showfliers`` metadata. Views set the scale and the
-  quantiles in their ``style``, and older views are updated when plotting,
-  with a warning giving their new form.
+  ``box_width`` and ``showfliers`` metadata, still read with a warning.
+  Views set the scale and the quantiles in their ``style``, and older views
+  are updated when plotting, with a warning giving their new form.
   By `Hippolyte Verninas`_ & `Thomas Moreau`_ (:gh:`1061`)
 
 - Traces of custom ``scatter`` plots can have ``tags``, and solvers sharing
