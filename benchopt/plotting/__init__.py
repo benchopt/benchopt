@@ -1,4 +1,5 @@
 import warnings
+import yaml
 import matplotlib.pyplot as plt
 
 # helpers to manage metadata in the parquet files
@@ -18,11 +19,12 @@ BACKWARD_COMPAT_PLOTS = {
     "relative_suboptimality_curve": "objective_curve"
 }
 
-# `scale`, `with_quantiles` and `hidden_curves` are read for views saved
-# before the `style` and `groups` options.
 ALL_PLOT_OPTIONS = [
-    "plot_kind", "scale", "with_quantiles", "hidden_curves", "table_order",
-    "table_hidden_columns", "groups", "style",
+    "plot_kind", "table_order", "table_hidden_columns", "groups", "style",
+]
+LEGACY_VIEW_OPTIONS = [
+    "suboptimal_curve", "relative_curve", "hidden_curves", "scale",
+    "with_quantiles",
 ]
 
 
@@ -46,20 +48,40 @@ def _sanitize_config(config):
 
 # XXX: remove in future version of benchopt
 def _update_legacy_view(name, view):
-    """Map deprecated suboptimal/relative toggles to objective_curve_Y_axis."""
+    """Update in place a view of an older benchopt, warning with its new form.
+
+    The `suboptimal_curve` and `relative_curve` toggles become the
+    `objective_curve_Y_axis` option, each of the `hidden_curves` a group
+    hiding it, and `scale` and `with_quantiles` options of the `style`.
+    """
+    legacy = [k for k in LEGACY_VIEW_OPTIONS if k in view]
+    if not legacy:
+        return
     subopt = view.pop("suboptimal_curve", None)
     relative = view.pop("relative_curve", None)
-    if subopt is None and relative is None:
-        return
-    warnings.warn(
-        f"View '{name}': 'suboptimal_curve' and 'relative_curve' are "
-        "deprecated, use 'objective_curve_Y_axis' instead.", FutureWarning
-    )
-    if view.get("plot_kind") == "objective_curve":
+    if (subopt, relative) != (None, None) \
+            and view.get("plot_kind") == "objective_curve":
         view["objective_curve_Y_axis"] = (
             "Relative Suboptimality" if relative
             else "Suboptimality" if subopt else "Objective"
         )
+    hidden = view.pop("hidden_curves", None)
+    if hidden:
+        view.setdefault(
+            "groups", [{"terms": [c], "visible": False} for c in hidden]
+        )
+    style = {}
+    if "scale" in view:
+        style["scale"] = view.pop("scale")
+    if "with_quantiles" in view:
+        style["quantiles"] = view.pop("with_quantiles")
+    if style:
+        view["style"] = {**style, **view.get("style", {})}
+    warnings.warn(
+        f"View '{name}' uses the deprecated options {legacy}. Update it in "
+        "the plot_configs of the config file to:\n"
+        + yaml.safe_dump({name: view}, sort_keys=False), FutureWarning
+    )
 
 
 def _check_view(name, view, plots):

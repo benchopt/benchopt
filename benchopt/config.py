@@ -121,7 +121,7 @@ The available options are:
   ``visible``, ``labelled``, ``dimmed``, ``color``, ``marker``, ``dash`` and
   ``width`` for its curves. Each value of a curve comes from the first group
   it is in that sets it. Hiding a curve from the legend adds a group with its
-  label. The ``hidden_curves`` list of older views is read as such groups.
+  label.
 
   The ``style`` option is a dict with the options of the ``Customize plot``
   panel of the HTML page that differ from the default style of the plot, set
@@ -137,8 +137,11 @@ The available options are:
     for bar charts ``bar_width``, ``points``, and for boxplots ``box_width``,
     ``whiskers``, ``outliers``.
 
-  The ``scale`` and ``with_quantiles`` options of older views are still read,
-  as the ``scale`` and ``quantiles`` options of ``style``.
+  Views of older versions of benchopt, with the ``scale``,
+  ``with_quantiles``, ``hidden_curves``, ``suboptimal_curve`` or
+  ``relative_curve`` options, are updated when plotting, with a warning giving
+  the updated view to put in the config file. The result files store the
+  updated views.
 
   Other options are specific to the plot kind and defined as the options in
   the plot definition, prefixed with the plot kind. Typically, when the plot

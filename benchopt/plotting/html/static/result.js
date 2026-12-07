@@ -99,8 +99,6 @@ const config_mapping = {
   'objective': 'objective_selector',
   'objective_column': 'objective_column',
   'plot_kind': 'plot_kind',
-  'scale': '',
-  'hidden_curves': '',
   'groups': '',
   'style': '',
 };
@@ -531,8 +529,6 @@ const setConfig = (config_item) => {
     // Get the updated state
     let config = window.metadata.plot_configs[config_name];
     let update = {};
-    // const lims = ['xlim', 'ylim', 'hidden_curves']
-    const lims = ['hidden_curves']
     let kind = state().plot_kind;
     if ("plot_kind" in config) {
       kind = config["plot_kind"];
@@ -542,7 +538,7 @@ const setConfig = (config_item) => {
       ? {order: config.table_order ?? null, hidden: config.table_hidden_columns ?? []}
       : null;
     for(let key in config){
-      if (['table_order', 'table_hidden_columns', 'with_quantiles'].includes(key)) {
+      if (['table_order', 'table_hidden_columns'].includes(key)) {
         continue;
       }
       const value = config[key];
@@ -569,25 +565,11 @@ const setConfig = (config_item) => {
       }
       update[key] = value;
     }
-    // Views from before the groups hide curves one by one.
-    if ('hidden_curves' in config) {
-      delete update.hidden_curves;
-      update.groups ??= config.hidden_curves.map(
-        curve => ({terms: [curve], visible: false})
-      );
-    }
     delete update.style;
-    delete update.scale;
     setState(update);
 
-    // The style of a view is relative to the default of its plot. Views
-    // from before the style panel set the scale and quantiles on their own.
-    if (['style', 'scale', 'with_quantiles'].some(key => key in config)) {
-      const style = 'style' in config ? viewStyle(config.style) : {...state().style};
-      if ('scale' in config) style.scale = config.scale;
-      if ('with_quantiles' in config) style.quantiles = config.with_quantiles;
-      setState({style});
-    }
+    // The style of a view is relative to the default of its plot.
+    if ('style' in config) setState({style: viewStyle(config.style)});
   }
 };
 
