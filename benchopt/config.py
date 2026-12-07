@@ -113,7 +113,7 @@ The available options are:
   the plot. Each view corresponds to a name, with specified values to select
   one options for the plots. Common options for all plot kinds include:
 
-    ``plot_kind``, ``scale``, ``style``.
+    ``plot_kind``, ``style``.
 
   Views of ``scatter`` plots also set ``groups``, the groups of curves of
   the ``Customize plot`` panel, by priority. Each group has ``terms``, a list
@@ -127,15 +127,18 @@ The available options are:
   panel of the HTML page that differ from the default style of the plot, set
   by its ``style`` metadata, among:
 
-    ``ratio`` (width over height of the figure), ``font_family``
-    (``DejaVu Sans``, ``sans-serif``, ``serif`` or ``monospace``), ``title``,
-    ``title_text``, ``title_size``, ``xlabel``, ``ylabel``, ``label_size``,
-    ``tick_size``, ``lines``, ``line_width``, ``markers``, ``marker_size``,
-    ``quantiles``, ``grid``, ``grid_style`` (``dot``, ``dash`` or ``solid``),
-    ``frame``.
+    ``scale`` (``linear``, ``semilog-y``, ``semilog-x``, ``loglog``, or
+    ``log`` for bar charts and boxplots), ``ratio`` (width over height of the
+    figure), ``font_family`` (``DejaVu Sans``, ``sans-serif``, ``serif`` or
+    ``monospace``), ``title``, ``title_text``, ``title_size``, ``xlabel``,
+    ``ylabel``, ``label_size``, ``tick_size``, ``grid``, ``grid_style``
+    (``dot``, ``dash`` or ``solid``), ``frame``, and for scatter plots
+    ``lines``, ``line_width``, ``markers``, ``marker_size``, ``quantiles``,
+    for bar charts ``bar_width``, ``points``, and for boxplots ``box_width``,
+    ``whiskers``, ``outliers``.
 
-  The ``with_quantiles`` option of older views is still read, as the
-  ``quantiles`` option of ``style``.
+  The ``scale`` and ``with_quantiles`` options of older views are still read,
+  as the ``scale`` and ``quantiles`` options of ``style``.
 
   Other options are specific to the plot kind and defined as the options in
   the plot definition, prefixed with the plot kind. Typically, when the plot
@@ -150,11 +153,13 @@ The available options are:
     plot_configs:
       linear_objective:
           plot_kind: objective_curve
-          scale: linear
+          style:
+              scale: linear
       view2:
           plot_kind: boxplot
           boxplot_objective_column: objective_score_train
-          scale: loglog
+          style:
+              scale: log
       paper:
           plot_kind: objective_curve
           style:

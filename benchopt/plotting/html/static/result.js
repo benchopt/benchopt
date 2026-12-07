@@ -17,14 +17,13 @@ const UNDEFINED_COLOR = 'rgba(0.8627, 0.8627, 0.8627)'
  *   - objective (string),
  *   - objective_column (string),
  *   - plot_kind (string),
- *   - scale (string)
  *   - groups (array of {terms, visible, labelled, dimmed, color, marker,
  *     dash, width}, by priority; an unset or null value is left to the
  *     next groups, then to the curve's own; the legend hides or shows a
  *     curve with a group of its label)
- *   - style (object, the options of the style panel) and scale, kept for
- *     each plot kind, and set by the plot's `style` metadata on a first
- *     visit
+ *   - style (object, the options of the style panel, with the scale, kept
+ *     for each plot kind, and the plot's `style` metadata over the defaults
+ *     on a first visit)
  * ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
  */
 
@@ -40,18 +39,14 @@ const setState = (partialState) => {
   );
   if (plotKindChanged && window._state) {
     visitedStyles[window._state.plot_kind] = window._state.style;
-    visitedScales[window._state.plot_kind] = window._state.scale;
   }
-  // The scale of the page, for the plots that set none.
-  pageScale ??= partialState.scale;
 
   window._state = {...state(), ...partialState};
 
-  // When changing chart type, apply the scale and style of the last visit of
-  // this kind, or its default.
+  // When changing chart type, apply the style of the last visit of this
+  // kind, or its default.
   if (plotKindChanged) {
     if (!("groups" in partialState)) delete window._state.groups;
-    window._state.scale = visitedScales[window._state.plot_kind] ?? plotDefaultScale();
     if (!("style" in partialState)) {
       window._state.style = visitedStyles[window._state.plot_kind] ?? plotDefaultStyle();
     }
@@ -104,7 +99,7 @@ const config_mapping = {
   'objective': 'objective_selector',
   'objective_column': 'objective_column',
   'plot_kind': 'plot_kind',
-  'scale': 'change_scale',
+  'scale': '',
   'hidden_curves': '',
   'groups': '',
   'style': '',
@@ -510,7 +505,6 @@ const getScatterData = () => {
 
 const DEFAULT_CONFIG_OPTIONS = [
   "plot_kind",
-  "scale",
 ];
 
 const setConfig = (config_item) => {
@@ -583,17 +577,17 @@ const setConfig = (config_item) => {
       );
     }
     delete update.style;
+    delete update.scale;
     setState(update);
 
-    // The scale and style of a view apply over the defaults of its plot, and
-    // its style is relative to them. Views from before the style panel set
-    // the quantiles on their own.
-    const after = 'scale' in config ? {scale: config.scale} : {};
-    if ('style' in config || 'with_quantiles' in config) {
-      after.style = 'style' in config ? viewStyle(config.style) : state().style;
-      if ('with_quantiles' in config) after.style.quantiles = config.with_quantiles;
+    // The style of a view is relative to the default of its plot. Views
+    // from before the style panel set the scale and quantiles on their own.
+    if (['style', 'scale', 'with_quantiles'].some(key => key in config)) {
+      const style = 'style' in config ? viewStyle(config.style) : {...state().style};
+      if ('scale' in config) style.scale = config.scale;
+      if ('with_quantiles' in config) style.quantiles = config.with_quantiles;
+      setState({style});
     }
-    if (Object.keys(after).length) setState(after);
   }
 };
 
@@ -1192,7 +1186,7 @@ document.addEventListener('mousemove', _moveParamsTooltip);
 const renderScaleSelector = () => {
   // Boxplots and bar charts only have their values on a log scale.
   const isBox = isChart(['boxplot', 'bar_chart']);
-  for (const option of document.getElementById('change_scale').options) {
+  for (const option of document.querySelector('[data-style="scale"]').options) {
     const shown = option.value === 'linear' || (option.value === 'log') === isBox;
     (shown ? show : hide)(option);
   }
@@ -1222,7 +1216,6 @@ const renderPlotDropdowns = () => {
 const mapSelectorsToState = () => {
   const currentState = state();
   document.getElementById('plot_kind').value = currentState.plot_kind;
-  document.getElementById('change_scale').value = currentState.scale;
 };
 
 /*
@@ -1390,7 +1383,7 @@ const barDataToArrays = () => {
 }
 
 const getScale = () => {
-  return _getScale(state().scale)
+  return _getScale(state().style.scale)
 }
 
 const _getScale = (scale) => {
@@ -1421,7 +1414,7 @@ const _getScale = (scale) => {
         yaxis: 'linear',
       };
     default:
-      console.error('Unknown scale value : ' + state().scale);
+      console.error('Unknown scale value : ' + state().style.scale);
   }
 }
 
@@ -2769,7 +2762,7 @@ const STYLE_TREE = [
     {key: 'outliers', label: 'Outliers', default: false},
   ]},
   {label: 'Axes', children: [
-    {state: 'scale', label: 'Scale',
+    {key: 'scale', label: 'Scale', default: 'linear',
      options: ['linear', 'semilog-y', 'semilog-x', 'loglog', 'log']},
     {label: 'Grid', toggle: 'grid', children: [
       {key: 'grid_style', label: 'Style', default: 'dot',
@@ -2811,15 +2804,8 @@ setStyleDefaults(STYLE_TREE);
 const plotDefaultStyle = () => ({...STYLE_DEFAULTS, ...Object.fromEntries(
   Object.entries(getPlotData()?.style ?? {}).filter(([key]) => key in STYLE_DEFAULTS)
 )});
-// The default scale of the current plot: the one of its `style` metadata,
-// linear for bars and boxes, or else the scale of the page.
-const plotDefaultScale = () => getPlotData()?.style?.scale
-  ?? (isChart(['bar_chart', 'boxplot']) ? 'linear' : pageScale);
-
-// The style and scale of each plot kind at its last visit.
+// The style of each plot kind at its last visit.
 const visitedStyles = {};
-const visitedScales = {};
-let pageScale;
 
 // The style of a view: the default of the plot, updated with its options.
 const viewStyle = (options) => {
@@ -2854,13 +2840,7 @@ const styleInput = ({key, label, ...option}) => {
     ['min', 'step', 'placeholder'].filter(attr => attr in option)
       .forEach(attr => input.setAttribute(attr, option[attr]));
   }
-  if (option.state) {
-    // With the id the rest of the page knows it by.
-    input.id = config_mapping[option.state];
-    input.dataset.state = option.state;
-  } else {
-    input.dataset.style = key;
-  }
+  input.dataset.style = key;
   input.setAttribute('aria-label', label);
   return input.type === 'checkbox' ? styleSwitch(input) : input;
 };
@@ -2915,8 +2895,8 @@ document.getElementById('style_tree').append(...STYLE_TREE.map(styleSection));
 
 stylePanel.addEventListener('change', (event) => {
   const input = event.target;
-  const {style: key, state: stateKey} = input.dataset;
-  if (!key && !stateKey) return;  // an input of the groups
+  const key = input.dataset.style;
+  if (!key) return;  // an input of the groups
 
   let value = input.type === 'checkbox' ? input.checked : input.value;
   if (input.type === 'number') {
@@ -2925,9 +2905,7 @@ stylePanel.addEventListener('change', (event) => {
       : Math.max(Number(input.min), Number(value));
   }
   setAllViewsToNonActive();
-  setState(
-    stateKey ? {[stateKey]: value} : {style: {...state().style, [key]: value}}
-  );
+  setState({style: {...state().style, [key]: value}});
 });
 
 let stylePanelOpen = false;
