@@ -13,7 +13,6 @@ from ..results.parquet import get_metadata as get_parquet_metadata
 
 from benchopt.benchmark import Benchmark
 from .helpers import reset_solver_styles
-from .short_labels import shorten_names
 from .helpers import update_plot_data_style
 
 ROOT = Path(__file__).parent / "html"
@@ -50,8 +49,7 @@ for asset in STATIC_DIR.glob("**/*"):
     STATIC[asset.relative_to(STATIC_DIR).name] = asset.read_text()
 
 
-def get_results(fnames, html_root, benchmark, config=None, copy=False,
-                with_df=False):
+def get_results(fnames, html_root, benchmark, config=None, copy=False):
     """Generate figures from a list of result files.
 
     Parameters
@@ -68,9 +66,6 @@ def get_results(fnames, html_root, benchmark, config=None, copy=False,
     copy : bool (default: False)
         If set to True, copy each file in the html_root / OUTPUTS
         directory, to make sure it can be downloaded.
-    with_df : bool (default: False)
-        If set to True, store the results with short labels in
-        ``result['df']``, for custom templates.
 
     Returns
     -------
@@ -120,8 +115,6 @@ def get_results(fnames, html_root, benchmark, config=None, copy=False,
         data = update_plot_data_style(data, plotly=True)
         result['json_plots'] = json.dumps(data)
         result['plot_options'] = options
-        if with_df:
-            result['df'] = shorten_names(df)
 
         results.append(result)
     print()
@@ -338,10 +331,7 @@ def plot_benchmark_html(
 
     # Create the figures and render the page as a html.
     print("Rendering benchmark results...")
-    results = get_results(
-        fnames, html_root, benchmark, config, copy=copy,
-        with_df=template is not None
-    )
+    results = get_results(fnames, html_root, benchmark, config, copy=copy)
     htmls = render_all_results(
         results, benchmark, home=html_home, template=template
     )

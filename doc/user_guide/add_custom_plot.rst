@@ -426,8 +426,11 @@ To replace the whole result page, pass a
 
 The template is rendered once per result file, with the same variables as the
 default page: ``benchmark``, ``home`` (the URL of the benchmark's index),
-``static`` (benchopt's CSS and JS assets, by file name) and ``result``. On top
-of the plot data used by the default page, ``result['df']`` holds the results
-as the ``DataFrame`` passed to the plots, with the short labels described
-above. As the template is rendered in the benchmark's process, it can import
-from ``benchmark_utils``.
+``static`` (benchopt's CSS and JS assets, by file name) and ``result``. The data
+of the page are the benchmark's plots: ``result['json_plots']`` is the JSON of
+the data of every plot, with the short labels described above. It is keyed by
+the plot name, then by the plot name followed by its option values, e.g.
+``plots["my_table"]["my_table_dataset1"]``. To show
+results that no default plot gives, add a custom ``table`` plot computing them.
+As the template is rendered in the benchmark's process, it can import from
+``benchmark_utils``.
