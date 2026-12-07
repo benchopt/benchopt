@@ -23,8 +23,7 @@ const UNDEFINED_COLOR = 'rgba(0.8627, 0.8627, 0.8627)'
  *     next groups, then to the curve's own; the legend hides or shows a
  *     curve with a group of its label)
  *   - style (object, the options of the style panel, kept for each plot
- *     kind, and the plot's `style` metadata over the defaults on a first
- *     visit)
+ *     kind, and the defaults on a first visit)
  * ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
  */
 
@@ -44,14 +43,10 @@ const setState = (partialState) => {
 
   window._state = {...state(), ...partialState};
 
-  // When changing chart type, apply the default scale defined by the plot
-  // data, and the style of the last visit of this kind, or its default.
+  // When changing chart type, apply the style of the last visit of this
+  // kind, or its default.
   if (plotKindChanged) {
     if (!("groups" in partialState)) delete window._state.groups;
-    const plotData = getPlotData();
-    if (plotData && "scale" in plotData) {
-      window._state.scale = plotData.scale;
-    }
     if (!("style" in partialState)) {
       window._state.style = visitedStyles[window._state.plot_kind]
         ?? {...plotDefaultStyle(), ...sharedStyle};
@@ -266,6 +261,7 @@ const getBarData = () => {
     marker: {
       color: colors,
     },
+    width: state().style.bar_width,
     text: texts,
     textposition: 'inside',
     insidetextanchor: 'middle',
@@ -275,7 +271,7 @@ const getBarData = () => {
   getPlotData().data.forEach(curveData => {
     // Add the individual times of bars with several values
     let nbTimes = curveData.y.length;
-    if (nbTimes > 1) {
+    if (nbTimes > 1 && state().style.points) {
       barData.push({
         type: 'scatter',
         x: new Array(nbTimes).fill(curveData.label),
@@ -295,18 +291,47 @@ const getBarData = () => {
 };
 
 
+// The box of `values`, precomputed for Plotly, which cannot hide the
+// whiskers, and draws them to the extremes without points: its quartiles,
+// computed as Plotly does, whiskers at the furthest values within 1.5 IQR
+// or at the box, and the values beyond them, its outliers.
+const boxStats = (values, whiskers) => {
+  const v = values.filter(Number.isFinite).sort((a, b) => a - b);
+  const quantile = (p) => {
+    const i = Math.min(Math.max(p * v.length - 0.5, 0), v.length - 1);
+    const lo = Math.floor(i);
+    return v[lo] + (v[Math.ceil(i)] - v[lo]) * (i - lo);
+  };
+  const [q1, median, q3] = [0.25, 0.5, 0.75].map(quantile);
+  const [low, high] = [q1 - 1.5 * (q3 - q1), q3 + 1.5 * (q3 - q1)];
+  const outliers = v.filter(x => x < low || x > high);
+  return {
+    q1: [q1], median: [median], q3: [q3],
+    lowerfence: [whiskers ? v.find(x => x >= low) : q1],
+    upperfence: [whiskers ? v.findLast(x => x <= high) : q3],
+    // An empty `y` makes Plotly draw no box.
+    ...(outliers.length && {y: [outliers]}),
+  };
+};
+
 const getBoxplotData = () => {
   const boxplotData = [];
+  const {outliers, whiskers} = state().style;
 
   getPlotData().data.forEach(plotData => {
     plotData.x.forEach((label, i) => {
+      const values = plotData.y[i];
       boxplotData.push({
-        y: plotData.y[i],
+        // Precomputed boxes are placed by `x`, not by `name`.
+        ...(values.some(Number.isFinite)
+          ? {x: [label], ...boxStats(values, whiskers)} : {y: values}),
         name: label,
         type: 'box',
+        // A lighter fill, for the median to show over it.
         line: {color: plotData.color},
-        fillcolor: plotData.color,
-        boxpoints: false
+        fillcolor: pastelColor(plotData.color),
+        width: state().style.box_width,
+        boxpoints: outliers && 'outliers',
       });
     });
   });
@@ -327,12 +352,20 @@ const getPlotData = () => {
 const fadeCanvas = document.createElement('canvas').getContext(
   '2d', {willReadFrequently: true}
 );
-const fadeColor = (color, alpha) => {
+const rgba = (color) => {
   fadeCanvas.clearRect(0, 0, 1, 1);
   fadeCanvas.fillStyle = color;
   fadeCanvas.fillRect(0, 0, 1, 1);
-  const [r, g, b, a] = fadeCanvas.getImageData(0, 0, 1, 1).data;
+  return fadeCanvas.getImageData(0, 0, 1, 1).data;
+};
+const fadeColor = (color, alpha) => {
+  const [r, g, b, a] = rgba(color);
   return `rgba(${r}, ${g}, ${b}, ${alpha * a / 255})`;
+};
+// `color` mixed with white, opaque, e.g. to fill a box under its lines.
+const pastelColor = (color) => {
+  const [r, g, b] = rgba(color).map(c => Math.round(c + 0.6 * (255 - c)));
+  return `rgb(${r}, ${g}, ${b})`;
 };
 
 // Color of the quantile band of a curve: half transparent, and fading faster
@@ -1232,9 +1265,8 @@ const isChart = chart => {
 // A group has a list of terms, each a tag, a solver name or part of one, and
 // tells if its curves are visible, labelled and dimmed, and their look.
 // Groups are sorted by priority: each value of a curve comes from the first
-// group it is in that sets it. Unset, a curve is visible, and labelled or
-// dimmed as set by the plot's `highlight` metadata, a term or a list of
-// terms: the matching curves are labelled and the others dimmed.
+// group it is in that sets it. Unset, a curve is visible, not labelled and
+// not dimmed.
 const getGroups = () => state().groups ?? [];
 const curveGroup = (curve) => getGroups().find(
   group => inGroup(data(curve), group.terms)
@@ -1270,17 +1302,12 @@ const groupCurves = () => getCurves().filter(c => !(data(c).tags ?? []).includes
 const selectedCurves = (terms) => groupCurves().filter(
   curve => inGroup(data(curve), terms)
 );
-const defaultLabelled = () => selectedCurves(
-  [getPlotData().highlight ?? []].flat()
+// The curves with `key` set by their groups.
+const groupedCurves = (key) => groupCurves().filter(
+  curve => groupValue(curve, key) ?? false
 );
-// The curves with `key` set, by their groups or else by the `list`.
-const groupedCurves = (key, list) => groupCurves().filter(
-  curve => groupValue(curve, key) ?? list.includes(curve)
-);
-const labelledCurves = () => groupedCurves('labelled', defaultLabelled());
-const dimmedCurves = () => groupedCurves('dimmed', getPlotData().highlight
-  ? groupCurves().filter(c => !defaultLabelled().includes(c)) : []
-);
+const labelledCurves = () => groupedCurves('labelled');
+const dimmedCurves = () => groupedCurves('dimmed');
 
 // A curve is in the group if a term is one of its tags, its label, or part of
 // its label for a term that is neither a tag nor a label, ignoring case. The
@@ -2720,6 +2747,15 @@ const STYLE_TREE = [
       {key: 'marker_size', label: 'Size', default: 10, min: 1},
     ]},
   ]},
+  {label: 'Bars', charts: ['bar_chart'], children: [
+    {key: 'bar_width', label: 'Width', default: 0.8, min: 0.1, step: 0.1},
+    {key: 'points', label: 'Points', default: true},
+  ]},
+  {label: 'Boxes', charts: ['boxplot'], children: [
+    {key: 'box_width', label: 'Width', default: 0.6, min: 0.1, step: 0.1},
+    {key: 'whiskers', label: 'Whiskers', default: true},
+    {key: 'outliers', label: 'Outliers', default: false},
+  ]},
   {label: 'Axes', children: [
     {state: 'scale', label: 'Scale',
      options: ['linear', 'semilog-y', 'semilog-x', 'loglog', 'log']},
@@ -2892,28 +2928,6 @@ const toggleStylePanel = (open = !stylePanelOpen) => {
   return false;
 };
 
-// Reset what the current tab sets: the style, to the plot's default, or the
-// groups, with the plot's default labels and no hidden curve.
-const resetStyle = () => {
-  setAllViewsToNonActive();
-  setState(stylePanelTab === 'style' ? {style: plotDefaultStyle()} : {groups: undefined});
-  return false;
-};
-
-// Give the options changed from the plot's default to all the plot kinds,
-// the ones visited and, on their first visit, the others.
-const applyStyleToAll = () => {
-  const defaultStyle = plotDefaultStyle();
-  const changed = Object.fromEntries(Object.entries(state().style).filter(
-    ([key, value]) => value !== defaultStyle[key]
-  ));
-  Object.assign(sharedStyle, changed);
-  for (const kind in visitedStyles) {
-    visitedStyles[kind] = {...visitedStyles[kind], ...changed};
-  }
-  return false;
-};
-
 // Sync the panel and its toggle buttons with the state.
 const renderStylePanel = () => {
   const style = state().style;
@@ -2935,7 +2949,6 @@ const renderStylePanel = () => {
       tab === 'style' ? 'style_tree' : 'group-form-group'
     ));
   });
-  (stylePanelTab === 'style' ? show : hide)(document.getElementById('style_to_all'));
 
   stylePanel.querySelectorAll('[data-style]').forEach(input => {
     const key = input.dataset.style;

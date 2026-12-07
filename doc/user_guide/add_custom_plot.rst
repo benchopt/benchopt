@@ -123,18 +123,6 @@ The metadata dictionary returned by :code:`get_metadata` should contain:
 - :code:`title`: The title of the plot.
 - :code:`xlabel`: The label of the x-axis.
 - :code:`ylabel`: The label of the y-axis.
-- :code:`style` (optional): A dict of the options of the ``Customize plot``
-  panel of the HTML report, the same as the :code:`style` of a view (see
-  :ref:`plot_configs`), e.g. :code:`{"markers": False, "font_family": "serif"}`.
-  It is the default style of the plot in the HTML report, on its first
-  visit, and the style of a view is relative to it. The matplotlib backend
-  only uses :code:`grid`.
-- :code:`grid` (optional, default=True): Whether to show grid lines in the plot,
-  a shortcut for the :code:`grid` option of :code:`style`.
-- :code:`scale` (optional, default="loglog"): The scale of the axes, can be
-  either "linear", "semilog-x", "semilog-y" or "loglog".
-- :code:`highlight` (optional): A term or list of terms, see :code:`tags`
-  above. The matching traces are labelled by default, and the others dimmed.
 
 .. code-block:: python
 
@@ -188,8 +176,6 @@ The metadata dictionary returned by :code:`get_metadata` should contain:
 
 - :code:`title`: The title of the plot.
 - :code:`ylabel`: The label of the y-axis.
-- :code:`grid` (optional, default=True): Whether to show grid lines on the y-axis in the plot.
-  This only affects the matplotlib backend, not the html page.
 
 .. code-block:: python
 
@@ -232,13 +218,6 @@ The metadata dictionary returned by :code:`get_metadata` should contain:
 - :code:`title`: The title of the plot.
 - :code:`xlabel`: The label of the x-axis.
 - :code:`ylabel`: The label of the y-axis.
-- :code:`grid` (optional, default=True): Whether to show grid lines on the y-axis in the plot.
-  This only affects the matplotlib backend, not the html page.
-- :code:`box_width` (optional, default=0.6): The width of the boxes, only affects
-  the matplotlib backend, not the html page.
-- :code:`showfliers` (optional, default=False): Whether to show fliers in the boxplot.
-  Fliers are points that are outside the whiskers of the boxplot, which represent
-  outliers in the data. This only affects the matplotlib backend, not the html page.
 
 .. code-block:: python
 

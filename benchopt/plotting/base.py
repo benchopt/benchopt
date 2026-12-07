@@ -195,10 +195,6 @@ class BasePlot(ParametrizedNameMixin, DependenciesMixin, ABC):
         for kwargs in combinations:
             data = self.get_metadata(df, **kwargs)
             data["type"] = self.type
-            # `grid` is a shortcut for the `grid` option of the style.
-            style = data["style"] = dict(data.get("style", {}))
-            if "grid" in data:
-                style.setdefault("grid", data.pop("grid"))
             data["data"] = self.plot(df, **kwargs)
             if self.type in ("scatter", "bar_chart", "boxplot"):
                 for trace in data["data"]:

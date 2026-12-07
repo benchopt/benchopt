@@ -250,36 +250,6 @@ def test_scatter_solver_tags():
     assert [t.get('tags') for t in traces] == [['GPU', 'S'], ['S'], None]
 
 
-@pytest.mark.parametrize("metadata, style", [
-    ({}, {}),
-    ({'grid': False}, {'grid': False}),
-    ({'style': {'grid': True, 'markers': False}, 'grid': False},
-     {'grid': True, 'markers': False}),
-])
-def test_plot_metadata_style(metadata, style):
-    # `grid` is a shortcut for the style option, which takes precedence.
-    from benchopt.plotting.generate_matplotlib import get_plot_scatter
-
-    class Plot(BasePlot):
-        name = 'scatter'
-        type = 'scatter'
-        options = {}
-
-        def plot(self, df):
-            return [{'x': [1], 'y': [1], 'label': 'S', 'color': 'C0',
-                     'marker': 'o'}]
-
-        def get_metadata(self, df):
-            return {'title': '', 'xlabel': '', 'ylabel': '', **metadata}
-
-    plot_data = list(Plot()._get_all_plots(pd.DataFrame())[0].values())[0]
-    assert 'grid' not in plot_data
-    assert plot_data['style'] == style
-    ax = get_plot_scatter(plot_data).axes[0]
-    grid = style.get('grid', True)
-    assert ax.xaxis.get_gridlines()[0].get_visible() == grid
-
-
 def test_table_cells_descriptions():
     # String cells naming an object get its description, in any column and
     # through markup; explicit `{value, description}` cells are kept.
@@ -304,46 +274,17 @@ def test_table_cells_descriptions():
     ]
 
 
-def test_scatter_highlight_tag_matplotlib():
+def test_scatter_all_tag_matplotlib():
+    # A curve tagged 'all' is not in the legend.
     from benchopt.plotting.generate_matplotlib import get_plot_scatter
 
     trace = dict(x=[1, 2], y=[1, 2], color="C0", marker="o")
-    plot_data = dict(
-        title="", xlabel="", ylabel="", highlight=["GPU", "pareto"], data=[
-            dict(trace, label="tagged", tags=["GPU"]),
-            dict(trace, label="other", tags=["CPU"]),
-            dict(trace, label="no_tags"),
-            dict(trace, label="frontier", tags=["all"]),
-        ]
-    )
-    fig = get_plot_scatter(plot_data)
-    ax = fig.axes[0]
-    assert [t.get_text() for t in ax.texts] == ["tagged"]
-    assert [line.get_alpha() for line in ax.lines] == [1, .3, .3, 1]
-    # The curve tagged 'all' is not in the legend.
-    assert [t.get_text() for t in ax.get_legend().get_texts()] == [
-        "tagged", "other", "no_tags"
-    ]
-
-    plot_data["highlight"] = "all"
+    plot_data = dict(title="", xlabel="", ylabel="", data=[
+        dict(trace, label="tagged", tags=["GPU"]),
+        dict(trace, label="frontier", tags=["all"]),
+    ])
     ax = get_plot_scatter(plot_data).axes[0]
-    assert [t.get_text() for t in ax.texts] == ["tagged", "other", "no_tags"]
-
-    # A term that is no tag can be part of a label, and a tag only matches
-    # tags, even if it is part of a label.
-    plot_data["highlight"] = "OTH"
-    ax = get_plot_scatter(plot_data).axes[0]
-    assert [t.get_text() for t in ax.texts] == ["other"]
-    plot_data["data"][1]["label"] = "other_gpu"
-    plot_data["highlight"] = "gpu"
-    ax = get_plot_scatter(plot_data).axes[0]
-    assert [t.get_text() for t in ax.texts] == ["tagged"]
-
-    # A label only matches its curve, even if it is part of another label.
-    plot_data["highlight"] = "tagged"
-    plot_data["data"][2]["label"] = "tagged_too"
-    ax = get_plot_scatter(plot_data).axes[0]
-    assert [t.get_text() for t in ax.texts] == ["tagged"]
+    assert [t.get_text() for t in ax.get_legend().get_texts()] == ["tagged"]
 
 
 @pytest.mark.parametrize("Y_axis", ["Objective", "Suboptimality"])

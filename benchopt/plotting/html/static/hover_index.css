@@ -680,7 +680,7 @@ g.hovertext:has(path + [data-unformatted*="lower fence"])
 #style_panel header button { color: #6b7280; }
 #style_panel header button:hover { color: #111827; }
 
-/* Tabs, underlined like the plot views, with the reset link at their end. */
+/* Tabs, underlined like the plot views. */
 #style_tabs {
   display: flex;
   align-items: center;
@@ -696,8 +696,6 @@ g.hovertext:has(path + [data-unformatted*="lower fence"])
 }
 #style_tabs button:hover { color: #374151; border-color: #d1d5db; }
 #style_tabs button.active { color: #2563eb; border-color: #2563eb; }
-#style_tabs a { margin-left: auto; font-size: 0.75rem; color: #2563eb; }
-#style_tabs a:hover { text-decoration: underline; }
 
 /* Foldable sections. Their content, and the options under a title, are
    indented along a guide line. */

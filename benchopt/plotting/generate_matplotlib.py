@@ -53,39 +53,15 @@ def get_plot_figure(plot_datas, output_dir):
 
 def get_plot_scatter(plot_data):
     fig = plt.figure()
-    terms = plot_data.get("highlight") or []
-    terms = [terms] if isinstance(terms, str) else terms
-    terms = [t.lower() for t in terms]
-    all_tags = {
-        t.lower() for c in plot_data["data"] for t in c.get("tags", [])
-    }
-    labels = {c["label"].lower() for c in plot_data["data"]}
     for curve_data in plot_data["data"]:
-        # A term is a tag, a label, or part of the label when it is neither,
-        # and 'all' takes every curve. Curves tagged 'all' are never dimmed
-        # nor labelled.
-        tags = [t.lower() for t in curve_data.get("tags", [])]
-        label = curve_data["label"].lower()
-        always = "all" in tags
-        tagged = not always and any(
-            t == "all" or t in tags or t == label
-            or (t not in all_tags and t not in labels and t in label)
-            for t in terms
-        )
+        always = "all" in curve_data.get("tags", [])
         plt.plot(
             curve_data["x"], curve_data["y"],
             color=curve_data["color"],
             marker=curve_data["marker"],
             label=None if always else curve_data["label"],
             linewidth=3,
-            alpha=.3 if terms and not tagged and not always else 1,
         )
-        if tagged:
-            plt.annotate(
-                curve_data["label"],
-                (curve_data["x"][-1], curve_data["y"][-1]),
-                xytext=(5, 5), textcoords="offset points",
-            )
 
         if "y_low" in curve_data and "y_high" in curve_data:
             y_low = curve_data["y_low"]
@@ -104,23 +80,15 @@ def get_plot_scatter(plot_data):
                 alpha=.3
             )
 
-    plot_scale = plot_data.get("scale", "loglog")
-    if plot_scale == "semilog-x":
-        plt.xscale("log")
-    elif plot_scale == "semilog-y":
-        plt.yscale("log")
-    elif plot_scale == "loglog":
-        plt.xscale("log")
-        plt.yscale("log")
+    plt.xscale("log")
+    plt.yscale("log")
 
     # Format the plot to be nice
     plt.legend(fontsize=14)
     plt.xlabel(plot_data["xlabel"], fontsize=14)
     plt.ylabel(plot_data["ylabel"], fontsize=14)
     plt.title(plot_data["title"], fontsize=14)
-    # Line options turn the grid on, so only set them to show it.
-    if plot_data.get("style", {}).get("grid", True):
-        plt.grid(axis="both", ls="--", lw=0.5)
+    plt.grid(axis="both", ls="--", lw=0.5)
     plt.tight_layout()
 
     return fig
@@ -171,9 +139,7 @@ def get_plot_barchart(plot_data):
     ax.set_xlim(0, 1)
     ax.set_ylabel(plot_data["ylabel"])
     ax.set_title(plot_data["title"], fontsize=12)
-    # Line options turn the grid on, so only set them to show it.
-    if plot_data.get("style", {}).get("grid", True):
-        plt.grid(axis="y", ls="--", lw=0.5)
+    plt.grid(axis="y", ls="--", lw=0.5)
     fig.tight_layout()
 
     return fig
@@ -198,9 +164,9 @@ def get_plot_boxplot(plot_data):
             data["y"],
             positions=positions,
             label=data["label"],
-            widths=plot_data.get("box_width", 0.6),
+            widths=0.6,
             patch_artist=True,
-            showfliers=plot_data.get("showfliers", False)
+            showfliers=False,
         )
 
         color = data["color"]
@@ -217,9 +183,7 @@ def get_plot_boxplot(plot_data):
     ax.set_xticks(range(len(all_labels)), all_labels, rotation=45)
     ax.set_title(plot_data["title"])
     ax.set_ylabel(plot_data["ylabel"])
-    # Line options turn the grid on, so only set them to show it.
-    if plot_data.get("style", {}).get("grid", True):
-        plt.grid(axis="y", ls="--", lw=0.5)
+    plt.grid(axis="y", ls="--", lw=0.5)
 
     # Plot unique labels in the legend
     handles, labels = ax.get_legend_handles_labels()
