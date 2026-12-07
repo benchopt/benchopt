@@ -22,9 +22,9 @@ const UNDEFINED_COLOR = 'rgba(0.8627, 0.8627, 0.8627)'
  *     dash, width}, by priority; an unset or null value is left to the
  *     next groups, then to the curve's own; the legend hides or shows a
  *     curve with a group of its label)
- *   - style (object, the options of the style panel, kept for each plot
- *     kind, and the plot's `style` metadata over the defaults on a first
- *     visit)
+ *   - style (object, the options of the style panel) and scale, kept for
+ *     each plot kind, and set by the plot's `style` metadata on a first
+ *     visit
  * ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
  */
 
@@ -40,16 +40,18 @@ const setState = (partialState) => {
   );
   if (plotKindChanged && window._state) {
     visitedStyles[window._state.plot_kind] = window._state.style;
+    visitedScales[window._state.plot_kind] = window._state.scale;
   }
+  // The scale of the page, for the plots that set none.
+  pageScale ??= partialState.scale;
 
   window._state = {...state(), ...partialState};
 
-  // When changing chart type, apply the scale set by the plot's style
-  // metadata, and the style of the last visit of this kind, or its default.
+  // When changing chart type, apply the scale and style of the last visit of
+  // this kind, or its default.
   if (plotKindChanged) {
     if (!("groups" in partialState)) delete window._state.groups;
-    const scale = getPlotData()?.style?.scale;
-    if (scale) window._state.scale = scale;
+    window._state.scale = visitedScales[window._state.plot_kind] ?? plotDefaultScale();
     if (!("style" in partialState)) {
       window._state.style = visitedStyles[window._state.plot_kind] ?? plotDefaultStyle();
     }
@@ -2809,8 +2811,15 @@ setStyleDefaults(STYLE_TREE);
 const plotDefaultStyle = () => ({...STYLE_DEFAULTS, ...Object.fromEntries(
   Object.entries(getPlotData()?.style ?? {}).filter(([key]) => key in STYLE_DEFAULTS)
 )});
-// The style of each plot kind at its last visit.
+// The default scale of the current plot: the one of its `style` metadata,
+// linear for bars and boxes, or else the scale of the page.
+const plotDefaultScale = () => getPlotData()?.style?.scale
+  ?? (isChart(['bar_chart', 'boxplot']) ? 'linear' : pageScale);
+
+// The style and scale of each plot kind at its last visit.
 const visitedStyles = {};
+const visitedScales = {};
+let pageScale;
 
 // The style of a view: the default of the plot, updated with its options.
 const viewStyle = (options) => {
