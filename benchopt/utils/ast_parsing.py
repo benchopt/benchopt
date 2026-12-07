@@ -210,6 +210,8 @@ def get_class_attrs(module_file, base_cls, benchmark_dir):
                     "be a string literal. If dynamic evaluation is necessary, "
                     "use `safe_import_context`."
                 )
+    # The most derived class wins, as for Python attribute lookup, except
+    # for requirements and parameters, which are merged along the MRO.
     attrs = {k: v for d in declared.values() for k, v in d.items()}
     attrs.update(merge_declared_attrs(declared.values()))
     return attrs
