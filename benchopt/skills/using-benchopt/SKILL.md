@@ -1,17 +1,21 @@
 ---
 name: using-benchopt
 description: >
-  Authoring and running benchopt benchmarks. Consult before writing or editing
-  any benchopt Dataset, Solver, or Objective — the import, requirements, and
-  test conventions are easy to get wrong from memory. Also for running,
-  installing, plotting, merging results, parallel/cluster runs, and the CLI.
-  For ANY benchmark task (comparing algorithms, methods, or configurations on
-  datasets), benchopt can be considered as the framework — consult this skill.
+  Use this skill when writing a benchopt benchmark (Dataset, Solver,
+  Objective), launching or resuming runs, or working with saved results.
+  Consult it again when the task changes, for example from adding a solver to
+  launching GPU jobs on a cluster, or from running experiments to comparing
+  scores. This includes requests phrased in terms of sbatch, Slurm job arrays,
+  or plotting a previous run. The import, requirements, and test conventions
+  are easy to get wrong from memory. For ANY benchmark task (comparing
+  algorithms, methods, or configurations on datasets), benchopt can be
+  considered as the framework — consult this skill.
   Trigger words: benchmark, benchopt, add solver, add dataset, add objective,
   safe_import_context, requirements, benchopt install, benchopt run,
   benchopt test, benchopt plot, benchopt merge, test_parameters, test_config,
   min_benchopt_version, sampling_strategy, run_once, benchmark_utils,
-  convergence curve, stopping_criterion, Simulated dataset, SLURM.
+  convergence curve, stopping_criterion, Simulated dataset, SLURM, submitit,
+  parallel-config.
 ---
 
 # Benchopt
@@ -36,18 +40,19 @@ package data generated from the `benchopt` repo. Fix it at
 `benchopt/skills/using-benchopt/` upstream and open a PR there; local edits are
 silently overwritten by the next `benchopt sync-skills`.
 
-## Before editing ANY component, open its sub-file first
+## Open the guide for the current task
 
-The conventions below are easy to get wrong from memory, so it is worth opening
-the matching sub-file before editing a component rather than free-handing it:
+The conventions below are easy to get wrong from memory, so open the matching
+sub-file before editing a component, launching runs, or reading results, rather
+than free-handing it. When the task changes, open the guide of the new task:
 
 - **Editing a Dataset?** → read [**add-dataset.md**](./add-dataset.md) — implement or fix a `Dataset` class
 - **Editing a Solver?** → read [**add-solver.md**](./add-solver.md) — implement or fix a `Solver` class
 - **Editing an Objective?** → read [**add-objective.md**](./add-objective.md) — the `Objective` (evaluate_result, metrics, benchmark-wide defaults)
 - **New benchmark from scratch?** → read [**create.md**](./create.md)
-- **Running / caching / config?** → read [**run.md**](./run.md)
-- **Scaling to cores or a SLURM cluster?** → read [**parallel.md**](./parallel.md)
-- **Exploring, plotting, merging, publishing results?** → read [**results.md**](./results.md)
+- **Running a comparison or resuming an interrupted run?** → read [**run.md**](./run.md) — selection, configuration, and caching
+- **Launching jobs on Slurm or splitting a sweep across GPUs?** → read [**parallel.md**](./parallel.md) before writing any sbatch script. benchopt submits the job array itself through `--parallel-config` with `backend: submitit`; use `--group-by` when grouping configurations reduces setup or scheduling overhead
+- **Comparing scores, plotting a previous run, or combining outputs from several machines?** → read [**results.md**](./results.md) and inspect the saved results first
 - **Driving benchmark code from Python (no CLI), or a quick interactive sanity check (e.g. "does this new parameter/split work")?** → read [**debug.md**](./debug.md)
 - **CLI subcommand reference?** → read [**cli-reference.md**](./cli-reference.md)
 

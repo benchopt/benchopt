@@ -73,6 +73,17 @@ slurm_additional_parameters:
 ```
 
 - Install with `pip install benchopt[submitit]`.
+- Do not write your own sbatch script or job array around `benchopt run`, e.g. one
+  task per repetition with `-r 1`. benchopt already submits each run (repetitions
+  included) as its own job, writes one result file with the right repetition
+  indices, and its cache skips finished runs on relaunch.
+- The launching `benchopt run` waits for the jobs and collects their results, so
+  run it on the login node inside tmux or screen. Solvers that need different
+  environments take one launcher per environment, each started from that
+  environment.
+- Cluster-specific settings (account, QoS, constraint, `module load` lines) go in
+  the config: `slurm_additional_parameters` for sbatch options, and `slurm_setup`
+  for lines added to the job script before the run.
 - Each unique configuration is submitted as one job in a **job array**. Logs land
   in `./benchopt_run/` inside the benchmark dir.
 - Every `slurm_*` key is forwarded to `submitit.AutoExecutor.update_parameters`,

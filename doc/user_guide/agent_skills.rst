@@ -50,6 +50,14 @@ from your project folder:
 
 `See what the agent will do <https://github.com/benchopt/benchopt/blob/main/benchopt/skills/using-benchopt/create.md>`_.
 
+Loading the skill explicitly
+----------------------------
+
+Agents do not always open a skill on their own, and smaller models may go
+straight to the code. With such a model, load the skill explicitly at the
+start of the session: ``/using-benchopt`` in Claude Code,
+``/skill:using-benchopt`` in pi, or the equivalent skill command of your agent.
+
 Keeping the skill up to date
 ----------------------------
 
