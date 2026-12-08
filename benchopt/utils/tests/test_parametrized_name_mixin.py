@@ -21,6 +21,8 @@ def test_extract_parameters():
     assert _extract_parameters("True") == [True]
     assert _extract_parameters("foo") == ["foo"]
     assert _extract_parameters("foo-bar") == ["foo-bar"]
+    assert _extract_parameters("3-base") == ["3-base"]
+    assert _extract_parameters("v=3-base,a=1.0") == {"v": "3-base", "a": 1.0}
     assert _extract_parameters("foo.bar") == ["foo.bar"]
     assert _extract_parameters("1, 2, 3") == [1, 2, 3]
     assert _extract_parameters("1e1, -.1e-3, 12.e+1") == [10.0, -0.0001, 120.0]
