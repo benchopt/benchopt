@@ -413,3 +413,28 @@ With another label, pass the matching ``*_description`` as the trace's
 The short labels are **display-only** and computed relative to the current
 results. Never write them back into persisted results, and use the
 ``*_full_name`` columns as the canonical identity.
+
+Custom HTML result page
+-----------------------
+
+To replace the whole result page, pass a
+`Mako <https://www.makotemplates.org>`_ template to ``benchopt plot``:
+
+.. code-block:: bash
+
+    benchopt plot . --html-template my_page.mako.html
+
+The template is rendered once per result file, with the same variables as the
+default page: ``benchmark``, ``home`` (the URL of the benchmark's index),
+``static`` (benchopt's CSS and JS assets, by file name) and ``result``. The data
+of the page are the benchmark's plots: ``result['json_plots']`` is the JSON of
+the data of every plot, with the short labels described above. It is keyed by
+the plot name, then by the plot name followed by its option values, e.g.
+``plots["my_table"]["my_table_dataset1"]``. To show
+results that no default plot gives, add a custom ``table`` plot computing them.
+As the template is rendered in the benchmark's process, it can import from
+``benchmark_utils``.
+
+The default template, `result.mako.html
+<https://github.com/benchopt/benchopt/blob/main/benchopt/plotting/html/templates/result.mako.html>`_,
+is a good starting point for your own.
