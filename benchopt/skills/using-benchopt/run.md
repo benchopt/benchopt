@@ -54,8 +54,14 @@ See [parallel.md](./parallel.md) for full parallelism and cluster options
 Each run is cached with joblib; re-running skips already-stored combinations.
 The cache invalidates automatically when solver/objective/dataset code changes.
 
-- `-f/--force-solver SOLVER`: force re-running specific solvers.
-- `--no-cache`: disable caching for this run.
+- `-f/--force-solver SOLVER`: re-run specific solvers and overwrite their
+  cached results.
+- `--no-cache`: run without reading or writing the cache.
+
+To refresh results the cache holds but that are no longer valid, e.g. after a
+fix in code the cache does not track (a dependency, data on disk), re-run with
+`-f SOLVER`: it recomputes and updates the cache. Do not use `--no-cache` for
+this: it leaves the cache as is, so the stale results come back on the next run.
 
 ### Long runs, interruptions, and resuming
 

@@ -3,7 +3,12 @@
 Benchopt parallelises at the granularity of one **(dataset, objective, solver,
 repetition) with unique parameters** — each such configuration is an independent
 task. There are three backends: `loky` (local, default), `dask`, and `submitit`
-(SLURM).
+(SLURM). Do not write your own sbatch script or job array around
+`benchopt run`, e.g. one task per repetition with `-r 1`: launch it with
+`--parallel-config` (see [SLURM](#slurm-submitit) below). benchopt already
+submits each run (repetitions included) as its own job, writes one result file
+with the right repetition indices, and its cache skips finished runs on
+relaunch.
 
 ## Local: `--n-jobs`
 
@@ -73,6 +78,18 @@ slurm_additional_parameters:
 ```
 
 - Install with `pip install benchopt[submitit]`.
+- The launching `benchopt run` waits for the jobs and collects their results, so
+  run it on the login node inside tmux or screen. Solvers that need different
+  environments take one launcher per environment, each started from that
+  environment.
+- Cluster-specific settings (account, QoS, constraint, `module load` lines) go in
+  the config: `slurm_additional_parameters` for sbatch options, and `slurm_setup`
+  for lines added to the job script before the run.
+- If the launcher dies (lost tmux session, login node reboot), the submitted jobs
+  keep running and cache their results. Re-run the same command to get the
+  finished runs from the cache and resubmit only the missing ones, or append
+  `--collect` to write the results of the finished runs without submitting
+  anything.
 - Each unique configuration is submitted as one job in a **job array**. Logs land
   in `./benchopt_run/` inside the benchmark dir.
 - Every `slurm_*` key is forwarded to `submitit.AutoExecutor.update_parameters`,

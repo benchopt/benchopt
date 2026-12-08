@@ -24,6 +24,11 @@ CLI
 DOC
 ~~~
 
+- The ``using-benchopt`` skill routes each task to its guide, including
+  launching runs on a cluster with ``--parallel-config`` and reading results,
+  and asks to consult it again when the task changes.
+  By `Thomas Moreau`_ (:gh:`1067`)
+
 - Update the landing page and the README to give a higher-level overview of
   what benchopt is for, with a prompt for coding agents to start a benchmark.
   By `Thomas Moreau`_ (:gh:`1056`)

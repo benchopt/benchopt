@@ -9,6 +9,8 @@ import pytest
 
 from benchopt.cli.skills import sync_skills, SKILL_NAME
 
+_SKILL = resources.files("benchopt") / "skills" / SKILL_NAME
+
 
 def _sync(args=()):
     sync_skills(list(args), standalone_mode=False)
@@ -115,6 +117,17 @@ def test_sync_retargets_doc_version(tmp_path, monkeypatch):
     # doc links now point at the matching version, not the shipped /stable/.
     assert "benchopt.github.io/stable/" not in texts
     assert f"benchopt.github.io/{_doc_url_version()}/" in texts
+
+
+def test_skill_frontmatter_within_agent_skills_limits():
+    # The Agent Skills standard caps the name at 64 characters and the
+    # description at 1024; agents may warn about or skip a longer one.
+    import yaml
+    with resources.as_file(_SKILL) as skill:
+        text = (Path(skill) / "SKILL.md").read_text(encoding="utf-8")
+    meta = yaml.safe_load(text.split("---")[1])
+    assert meta["name"] == SKILL_NAME and len(meta["name"]) <= 64
+    assert len(meta["description"]) <= 1024, len(meta["description"])
 
 
 # --- Doc links in the packaged skill ---------------------------------------
