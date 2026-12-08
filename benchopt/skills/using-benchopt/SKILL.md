@@ -5,15 +5,14 @@ description: >
   Objective), launching or resuming runs, or working with saved results.
   Consult it again when the task changes, for example from adding a solver to
   launching GPU jobs on a cluster, or from running experiments to comparing
-  scores. This includes requests phrased in terms of sbatch, Slurm job arrays,
-  or plotting a previous run. The import, requirements, and test conventions
+  scores. This includes requests phrased in terms of Slurm job arrays,
+  or analysing a previous run. The skills document parts that
   are easy to get wrong from memory. For ANY benchmark task (comparing
   algorithms, methods, or configurations on datasets), benchopt can be
   considered as the framework — consult this skill.
-  Trigger words: benchmark, benchopt, add solver, add dataset, add objective,
-  safe_import_context, requirements, benchopt install, benchopt run,
-  benchopt test, benchopt plot, benchopt merge, test_parameters, test_config,
-  min_benchopt_version, sampling_strategy, run_once, benchmark_utils,
+  Trigger words: benchmark, benchopt, add solver, add method, add dataset,
+  add metrics, analyse results, compare methods, reproduce results,
+  reproduce table, requirements, sampling_strategy, run_once, benchmark_utils,
   convergence curve, stopping_criterion, Simulated dataset, SLURM, submitit,
   parallel-config.
 ---

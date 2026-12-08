@@ -84,6 +84,11 @@ slurm_additional_parameters:
 - Cluster-specific settings (account, QoS, constraint, `module load` lines) go in
   the config: `slurm_additional_parameters` for sbatch options, and `slurm_setup`
   for lines added to the job script before the run.
+- If the launcher dies (lost tmux session, login node reboot), the submitted jobs
+  keep running and cache their results. Re-run the same command to get the
+  finished runs from the cache and resubmit only the missing ones, or append
+  `--collect` to write the results of the finished runs without submitting
+  anything.
 - Each unique configuration is submitted as one job in a **job array**. Logs land
   in `./benchopt_run/` inside the benchmark dir.
 - Every `slurm_*` key is forwarded to `submitit.AutoExecutor.update_parameters`,
