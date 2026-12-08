@@ -5,10 +5,10 @@ What's new
 
 .. currentmodule:: benchopt
 
-.. _dev:
+.. _changes_1_11:
 
-Version 1.10.1 -- in developement
----------------------------------
+Version 1.11.0 -- 08/12/2026
+----------------------------
 
 CLI
 ~~~
@@ -33,6 +33,13 @@ DOC
   what benchopt is for, with a prompt for coding agents to start a benchmark.
   By `Thomas Moreau`_ (:gh:`1056`)
 
+- Show how to install a requirement from source, e.g. a git branch, with a
+  ``pip::`` requirement. See :ref:`specify_requirements`. Also fix a dead link
+  to the CLI documentation. By `Mark Santos`_ (:gh:`1027`)
+
+- Add a contribution policy to the contributing guide, linked from the PR
+  template. By `Thomas Moreau`_ (:gh:`1044`)
+
 
 FIX
 ~~~
@@ -55,7 +62,7 @@ FIX
 
 - Datasets, objectives and solvers whose ``__init__`` does not call
   ``super().__init__()`` no longer fail with an ``AttributeError`` on
-  ``_used_seed``. By `Thomas Moreau`_ (:gh:`1029`)
+  ``_used_seed``. By `Thomas Moreau`_ (:gh:`1029`, :gh:`1039`)
 
 - The front node no longer calls ``Dataset.get_data`` before dispatching runs
   when ``-r`` is set, and the ``submitit`` backend no longer keeps every
@@ -69,7 +76,8 @@ FIX
   node applies the same rule to the runs it sends to other processes. See
   :ref:`data_memory`. A solver lists in ``keep_state`` the attributes that do
   not depend on the data, such as model weights, to keep them across datasets.
-  By `Hippolyte Verninas`_ and `Thomas Moreau`_ (:gh:`1030`, :gh:`1055`)
+  By `Hippolyte Verninas`_ and `Thomas Moreau`_ (:gh:`1030`, :gh:`1055`,
+  :gh:`1057`)
 
 - The "Export LaTeX" button of the HTML report shows the table in a text box
   when the clipboard is unavailable, and no longer adds an extra column. By
@@ -81,7 +89,19 @@ FIX
 
 - The HTML report now opens correctly in the browser on Windows, where the
   ``file://`` URL was malformed and gave a blank page.
-  By `Sagnik Pal`_ (:gh:`XXXX`)
+  By `Sagnik Pal`_ (:gh:`1063`)
+
+- ``benchopt plot`` no longer fails when a metric is missing for all the runs
+  of a dataset, e.g. a test loss on a dataset without a test set: the
+  objective curve skips the runs where the metric is missing.
+  By `Thomas Moreau`_ (:gh:`1048`)
+
+- A ``callback`` solver that returns before its first call to the callback no
+  longer fails with an ``AttributeError``. By `Chen-Yang Su`_ (:gh:`1062`)
+
+- Parameter values starting with a digit and containing a letter, e.g.
+  ``version=3-base``, are parsed as strings in the selection of components.
+  By `Hippolyte Verninas`_ (:gh:`1066`)
 
 API
 ~~~
@@ -100,7 +120,7 @@ API
   ``Solver.skip(self, objective, dataset)`` are checked before launching the
   runs, and return the reason to skip or ``None``. The old signature and the
   ``(skip, reason)`` tuple are deprecated. See :ref:`skipping_config`.
-  By `Thomas Moreau`_ (:gh:`1031`)
+  By `Thomas Moreau`_ (:gh:`1031`, :gh:`1038`)
 
 - ``skip`` takes no argument for all components. The new attributes
   ``dataset_``, ``objective_``, ``solver_``, ``repetition_``,
@@ -141,7 +161,8 @@ PLOT
   By `Thomas Moreau`_ & `Hippolyte Verninas`_ (:gh:`1061`)
 
 - ``benchopt plot --html-template`` renders the HTML result page with a
-  custom Mako template. The template gets the results in ``result['df']``.
+  custom Mako template. The template gets the data of the plots in
+  ``result['json_plots']``.
   By `Hippolyte Verninas`_ (:gh:`1058`)
 
 - The "Suboptimal Curve" and "Relative Curve" toggles are replaced by a
@@ -151,8 +172,12 @@ PLOT
   By `Hippolyte Verninas`_ (:gh:`1018`)
 
 - Improve ``'image'`` plots in the HTML report: borderless grid that keeps
-  each image's aspect ratio, and click-to-enlarge.
-  By `Hippolyte Verninas`_ (:gh:`1017`)
+  each image's aspect ratio, a maximal image size, and click-to-enlarge.
+  By `Hippolyte Verninas`_ (:gh:`1017`, :gh:`1034`)
+
+- Table plots wrap their column titles instead of truncating them, and
+  scroll horizontally when wider than the page.
+  By `Hippolyte Verninas`_ (:gh:`1026`)
 
 - The HTML report shortens solver, dataset and objective names to the
   parameters that vary, with a hover icon showing the docstring and full
@@ -171,13 +196,6 @@ TST
 - Tests needing a conda env are skipped when no conda env is active, e.g. the
   install tests of ``benchopt test``, instead of failing.
   By `Thomas Moreau`_ (:gh:`1033`)
-
-DOC
-~~~
-
-- Show how to install a requirement from source, e.g. a git branch, with a
-  ``pip::`` requirement. See :ref:`specify_requirements`. Also fix a dead link
-  to the CLI documentation. By `Mark Santos`_ (:gh:`1027`)
 
 
 .. _changes_1_10:
