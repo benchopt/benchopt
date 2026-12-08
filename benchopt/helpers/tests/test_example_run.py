@@ -3,6 +3,8 @@ import pytest
 import tempfile
 import webbrowser
 from pathlib import Path
+from urllib.parse import urlparse
+from urllib.request import url2pathname
 
 from benchopt.helpers.run_examples import (
     ExampleBenchmark,
@@ -148,8 +150,11 @@ def test_example_benchmark_run(no_debug_log, monkeypatch):
 
         # check that the display was correctly called
         assert len(open_call) == 1, "HTML result should be opened in the call"
-        assert open_call[0][0].startswith("file://")
-        assert open_call[0][0].endswith(".html")
+        url = open_call[0][0]
+        assert url.startswith("file:///"), url
+        assert url.endswith(".html"), url
+        # The URL must resolve back to the generated report
+        assert Path(url2pathname(urlparse(url).path)).is_file(), url
 
     updated = benchmark.update(objective=objective.replace("MSE", "#TEST#"))
     html = updated._repr_html_()

@@ -43,6 +43,8 @@ class ObjectiveCurvePlot(BasePlot):
             )
 
             y = df_fill.groupby('stop_val').median(numeric_only=True)
+            if y.empty:  # metric is all-NaN for this solver
+                continue
             if X_axis == "Iteration":
                 x = y.index
             else:
@@ -68,7 +70,8 @@ class ObjectiveCurvePlot(BasePlot):
 
         if Y_axis != "Objective" and plots:
             # Min over all solvers, shifted to avoid zeros in log scale.
-            y_min = min(min(c["y"]) for c in plots) - 1e-10
+            y_min = min(min(c["y"]) for c in plots)
+            y_min -= 1e-10 * max(1, abs(y_min))
             for c in plots:
                 c["y"] = [v - y_min for v in c["y"]]
                 if Y_axis == "Relative Suboptimality":

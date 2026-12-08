@@ -74,8 +74,18 @@ FIX
   from a base class defined in ``benchmark_utils`` or in its own module, also
   when the component cannot be imported yet. By `Thomas Moreau`_ (:gh:`1046`)
 
+- The HTML report now opens correctly in the browser on Windows, where the
+  ``file://`` URL was malformed and gave a blank page.
+  By `Sagnik Pal`_ (:gh:`XXXX`)
+
 API
 ~~~
+
+- ``requirements`` and ``parameters`` are merged with those of the base
+  classes: a component installs the ``requirements`` of its bases and runs
+  their ``parameters``, updated by its own. Set ``"__inherit__": False`` in
+  ``parameters`` to drop the inherited ones. See :ref:`parametrized`.
+  By `Thomas Moreau`_ (:gh:`1054`)
 
 - Component classes are represented as ``Solver<name>``, e.g. in error
   messages, instead of the default class representation.
@@ -124,6 +134,10 @@ PLOT
   created for traces from the same base components. The plot metadata sets
   the traces labelled by default with ``highlight``.
   By `Thomas Moreau`_ & `Hippolyte Verninas`_ (:gh:`1061`)
+
+- ``benchopt plot --html-template`` renders the HTML result page with a
+  custom Mako template. The template gets the results in ``result['df']``.
+  By `Hippolyte Verninas`_ (:gh:`1058`)
 
 - The "Suboptimal Curve" and "Relative Curve" toggles are replaced by a
   ``Y_axis`` option of the ``objective_curve`` plot, so they no longer apply
