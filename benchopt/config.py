@@ -120,8 +120,8 @@ The available options are:
   of tags, curve labels or parts of labels, or ``all``, and can set
   ``visible``, ``labelled``, ``dimmed``, ``color``, ``marker``, ``dash`` and
   ``width`` for its curves. Each value of a curve comes from the first group
-  it is in that sets it. Hiding a curve from the legend adds a group with its
-  label.
+  it is in that sets it. The legend hides curves with one group of their
+  labels.
 
   The ``style`` option is a dict with the options of the ``Customize plot``
   panel of the HTML page that differ from the default style of the plot, set

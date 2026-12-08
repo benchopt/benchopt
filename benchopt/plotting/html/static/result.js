@@ -1652,24 +1652,37 @@ const getCurveFromEvent = event => {
   return text ? text.dataset.curve : null;
 };
 
-// Set the visibility of curves, by their label, with a group of the label
-// moved first, which keeps what it sets besides.
+// The legend hides curves with one group of their labels, kept first, and
+// shows the curves that other groups hide with a second one. They are the
+// groups that only set `visible`.
+const isLegendGroup = group => Object.keys(group).length === 2
+  && 'terms' in group && 'visible' in group;
+
+// Set the visibility of curves, by their label, in the legend groups.
 const setVisibility = visibility => {
-  const own = group => group.terms.length === 1 && group.terms[0] in visibility;
-  const groups = Object.fromEntries(
-    getGroups().filter(own).map(group => [group.terms[0], group])
-  );
+  const legend = getGroups().filter(isLegendGroup);
+  const others = getGroups().filter(group => !isLegendGroup(group));
+  const curves = visible => [
+    ...legend.filter(group => group.visible === visible)
+      .flatMap(group => group.terms).filter(curve => !(curve in visibility)),
+    ...Object.keys(visibility).filter(curve => visibility[curve] === visible),
+  ];
+  // A curve shown from the legend needs a group if another one hides it.
+  const hiddenByOthers = curve => others.find(
+    group => group.visible != null && inGroup(data(curve), group.terms)
+  )?.visible === false;
+  const hidden = curves(false);
+  const shown = curves(true).filter(hiddenByOthers);
   setState({groups: [
-    ...Object.entries(visibility).map(([curve, visible]) => (
-      {...(groups[curve] ?? {terms: [curve]}), visible}
-    )),
-    ...getGroups().filter(group => !own(group)),
+    ...(hidden.length ? [{terms: hidden, visible: false}] : []),
+    ...(shown.length ? [{terms: shown, visible: true}] : []),
+    ...others,
   ]});
 };
 
-// Show all the curves: groups that only hide or show are dropped.
+// Show all the curves: the legend groups are dropped.
 const purgeHiddenCurves = () => setState({groups: getGroups()
-  .filter(group => Object.keys(group).some(k => !['terms', 'visible'].includes(k)))
+  .filter(group => !isLegendGroup(group))
   .map(group => ({...group, visible: true}))
 });
 
