@@ -139,7 +139,7 @@ The available options are:
 
   Views of older versions of benchopt, with the ``scale``,
   ``with_quantiles``, ``hidden_curves``, ``suboptimal_curve`` or
-  ``relative_curve`` options, are updated when plotting, with a warning giving
+  ``relative_curve`` options, are accepted when plotting, with a warning giving
   the updated view to put in the config file. The result files store the
   updated views.
 

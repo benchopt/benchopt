@@ -113,22 +113,16 @@ PLOT
 
 - A ``Customize plot`` panel in the HTML report sets the style of the
   figure. The scale, quantiles toggle and figure size options moved there.
-  Each plot keeps its style, and views save it. Custom plots set their
-  default style, for the HTML report and the matplotlib backend, with a
-  ``style`` dict in their metadata, which replaces the ``grid``, ``scale``,
-  ``box_width`` and ``showfliers`` metadata, still read with a warning.
-  Views set the scale and the quantiles in their ``style``, and older views
-  are updated when plotting, with a warning giving their new form.
+  Each plot keeps its style, and views save it. The ``style`` can be set
+  using ``get_metadata`` or in a view, with old styling options ``grid``,
+  ``scale``, ``with_quantiles``, ``box_width`` and ``showfliers`` read with a
+  warning.
   By `Hippolyte Verninas`_ & `Thomas Moreau`_ (:gh:`1061`)
 
-- Traces of custom ``scatter`` plots can have ``tags``, and solvers sharing
-  a base name are tagged with it. In the ``Groups`` tab of the ``Customize
-  plot`` panel, groups of traces are defined by typing tags or solver names,
-  to show or hide, label or dim their traces, and set their style. Groups are
-  sorted by priority, hiding a trace from the legend adds a group with its
-  label, and views save the groups. The plot metadata sets the traces
-  labelled by default with ``highlight``. Hovering a legend item highlights
-  its trace.
+- Traces of custom ``scatter`` plots can have ``tags``, that allow selection
+  in ``Customize plot`` panel and in views. Extra tags are automatically
+  created for traces from the same base components. The plot metadata sets
+  the traces labelled by default with ``highlight``.
   By `Thomas Moreau`_ & `Hippolyte Verninas`_ (:gh:`1061`)
 
 - The "Suboptimal Curve" and "Relative Curve" toggles are replaced by a

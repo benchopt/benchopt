@@ -10,13 +10,6 @@ from ..utils.parametrized_name_mixin import product_param
 from ..utils.parametrized_name_mixin import sanitize
 from .short_labels import _DESCRIPTION_COLUMNS
 
-# XXX: remove in future version of benchopt
-# Metadata of older versions of benchopt, now options of the `style`.
-LEGACY_METADATA_STYLE = {
-    "scale": "scale", "grid": "grid", "box_width": "box_width",
-    "showfliers": "outliers",
-}
-
 CMAP = plt.get_cmap('tab20')
 COLORS = [CMAP(i) for i in range(CMAP.N)]
 COLORS = COLORS[::2] + COLORS[1::2]
@@ -199,18 +192,15 @@ class BasePlot(ParametrizedNameMixin, DependenciesMixin, ABC):
                 "solver_name"
             ).set_index("solver_name")["solver_tag"].to_dict()
 
-        plots, legacy = {}, {}
+        # XXX: remove in future version of benchopt
+        from . import _update_legacy_options
+
+        plots, legacy = {}, None
         for kwargs in combinations:
             data = self.get_metadata(df, **kwargs)
             data["type"] = self.type
-            # XXX: remove in future version of benchopt
-            old = {k: data.pop(k) for k in LEGACY_METADATA_STYLE if k in data}
-            if old:
-                data["style"] = {
-                    **{LEGACY_METADATA_STYLE[k]: v for k, v in old.items()},
-                    **data.get("style", {}),
-                }
-                legacy = legacy or old
+            if _update_legacy_options(data) and legacy is None:
+                legacy = data["style"]
             data["data"] = self.plot(df, **kwargs)
             if self.type == "scatter":
                 for trace in data["data"]:
@@ -231,12 +221,11 @@ class BasePlot(ParametrizedNameMixin, DependenciesMixin, ABC):
             key = '_'.join(map(str, key_list))
             plots[key] = data
 
-        if legacy:
-            style = {LEGACY_METADATA_STYLE[k]: v for k, v in legacy.items()}
+        if legacy is not None:
             warnings.warn(
-                f"Plot '{self._get_name()}' returns the deprecated metadata "
-                f"{list(legacy)} in get_metadata. Return them in a 'style' "
-                f"dict instead: {{'style': {style}}}.", FutureWarning
+                f"Plot '{self._get_name()}' returns deprecated style metadata "
+                "in get_metadata. Return them in a 'style' dict instead: "
+                f"{{'style': {legacy}}}.", FutureWarning
             )
         return plots, options
 

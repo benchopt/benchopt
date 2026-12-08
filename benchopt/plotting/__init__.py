@@ -22,9 +22,16 @@ BACKWARD_COMPAT_PLOTS = {
 ALL_PLOT_OPTIONS = [
     "plot_kind", "table_order", "table_hidden_columns", "groups", "style",
 ]
+# XXX: remove in future version of benchopt
+# Options of views and plot metadata of older versions of benchopt, now
+# options of the `style`.
+LEGACY_STYLE_OPTIONS = {
+    "scale": "scale", "with_quantiles": "quantiles", "grid": "grid",
+    "box_width": "box_width", "showfliers": "outliers",
+}
 LEGACY_VIEW_OPTIONS = [
-    "suboptimal_curve", "relative_curve", "hidden_curves", "scale",
-    "with_quantiles",
+    "suboptimal_curve", "relative_curve", "hidden_curves",
+    *LEGACY_STYLE_OPTIONS,
 ]
 
 
@@ -47,42 +54,48 @@ def _sanitize_config(config):
 
 
 # XXX: remove in future version of benchopt
-def _update_legacy_view(name, view):
-    """Update in place a view of an older benchopt, warning with its new form.
+def _update_legacy_options(options):
+    """Update in place a view or plot metadata of an older benchopt.
 
     The `suboptimal_curve` and `relative_curve` toggles become the
-    `objective_curve_Y_axis` option, each of the `hidden_curves` a group
-    hiding it, and `scale` and `with_quantiles` options of the `style`.
+    `objective_curve_Y_axis` option, the `hidden_curves` a group hiding them,
+    and the options of `LEGACY_STYLE_OPTIONS` options of the `style`. Return
+    the deprecated options found.
     """
-    legacy = [k for k in LEGACY_VIEW_OPTIONS if k in view]
-    if not legacy:
-        return
-    subopt = view.pop("suboptimal_curve", None)
-    relative = view.pop("relative_curve", None)
-    if (subopt, relative) != (None, None) \
-            and view.get("plot_kind") == "objective_curve":
-        view["objective_curve_Y_axis"] = (
+    legacy = [k for k in LEGACY_VIEW_OPTIONS if k in options]
+    subopt = options.pop("suboptimal_curve", None)
+    relative = options.pop("relative_curve", None)
+    if ((subopt, relative) != (None, None)
+            and options.get("plot_kind") == "objective_curve"):
+        options["objective_curve_Y_axis"] = (
             "Relative Suboptimality" if relative
             else "Suboptimality" if subopt else "Objective"
         )
-    hidden = view.pop("hidden_curves", None) or []
+    hidden = options.pop("hidden_curves", None)
     if hidden:
-        view["groups"] = [
-            *({"terms": [c], "visible": False} for c in hidden),
-            *view.get("groups", []),
+        options["groups"] = [
+            {"terms": hidden, "visible": False}, *options.get("groups", [])
         ]
-    style = {}
-    if "scale" in view:
-        style["scale"] = view.pop("scale")
-    if "with_quantiles" in view:
-        style["quantiles"] = view.pop("with_quantiles")
+    style = {
+        new: options.pop(old) for old, new in LEGACY_STYLE_OPTIONS.items()
+        if old in options
+    }
     if style:
-        view["style"] = {**style, **view.get("style", {})}
-    warnings.warn(
-        f"View '{name}' uses the deprecated options {legacy}. Update it in "
-        "the plot_configs of the config file to:\n"
-        + yaml.safe_dump({name: view}, sort_keys=False), FutureWarning
-    )
+        options["style"] = {**style, **options.get("style", {})}
+    return legacy
+
+
+# XXX: remove in future version of benchopt
+def _update_legacy_view(name, view):
+    """Update in place a view of an older benchopt, warning with its new form.
+    """
+    legacy = _update_legacy_options(view)
+    if legacy:
+        warnings.warn(
+            f"View '{name}' uses the deprecated options {legacy}. Update it "
+            "in the plot_configs of the config file to:\n"
+            + yaml.safe_dump({name: view}, sort_keys=False), FutureWarning
+        )
 
 
 def _check_view(name, view, plots):

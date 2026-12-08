@@ -126,9 +126,8 @@ def test_hidden_plots():
      {"objective_curve_Y_axis": "Relative Suboptimality"}),
     ({"suboptimal_curve": False, "relative_curve": False},
      {"objective_curve_Y_axis": "Objective"}),
-    ({"hidden_curves": ["a", "b"]}, {"groups": [
-        {"terms": ["a"], "visible": False}, {"terms": ["b"], "visible": False}
-    ]}),
+    ({"hidden_curves": ["a", "b"]},
+     {"groups": [{"terms": ["a", "b"], "visible": False}]}),
     ({"hidden_curves": []}, {}),
     ({"hidden_curves": ["a"],
       "groups": [{"terms": ["GPU"], "labelled": True}]},

@@ -376,7 +376,7 @@ def test_legacy_plot_metadata_style():
             return {'title': '', 'scale': 'log', 'grid': False,
                     'showfliers': True, 'style': {'grid': True}}
 
-    with pytest.warns(FutureWarning, match="deprecated metadata") as record:
+    with pytest.warns(FutureWarning, match="deprecated style") as record:
         plots, _ = Plot()._get_all_plots(pd.DataFrame())
     assert len(record) == 1
     for data in plots.values():
