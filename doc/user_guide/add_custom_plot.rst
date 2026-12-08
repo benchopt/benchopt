@@ -45,6 +45,16 @@ the resulting visualization, and the :code:`plot` method outputs the data
 necessary to render it.
 The visualization is rendered using either the ``plotly`` or ``matplotly`` backend.
 
+For ``scatter``, ``bar_chart`` and ``boxplot`` plots, the metadata can also
+contain :code:`style`, the default style of the plot: a dict of the options of
+the ``Customize plot`` panel of the HTML report, as in the :code:`style` of a
+view (see :ref:`plot_configs`), e.g. the axes :code:`scale` ("linear",
+"semilog-x", "semilog-y" or "loglog"). For instance,
+:code:`{"scale": "semilog-y", "markers": False, "font_family": "serif"}`.
+The HTML report uses it on the first visit of the plot, and the style of a
+view is relative to it. The matplotlib backend applies it too, and keeps its
+own look for the options it does not set.
+
 .. code-block:: python
 
     from benchopt import BasePlot
@@ -103,8 +113,15 @@ each dictionary represents a trace in the plot. Each dictionary must contain:
   override this, or to :code:`None` to hide the icon.
 - :code:`color` (optional): The color of the trace.
 - :code:`marker` (optional): The marker style of the trace.
-- :code:`marker_size` (optional): The size of the trace markers, 10 by
-  default.
+- :code:`tags` (optional): A list of strings, e.g. :code:`["GPU", "pareto"]`.
+  The ``Groups`` tab of the ``Customize plot`` panel of the HTML report lists
+  groups of traces. A group selects traces from terms, each a tag, a solver
+  name or part of one, or :code:`all`, and shows or hides them, labels them
+  next to their last point or not, and dims them or not. Groups are sorted by
+  priority: a trace follows the first group it is in. A trace labeled
+  with a solver name is also tagged with its base name when several solvers
+  share it. A trace tagged :code:`all`, e.g. a reference line, is never
+  selected, and not in the legend.
 - :code:`y_low`, :code:`y_high` (optional): Lists of values to display uncertainty in the plot.
   They will be used to display shaded area around the plot.
 - :code:`x_low`, :code:`x_high` (optional): Lists of values to display uncertainty in the plot.
@@ -116,10 +133,10 @@ The metadata dictionary returned by :code:`get_metadata` should contain:
 - :code:`title`: The title of the plot.
 - :code:`xlabel`: The label of the x-axis.
 - :code:`ylabel`: The label of the y-axis.
-- :code:`grid` (optional, default=True): Whether to show grid lines in the plot.
-  This only affects the matplotlib backend, not the html page.
-- :code:`scale` (optional, default="loglog"): The scale of the axes in the matplotlib backend,
-  can be either "linear", "semilog-x", "semilog-y" or "loglog".
+- :code:`highlight` (optional): A term or list of terms, see :code:`tags`
+  above, e.g. to point at the best solvers. The matching traces are labelled
+  by default, and the others dimmed. The groups of the ``Customize plot``
+  panel, and views, take precedence.
 
 .. code-block:: python
 
@@ -173,8 +190,6 @@ The metadata dictionary returned by :code:`get_metadata` should contain:
 
 - :code:`title`: The title of the plot.
 - :code:`ylabel`: The label of the y-axis.
-- :code:`grid` (optional, default=True): Whether to show grid lines on the y-axis in the plot.
-  This only affects the matplotlib backend, not the html page.
 
 .. code-block:: python
 
@@ -217,13 +232,6 @@ The metadata dictionary returned by :code:`get_metadata` should contain:
 - :code:`title`: The title of the plot.
 - :code:`xlabel`: The label of the x-axis.
 - :code:`ylabel`: The label of the y-axis.
-- :code:`grid` (optional, default=True): Whether to show grid lines on the y-axis in the plot.
-  This only affects the matplotlib backend, not the html page.
-- :code:`box_width` (optional, default=0.6): The width of the boxes, only affects
-  the matplotlib backend, not the html page.
-- :code:`showfliers` (optional, default=False): Whether to show fliers in the boxplot.
-  Fliers are points that are outside the whiskers of the boxplot, which represent
-  outliers in the data. This only affects the matplotlib backend, not the html page.
 
 .. code-block:: python
 

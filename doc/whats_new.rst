@@ -121,12 +121,23 @@ API
 PLOT
 ~~~~
 
+- A ``Customize plot`` panel in the HTML report sets the style of the
+  figure. The scale, quantiles toggle and figure size options moved there.
+  Each plot keeps its style, and views save it. The ``style`` can be set
+  using ``get_metadata`` or in a view, with old styling options ``grid``,
+  ``scale``, ``with_quantiles``, ``box_width`` and ``showfliers`` read with a
+  warning.
+  By `Hippolyte Verninas`_ & `Thomas Moreau`_ (:gh:`1061`)
+
+- Traces of custom ``scatter`` plots can have ``tags``, that allow selection
+  in ``Customize plot`` panel and in views. Extra tags are automatically
+  created for traces from the same base components. The plot metadata sets
+  the traces labelled by default with ``highlight``.
+  By `Thomas Moreau`_ & `Hippolyte Verninas`_ (:gh:`1061`)
+
 - ``benchopt plot --html-template`` renders the HTML result page with a
   custom Mako template. The template gets the results in ``result['df']``.
   By `Hippolyte Verninas`_ (:gh:`1058`)
-
-- Custom ``scatter`` plots can set the size of a trace's markers with
-  ``marker_size``. By `Thomas Moreau`_ (:gh:`1052`)
 
 - The "Suboptimal Curve" and "Relative Curve" toggles are replaced by a
   ``Y_axis`` option of the ``objective_curve`` plot, so they no longer apply

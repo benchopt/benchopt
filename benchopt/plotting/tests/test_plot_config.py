@@ -1,3 +1,6 @@
+import warnings
+
+import yaml
 import pytest
 from unittest.mock import patch
 
@@ -15,7 +18,8 @@ from benchopt.tests.utils import CaptureCmdOutput
             """
             plot_configs:
               my-view:
-                scale: log
+                style:
+                  scale: log
             """,
             "has no 'plot_kind' specified",
         ),
@@ -49,6 +53,30 @@ def test_plot_config_view_validation_warnings(config, expected_warning):
                 )
 
         out.check_output("Rendering benchmark results", repetition=1)
+
+
+def test_plot_config_view_style():
+    # The style options of a view are passed as is to the HTML report.
+    config = """
+    plot_configs:
+      my-view:
+        plot_kind: objective_curve
+        style:
+          font_family: serif
+          markers: false
+    """
+
+    with temp_benchmark(config=config) as bench:
+        with CaptureCmdOutput(), warnings.catch_warnings(record=True) as w:
+            warnings.simplefilter("always")
+            with patch("benchopt.plotting.plot_benchmark_html") as html:
+                run(
+                    f"{bench.benchmark_dir} -n 1 -r 1 --no-display".split(),
+                    standalone_mode=False
+                )
+    assert not any("invalid options" in str(warning.message) for warning in w)
+    view = html.call_args.args[2]["plot_configs"]["my-view"]
+    assert view["style"] == {"font_family": "serif", "markers": False}
 
 
 @pytest.mark.parametrize("key", ["plots", "hidden_plots"])
@@ -92,15 +120,35 @@ def test_hidden_plots():
 
 # XXX: remove in benchopt 2.0
 @pytest.mark.parametrize("legacy, expected", [
-    ({"suboptimal_curve": True}, "Suboptimality"),
+    ({"suboptimal_curve": True},
+     {"objective_curve_Y_axis": "Suboptimality"}),
     ({"suboptimal_curve": True, "relative_curve": True},
-     "Relative Suboptimality"),
-    ({"suboptimal_curve": False, "relative_curve": False}, "Objective"),
+     {"objective_curve_Y_axis": "Relative Suboptimality"}),
+    ({"suboptimal_curve": False, "relative_curve": False},
+     {"objective_curve_Y_axis": "Objective"}),
+    ({"hidden_curves": ["a", "b"]},
+     {"groups": [{"terms": ["a", "b"], "visible": False}]}),
+    ({"hidden_curves": []}, {}),
+    ({"hidden_curves": ["a"],
+      "groups": [{"terms": ["GPU"], "labelled": True}]},
+     {"groups": [{"terms": ["a"], "visible": False},
+                 {"terms": ["GPU"], "labelled": True}]}),
+    ({"scale": "loglog", "with_quantiles": False},
+     {"style": {"scale": "loglog", "quantiles": False}}),
+    ({"scale": "loglog", "style": {"grid": False}},
+     {"style": {"scale": "loglog", "grid": False}}),
 ])
 def test_update_legacy_view(legacy, expected):
     view = {"plot_kind": "objective_curve", **legacy}
-    with pytest.warns(FutureWarning, match="deprecated"):
+    with pytest.warns(FutureWarning, match="deprecated") as record:
         _update_legacy_view("my-view", view)
-    assert view == {
-        "plot_kind": "objective_curve", "objective_curve_Y_axis": expected
+    assert view == {"plot_kind": "objective_curve", **expected}
+    # The warning gives the updated view to paste in the config file.
+    assert yaml.safe_load(str(record[0].message).split(":\n", 1)[1]) == {
+        "my-view": view
     }
+
+    # An up-to-date view is left as is, without warning.
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        _update_legacy_view("my-view", view)

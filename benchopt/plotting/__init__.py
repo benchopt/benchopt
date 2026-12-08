@@ -1,4 +1,5 @@
 import warnings
+import yaml
 import matplotlib.pyplot as plt
 
 # helpers to manage metadata in the parquet files
@@ -19,20 +20,31 @@ BACKWARD_COMPAT_PLOTS = {
 }
 
 ALL_PLOT_OPTIONS = [
-    "plot_kind", "scale", "with_quantiles", "hidden_curves", "table_order",
-    "table_hidden_columns",
+    "plot_kind", "table_order", "table_hidden_columns", "groups", "style",
+]
+# XXX: remove in future version of benchopt
+# Options of views and plot metadata of older versions of benchopt, now
+# options of the `style`.
+LEGACY_STYLE_OPTIONS = {
+    "scale": "scale", "with_quantiles": "quantiles", "grid": "grid",
+    "box_width": "box_width", "showfliers": "outliers",
+}
+LEGACY_VIEW_OPTIONS = [
+    "suboptimal_curve", "relative_curve", "hidden_curves",
+    *LEGACY_STYLE_OPTIONS,
 ]
 
 
 def _sanitize_config(config):
     """Flatten a pytree into a list."""
     if isinstance(config, (list, tuple)):
-        # Avoid duplicates while preserving order
-        seen = set()
-        return [
-            _sanitize_config(item) for item in config
-            if item not in seen and not seen.add(item)
-        ]
+        # Avoid duplicates while preserving order, items can be unhashable
+        # like the dicts of `groups`.
+        out = []
+        for item in map(_sanitize_config, config):
+            if item not in out:
+                out.append(item)
+        return out
     elif isinstance(config, dict):
         return {
             k: _sanitize_config(v) for k, v in config.items()
@@ -42,20 +54,47 @@ def _sanitize_config(config):
 
 
 # XXX: remove in future version of benchopt
-def _update_legacy_view(name, view):
-    """Map deprecated suboptimal/relative toggles to objective_curve_Y_axis."""
-    subopt = view.pop("suboptimal_curve", None)
-    relative = view.pop("relative_curve", None)
-    if subopt is None and relative is None:
-        return
-    warnings.warn(
-        f"View '{name}': 'suboptimal_curve' and 'relative_curve' are "
-        "deprecated, use 'objective_curve_Y_axis' instead.", FutureWarning
-    )
-    if view.get("plot_kind") == "objective_curve":
-        view["objective_curve_Y_axis"] = (
+def _update_legacy_options(options):
+    """Update in place a view or plot metadata of an older benchopt.
+
+    The `suboptimal_curve` and `relative_curve` toggles become the
+    `objective_curve_Y_axis` option, the `hidden_curves` a group hiding them,
+    and the options of `LEGACY_STYLE_OPTIONS` options of the `style`. Return
+    the deprecated options found.
+    """
+    legacy = [k for k in LEGACY_VIEW_OPTIONS if k in options]
+    subopt = options.pop("suboptimal_curve", None)
+    relative = options.pop("relative_curve", None)
+    if ((subopt, relative) != (None, None)
+            and options.get("plot_kind") == "objective_curve"):
+        options["objective_curve_Y_axis"] = (
             "Relative Suboptimality" if relative
             else "Suboptimality" if subopt else "Objective"
+        )
+    hidden = options.pop("hidden_curves", None)
+    if hidden:
+        options["groups"] = [
+            {"terms": hidden, "visible": False}, *options.get("groups", [])
+        ]
+    style = {
+        new: options.pop(old) for old, new in LEGACY_STYLE_OPTIONS.items()
+        if old in options
+    }
+    if style:
+        options["style"] = {**style, **options.get("style", {})}
+    return legacy
+
+
+# XXX: remove in future version of benchopt
+def _update_legacy_view(name, view):
+    """Update in place a view of an older benchopt, warning with its new form.
+    """
+    legacy = _update_legacy_options(view)
+    if legacy:
+        warnings.warn(
+            f"View '{name}' uses the deprecated options {legacy}. Update it "
+            "in the plot_configs of the config file to:\n"
+            + yaml.safe_dump({name: view}, sort_keys=False), FutureWarning
         )
 
 

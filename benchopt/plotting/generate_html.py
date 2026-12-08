@@ -81,6 +81,10 @@ def get_results(fnames, html_root, benchmark, config=None, copy=False):
         df = read_results(fname)
 
         config_ = get_parquet_metadata(fname) if config is None else config
+        # XXX: remove in future version of benchopt
+        from . import _update_legacy_view
+        for name, view in config_.get('plot_configs', {}).items():
+            _update_legacy_view(name, view)
         # Sanitize the config for comparison with the plot names
         kinds = config_.get('plots', benchmark.get_plot_names())
         kinds = [f"{k.strip().lower().replace(' ', '_')}" for k in kinds]

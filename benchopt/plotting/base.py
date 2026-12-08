@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 import inspect
 import re
+import warnings
 import matplotlib.pyplot as plt
 
 from ..utils.dependencies_mixin import DependenciesMixin
@@ -35,8 +36,8 @@ class BasePlot(ParametrizedNameMixin, DependenciesMixin, ABC):
         -------
         The plot data structure, depending on the plot type:
         - scatter: list of dict for each trace, requires: 'x', 'y',
-                'label', optional: 'marker', 'marker_size', 'color',
-                'x_low', 'x_high', 'description'.
+                'label', optional: 'marker', 'color', 'x_low', 'x_high',
+                'description', 'tags'.
         - bar_chart: list of dict for each bar, requires: 'y',
                 'label', optional: 'color', 'text'.
         - boxplot: list of dict for each box, requires: 'x', 'y',
@@ -184,13 +185,28 @@ class BasePlot(ParametrizedNameMixin, DependenciesMixin, ABC):
             k: [v['value'] for v in values] for k, values in options.items()
         })
 
-        plots = {}
+        # Solvers sharing a base name are tagged with it in scatter plots.
+        solver_tags = {}
+        if "solver_tag" in df:
+            solver_tags = df.dropna(subset=["solver_tag"]).drop_duplicates(
+                "solver_name"
+            ).set_index("solver_name")["solver_tag"].to_dict()
+
+        # XXX: remove in future version of benchopt
+        from . import _update_legacy_options
+
+        plots, legacy = {}, None
         for kwargs in combinations:
             data = self.get_metadata(df, **kwargs)
             data["type"] = self.type
+            if _update_legacy_options(data) and legacy is None:
+                legacy = data["style"]
             data["data"] = self.plot(df, **kwargs)
             if self.type == "scatter":
                 for trace in data["data"]:
+                    tag = solver_tags.get(trace["label"])
+                    if tag and tag not in trace.setdefault("tags", []):
+                        trace["tags"].append(tag)
                     trace.setdefault(
                         "description", descriptions.get(trace["label"])
                     )
@@ -205,6 +221,12 @@ class BasePlot(ParametrizedNameMixin, DependenciesMixin, ABC):
             key = '_'.join(map(str, key_list))
             plots[key] = data
 
+        if legacy is not None:
+            warnings.warn(
+                f"Plot '{self._get_name()}' returns deprecated style metadata "
+                "in get_metadata. Return them in a 'style' dict instead: "
+                f"{{'style': {legacy}}}.", FutureWarning
+            )
         return plots, options
 
 

@@ -208,13 +208,13 @@ def test_metadata_saving():
             'Init': {
                 'plot_kind': 'objective_curve',
                 'objective_curve_objective_column': 'objective_value',
-                'scale': 'loglog',
+                'style': {'scale': 'loglog'},
                 'objective_curve_X_axis': 'Iteration',
             },
             'View 2': {
                 'plot_kind': 'bar_chart',
                 'bar_chart_objective_column': 'objective_mse',
-                'scale': 'semilog-x',
+                'style': {'scale': 'log'},
             }
         }, 'plots': [
             'objective_curve',

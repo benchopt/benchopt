@@ -138,7 +138,7 @@ run expensive preprocessing once before any benchmarking run.
   If the name already exist, the new result is postfixed with `-1` or
   `-X` the X-th time.
 - `benchopt plot <result.parquet>` regenerates figures; custom plots are
-  configured via a config file (`plot_configs:` with `plot_kind`, `scale`).
+  configured via a config file (`plot_configs:` with `plot_kind`, `style`).
 - `benchopt merge` combines results from different machines/users;
   `benchopt publish` shares on GitHub or Hugging Face.
 
