@@ -434,3 +434,7 @@ the plot name, then by the plot name followed by its option values, e.g.
 results that no default plot gives, add a custom ``table`` plot computing them.
 As the template is rendered in the benchmark's process, it can import from
 ``benchmark_utils``.
+
+The default template, `result.mako.html
+<https://github.com/benchopt/benchopt/blob/main/benchopt/plotting/html/templates/result.mako.html>`_,
+is a good starting point for your own.
