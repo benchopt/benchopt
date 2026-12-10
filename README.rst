@@ -201,7 +201,7 @@ Available benchmarks
    * - Problem
      - Results
      - Build Status
-   * - `TSRadar: Time Series Foundation Models <https://github.com/benchopt/benchmark_tsfm>`_
+   * - `TSRadar: Time Series Foundation Models <https://github.com/benchopt/tsradar>`_
      -
      - |Build Status TSRadar|
    * - `NanoGPT training <https://github.com/benchopt/benchmark_nanogpt>`_
@@ -290,8 +290,8 @@ Available benchmarks
 .. |install-per-months| image:: https://static.pepy.tech/badge/benchopt/month
    :target: https://pepy.tech/project/benchopt
 
-.. |Build Status TSRadar| image:: https://github.com/benchopt/benchmark_tsfm/actions/workflows/main.yml/badge.svg
-   :target: https://github.com/benchopt/benchmark_tsfm/actions
+.. |Build Status TSRadar| image:: https://github.com/benchopt/tsradar/actions/workflows/main.yml/badge.svg
+   :target: https://github.com/benchopt/tsradar/actions
 .. |Build Status NanoGPT| image:: https://github.com/benchopt/benchmark_nanogpt/actions/workflows/main.yml/badge.svg
    :target: https://github.com/benchopt/benchmark_nanogpt/actions
 .. |Build Status SkadaBench| image:: https://github.com/scikit-adaptation/skada-bench/actions/workflows/main.yml/badge.svg

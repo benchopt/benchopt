@@ -19,8 +19,8 @@ Reproducing an existing benchmark should be as easy as running the following com
 
       .. prompt:: bash $
 
-         git clone https://github.com/benchopt/benchmark_tsfm.git
-         benchopt run benchmark_tsfm
+         git clone https://github.com/benchopt/tsradar.git
+         benchopt run tsradar
 
       which will produce an interactive HTML report to visualize the results.
 
@@ -82,7 +82,7 @@ More benchmarks
 
 Recent benchmarks cover a wide range of machine learning tasks:
 
-- `TSRadar: Time Series Foundation Models <https://github.com/benchopt/benchmark_tsfm>`_: |Build Status TSRadar|
+- `TSRadar: Time Series Foundation Models <https://github.com/benchopt/tsradar>`_: |Build Status TSRadar|
 - `NanoGPT training <https://github.com/benchopt/benchmark_nanogpt>`_: |Build Status NanoGPT|
 - `Unsupervised Domain Adaptation (SKADA-Bench) <https://github.com/scikit-adaptation/skada-bench>`_: |Build Status SkadaBench|
 - `Inverse Problems with DeepInv <https://github.com/benchopt/benchmark_inverse_problems>`_: |Build Status InverseProblems|
@@ -190,8 +190,8 @@ matrix :math:`B` can be enforced to be orthogonal.
 See `benchmark_* repositories on GitHub <https://github.com/orgs/benchopt/repositories?q=benchmark_+sort%3Aname-asc>`_ for more.
 
 
-.. |Build Status TSRadar| image:: https://github.com/benchopt/benchmark_tsfm/actions/workflows/main.yml/badge.svg
-   :target: https://github.com/benchopt/benchmark_tsfm/actions
+.. |Build Status TSRadar| image:: https://github.com/benchopt/tsradar/actions/workflows/main.yml/badge.svg
+   :target: https://github.com/benchopt/tsradar/actions
 .. |Build Status NanoGPT| image:: https://github.com/benchopt/benchmark_nanogpt/actions/workflows/main.yml/badge.svg
    :target: https://github.com/benchopt/benchmark_nanogpt/actions
 .. |Build Status SkadaBench| image:: https://github.com/scikit-adaptation/skada-bench/actions/workflows/main.yml/badge.svg
