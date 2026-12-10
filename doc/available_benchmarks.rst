@@ -12,6 +12,18 @@ Reproducing an existing benchmark should be as easy as running the following com
 
 .. tab-set::
 
+   .. tab-item:: TSRadar
+
+      TSRadar compares time series foundation models on forecasting,
+      classification and EEG tasks, with one protocol for every model.
+
+      .. prompt:: bash $
+
+         git clone https://github.com/benchopt/benchmark_tsfm.git
+         benchopt run benchmark_tsfm
+
+      which will produce an interactive HTML report to visualize the results.
+
    .. tab-item:: NanoGPT
 
       A benchmark comparing various optimizers on training ``NanoGPT`` models.
@@ -67,6 +79,17 @@ learning tasks.
 
 More benchmarks
 ---------------
+
+Recent benchmarks cover a wide range of machine learning tasks:
+
+- `TSRadar: Time Series Foundation Models <https://github.com/benchopt/benchmark_tsfm>`_: |Build Status TSRadar|
+- `NanoGPT training <https://github.com/benchopt/benchmark_nanogpt>`_: |Build Status NanoGPT|
+- `Unsupervised Domain Adaptation (SKADA-Bench) <https://github.com/scikit-adaptation/skada-bench>`_: |Build Status SkadaBench|
+- `Inverse Problems with DeepInv <https://github.com/benchopt/benchmark_inverse_problems>`_: |Build Status InverseProblems|
+- `Brain Computer Interface (BCI) <https://github.com/benchopt/benchmark_bci>`_: |Build Status BCI|
+- `Time Series Anomaly Detection <https://github.com/benchopt/benchmark_tsad>`_: |Build Status TSAD|
+
+Classical optimization benchmarks are described below.
 
 .. note::
     Some benchmarks are briefly described in the list below. For a complete
@@ -167,6 +190,18 @@ matrix :math:`B` can be enforced to be orthogonal.
 See `benchmark_* repositories on GitHub <https://github.com/orgs/benchopt/repositories?q=benchmark_+sort%3Aname-asc>`_ for more.
 
 
+.. |Build Status TSRadar| image:: https://github.com/benchopt/benchmark_tsfm/actions/workflows/main.yml/badge.svg
+   :target: https://github.com/benchopt/benchmark_tsfm/actions
+.. |Build Status NanoGPT| image:: https://github.com/benchopt/benchmark_nanogpt/actions/workflows/main.yml/badge.svg
+   :target: https://github.com/benchopt/benchmark_nanogpt/actions
+.. |Build Status SkadaBench| image:: https://github.com/scikit-adaptation/skada-bench/actions/workflows/main.yml/badge.svg
+   :target: https://github.com/scikit-adaptation/skada-bench/actions
+.. |Build Status InverseProblems| image:: https://github.com/benchopt/benchmark_inverse_problems/actions/workflows/main.yml/badge.svg
+   :target: https://github.com/benchopt/benchmark_inverse_problems/actions
+.. |Build Status BCI| image:: https://github.com/benchopt/benchmark_bci/actions/workflows/main.yml/badge.svg
+   :target: https://github.com/benchopt/benchmark_bci/actions
+.. |Build Status TSAD| image:: https://github.com/benchopt/benchmark_tsad/actions/workflows/main.yml/badge.svg
+   :target: https://github.com/benchopt/benchmark_tsad/actions
 .. |Build Status OLS| image:: https://github.com/benchopt/benchmark_ols/actions/workflows/main.yml/badge.svg
    :target: https://github.com/benchopt/benchmark_ols/actions
 .. |Build Status NNLS| image:: https://github.com/benchopt/benchmark_nnls/actions/workflows/main.yml/badge.svg
