@@ -46,23 +46,35 @@ paste this prompt:
 
 `See what the agent will do <https://github.com/benchopt/benchopt/blob/main/benchopt/skills/using-benchopt/create.md>`_.
 
-What people use benchopt for
-----------------------------
+Beyond your paper
+-----------------
+
+The benchmark you build for a paper can also run a competition or become the
+reference benchmark of your field.
 
 - **Compare my method:** compare your method with the baselines on the same
   data and metrics, add the datasets you think matter, and get figures for
   your paper and results others can rerun. Example: the `simulated benchmark
   <https://github.com/soda-inria/crossing-the-validation-crisis/tree/main/simulated>`_
   behind the NeurIPS 2026 paper *Crossing the Validation Crisis*.
+  Start from a template: `ML <https://github.com/benchopt/template_benchmark_ml>`_ |
+  `optimization <https://github.com/benchopt/template_benchmark>`_.
 - **Run a competition:** score every submission with the same code, on hidden
   test data, and rank them on a leaderboard. Participants run the same
   benchmark locally before submitting. Example: the `EEG/EMG Foundation
   Challenge 2026 <https://neural-interfaces26.github.io/>`_, run on Codabench.
+  Start from the `Codabench template <https://github.com/benchopt/template_codabench>`_.
 - **Maintain a reference benchmark:** keep a living comparison for your field.
   Contributors add methods and datasets through pull requests, tests check
   every change, and results are published online. Examples: `L2-regularized
   logistic regression <https://github.com/benchopt/benchmark_logreg_l2>`_,
   `unsupervised domain adaptation <https://github.com/scikit-adaptation/skada-bench>`_.
+  Start from a template: `ML <https://github.com/benchopt/template_benchmark_ml>`_ |
+  `optimization <https://github.com/benchopt/template_benchmark>`_.
+
+.. image:: https://raw.githubusercontent.com/benchopt/communication_materials/main/landing_figures/web/benchopt_overview.svg
+   :width: 100%
+   :alt: Research, competitions and reference benchmarks all rely on one benchopt benchmark, which produces paper figures, reusable results, leaderboards and a live results site.
 
 Benchopt provides the toolbox for these campaigns:
 
