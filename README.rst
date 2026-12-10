@@ -64,6 +64,19 @@ What people use benchopt for
   logistic regression <https://github.com/benchopt/benchmark_logreg_l2>`_,
   `unsupervised domain adaptation <https://github.com/scikit-adaptation/skada-bench>`_.
 
+Benchopt provides the toolbox for these campaigns:
+
+- `parallel runs, locally or on SLURM <https://benchopt.github.io/dev/user_guide/distributed_run.html>`_;
+- `caching <https://benchopt.github.io/dev/benchmark_workflow/run_benchmark.html#run-caching>`_ and checkpointing;
+- `seeded <https://benchopt.github.io/dev/user_guide/controlling_randomness.html>`_ and
+  `tested <https://benchopt.github.io/dev/benchmark_workflow/test_benchmark.html>`_ runs;
+- `profiling <https://benchopt.github.io/dev/user_guide/CLI_ref.html#cmdoption-benchopt-run-profile>`_;
+- `interactive reports <https://benchopt.github.io/dev/benchmark_workflow/manage_benchmark_results.html#plotting-results>`_;
+- `agent skills <https://benchopt.github.io/dev/user_guide/agent_skills.html>`_ for coding agents;
+- methods in `many programming languages <https://benchopt.github.io/dev/user_guide/solver_languages.html>`_:
+  benchopt is written in Python and has been tested with R, Julia and C/C++
+  compiled binaries with a command line interface.
+
 Existing machine learning benchmarks:
 
 - `TSRadar <https://github.com/benchopt/tsradar>`_: time series foundation
@@ -93,20 +106,6 @@ Existing optimization benchmarks:
 Older optimization benchmarks (least squares, sparse regression, total
 variation, ICA, ...) are listed in the `documentation
 <https://benchopt.github.io/dev/available_benchmarks.html#older-optimization-benchmarks>`__.
-
-Benchopt provides the toolbox for these campaigns:
-
-- `parallel runs, locally or on SLURM <https://benchopt.github.io/dev/user_guide/distributed_run.html>`_;
-- `caching <https://benchopt.github.io/dev/benchmark_workflow/run_benchmark.html#run-caching>`_ and checkpointing;
-- `seeded <https://benchopt.github.io/dev/user_guide/controlling_randomness.html>`_ and
-  `tested <https://benchopt.github.io/dev/benchmark_workflow/test_benchmark.html>`_ runs;
-- `profiling <https://benchopt.github.io/dev/user_guide/CLI_ref.html#cmdoption-benchopt-run-profile>`_;
-- `interactive reports <https://benchopt.github.io/dev/benchmark_workflow/manage_benchmark_results.html#plotting-results>`_;
-- `agent skills <https://benchopt.github.io/dev/user_guide/agent_skills.html>`_ for coding agents;
-- methods in `many programming languages <https://benchopt.github.io/dev/user_guide/solver_languages.html>`_:
-  benchopt is written in Python and has been tested with R, Julia and C/C++
-  compiled binaries with a command line interface.
-
 
 Install
 -------
