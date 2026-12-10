@@ -76,50 +76,6 @@ reference benchmark of your field.
    :width: 100%
    :alt: Research, competitions and reference benchmarks all rely on one benchopt benchmark, which produces paper figures, reusable results, leaderboards and a live results site.
 
-Benchopt provides the toolbox for these campaigns:
-
-- `parallel runs, locally or on SLURM <https://benchopt.github.io/dev/user_guide/distributed_run.html>`_;
-- `caching <https://benchopt.github.io/dev/benchmark_workflow/run_benchmark.html#run-caching>`_ and checkpointing;
-- `seeded <https://benchopt.github.io/dev/user_guide/controlling_randomness.html>`_ and
-  `tested <https://benchopt.github.io/dev/benchmark_workflow/test_benchmark.html>`_ runs;
-- `profiling <https://benchopt.github.io/dev/user_guide/CLI_ref.html#cmdoption-benchopt-run-profile>`_;
-- `interactive reports <https://benchopt.github.io/dev/benchmark_workflow/manage_benchmark_results.html#plotting-results>`_;
-- `agent skills <https://benchopt.github.io/dev/user_guide/agent_skills.html>`_ for coding agents;
-- methods in `many programming languages <https://benchopt.github.io/dev/user_guide/solver_languages.html>`_:
-  benchopt is written in Python and has been tested with R, Julia and C/C++
-  compiled binaries with a command line interface.
-
-Some existing benchmarks:
-
-.. list-table::
-   :header-rows: 1
-
-   * - Benchmark
-     - What it compares
-   * - `TSRadar <https://github.com/benchopt/tsradar>`_
-     - Time series foundation models on forecasting, classification and EEG
-   * - `NanoGPT <https://github.com/benchopt/benchmark_nanogpt>`_
-     - Optimizers for training GPT models (`results <https://benchopt.github.io/results/benchmark_nanogpt_benchmark_nanogpt_benchopt_run_2025-10-31_13h48m48.html>`__)
-   * - `SKADA-Bench <https://github.com/scikit-adaptation/skada-bench>`_
-     - Unsupervised domain adaptation
-   * - `Inverse problems <https://github.com/benchopt/benchmark_inverse_problems>`_
-     - Image restoration with DeepInv
-   * - `BCI <https://github.com/benchopt/benchmark_bci>`_
-     - Brain computer interface decoding
-   * - `TSAD <https://github.com/benchopt/benchmark_tsad>`_
-     - Time series anomaly detection
-   * - `ResNet <https://github.com/benchopt/benchmark_resnet_classif>`_
-     - Image classification with ResNets (`results <https://benchopt.github.io/results/benchmark_resnet_classif.html>`__)
-   * - `Bilevel <https://github.com/benchopt/benchmark_bilevel>`_
-     - Bilevel optimization solvers (`results <https://benchopt.github.io/results/benchmark_bilevel.html>`__)
-   * - `Lasso <https://github.com/benchopt/benchmark_lasso>`_
-     - Solvers for L1-regularized least squares (`results <https://benchopt.github.io/results/benchmark_lasso.html>`__)
-   * - `Logreg L2 <https://github.com/benchopt/benchmark_logreg_l2>`_
-     - Solvers for L2-regularized logistic regression (`results <https://benchopt.github.io/results/benchmark_logreg_l2.html>`__)
-
-Older optimization benchmarks (least squares, sparse regression, total
-variation, ICA, ...) are listed in the `documentation
-<https://benchopt.github.io/dev/available_benchmarks.html#older-optimization-benchmarks>`__.
 
 Install
 -------
@@ -173,6 +129,38 @@ interactive report to compare them:
 To compare your own method, add it as one file in the ``solvers/`` folder and
 run the benchmark again. Learn more in the `benchmark workflow
 <https://benchopt.github.io/dev/benchmark_workflow/index.html>`_.
+
+Other benchmarks to run or extend:
+
+.. list-table::
+   :header-rows: 1
+
+   * - Benchmark
+     - What it compares
+   * - `TSRadar <https://github.com/benchopt/tsradar>`_
+     - Time series foundation models on forecasting, classification and EEG
+   * - `NanoGPT <https://github.com/benchopt/benchmark_nanogpt>`_
+     - Optimizers for training GPT models (`results <https://benchopt.github.io/results/benchmark_nanogpt_benchmark_nanogpt_benchopt_run_2025-10-31_13h48m48.html>`__)
+   * - `SKADA-Bench <https://github.com/scikit-adaptation/skada-bench>`_
+     - Unsupervised domain adaptation
+   * - `Inverse problems <https://github.com/benchopt/benchmark_inverse_problems>`_
+     - Image restoration with DeepInv
+   * - `BCI <https://github.com/benchopt/benchmark_bci>`_
+     - Brain computer interface decoding
+   * - `TSAD <https://github.com/benchopt/benchmark_tsad>`_
+     - Time series anomaly detection
+   * - `ResNet <https://github.com/benchopt/benchmark_resnet_classif>`_
+     - Image classification with ResNets (`results <https://benchopt.github.io/results/benchmark_resnet_classif.html>`__)
+   * - `Bilevel <https://github.com/benchopt/benchmark_bilevel>`_
+     - Bilevel optimization solvers (`results <https://benchopt.github.io/results/benchmark_bilevel.html>`__)
+   * - `Lasso <https://github.com/benchopt/benchmark_lasso>`_
+     - Solvers for L1-regularized least squares (`results <https://benchopt.github.io/results/benchmark_lasso.html>`__)
+   * - `Logreg L2 <https://github.com/benchopt/benchmark_logreg_l2>`_
+     - Solvers for L2-regularized logistic regression (`results <https://benchopt.github.io/results/benchmark_logreg_l2.html>`__)
+
+Older optimization benchmarks (least squares, sparse regression, total
+variation, ICA, ...) are listed in the `documentation
+<https://benchopt.github.io/dev/available_benchmarks.html#older-optimization-benchmarks>`__.
 
 
 Creating a benchmark
