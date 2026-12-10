@@ -77,31 +77,33 @@ Benchopt provides the toolbox for these campaigns:
   benchopt is written in Python and has been tested with R, Julia and C/C++
   compiled binaries with a command line interface.
 
-Existing machine learning benchmarks:
+Some existing benchmarks:
 
-- `TSRadar <https://github.com/benchopt/tsradar>`_: time series foundation
-  models on forecasting, classification and EEG tasks.
-- `NanoGPT <https://github.com/benchopt/benchmark_nanogpt>`_: optimizers for
-  training GPT models
-  (`results <https://benchopt.github.io/results/benchmark_nanogpt_benchmark_nanogpt_benchopt_run_2025-10-31_13h48m48.html>`__).
-- `SKADA-Bench <https://github.com/scikit-adaptation/skada-bench>`_:
-  unsupervised domain adaptation.
-- `Inverse problems <https://github.com/benchopt/benchmark_inverse_problems>`_:
-  image restoration with DeepInv.
-- `BCI <https://github.com/benchopt/benchmark_bci>`_: brain computer
-  interface decoding.
-- `Time series anomaly detection <https://github.com/benchopt/benchmark_tsad>`_.
-- `ResNet classification <https://github.com/benchopt/benchmark_resnet_classif>`_
-  (`results <https://benchopt.github.io/results/benchmark_resnet_classif.html>`__).
+.. list-table::
+   :header-rows: 1
 
-Existing optimization benchmarks:
-
-- `Bilevel optimization <https://github.com/benchopt/benchmark_bilevel>`_
-  (`results <https://benchopt.github.io/results/benchmark_bilevel.html>`__).
-- `Lasso <https://github.com/benchopt/benchmark_lasso>`_
-  (`results <https://benchopt.github.io/results/benchmark_lasso.html>`__).
-- `L2-regularized logistic regression <https://github.com/benchopt/benchmark_logreg_l2>`_
-  (`results <https://benchopt.github.io/results/benchmark_logreg_l2.html>`__).
+   * - Benchmark
+     - What it compares
+   * - `TSRadar <https://github.com/benchopt/tsradar>`_
+     - Time series foundation models on forecasting, classification and EEG
+   * - `NanoGPT <https://github.com/benchopt/benchmark_nanogpt>`_
+     - Optimizers for training GPT models (`results <https://benchopt.github.io/results/benchmark_nanogpt_benchmark_nanogpt_benchopt_run_2025-10-31_13h48m48.html>`__)
+   * - `SKADA-Bench <https://github.com/scikit-adaptation/skada-bench>`_
+     - Unsupervised domain adaptation
+   * - `Inverse problems <https://github.com/benchopt/benchmark_inverse_problems>`_
+     - Image restoration with DeepInv
+   * - `BCI <https://github.com/benchopt/benchmark_bci>`_
+     - Brain computer interface decoding
+   * - `TSAD <https://github.com/benchopt/benchmark_tsad>`_
+     - Time series anomaly detection
+   * - `ResNet <https://github.com/benchopt/benchmark_resnet_classif>`_
+     - Image classification with ResNets (`results <https://benchopt.github.io/results/benchmark_resnet_classif.html>`__)
+   * - `Bilevel <https://github.com/benchopt/benchmark_bilevel>`_
+     - Bilevel optimization solvers (`results <https://benchopt.github.io/results/benchmark_bilevel.html>`__)
+   * - `Lasso <https://github.com/benchopt/benchmark_lasso>`_
+     - Solvers for L1-regularized least squares (`results <https://benchopt.github.io/results/benchmark_lasso.html>`__)
+   * - `Logreg L2 <https://github.com/benchopt/benchmark_logreg_l2>`_
+     - Solvers for L2-regularized logistic regression (`results <https://benchopt.github.io/results/benchmark_logreg_l2.html>`__)
 
 Older optimization benchmarks (least squares, sparse regression, total
 variation, ICA, ...) are listed in the `documentation
@@ -137,48 +139,28 @@ It is also possible to use the **latest development version**. To do so, run ins
 Getting started
 ---------------
 
-After installing ``benchopt``, you can
+Run an existing benchmark
+^^^^^^^^^^^^^^^^^^^^^^^^^
 
-- replicate/modify an existing benchmark
-- create your own benchmark
-
-
-Using an existing benchmark
-^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-Replicating an existing benchmark is simple.
-Here is how to do so for the `L2-logistic Regression benchmark <https://github.com/benchopt/benchmark_logreg_l2>`_.
-
-1. Clone the benchmark repository and ``cd`` to it
+The `house prices benchmark <https://github.com/benchopt/benchmark_house_prices>`_
+is a small example: which method predicts the sale price of a home with the
+smallest error? Clone it and run it:
 
 .. code-block:: bash
 
-   git clone https://github.com/benchopt/benchmark_logreg_l2
-   cd benchmark_logreg_l2
+   git clone https://github.com/benchopt/benchmark_house_prices
+   benchopt run benchmark_house_prices
 
-2. Install the desired solvers automatically with ``benchopt``
+Benchopt runs every method on every dataset, saves the results and opens an
+interactive report to compare them:
 
-.. code-block:: bash
+.. image:: https://raw.githubusercontent.com/benchopt/benchopt/main/doc/_static/readme_report.png
+   :width: 100%
+   :alt: Interactive benchopt report comparing the methods of the house prices benchmark.
 
-   benchopt install . -s lightning -s sklearn
-
-3. Run the benchmark to get the figure below
-
-.. code-block:: bash
-
-   benchopt run . --config ./example_config.yml
-
-
-.. figure:: https://benchopt.github.io/_images/sphx_glr_plot_run_benchmark_001.png
-   :target: how.html
-   :align: center
-   :width: 60%
-
-These steps illustrate how to reproduce the `L2-logistic Regression benchmark <https://github.com/benchopt/benchmark_logreg_l2>`_.
-Find more in the list of `available benchmarks <https://benchopt.github.io/dev/available_benchmarks.html>`__.
-Also, refer to the `documentation <https://benchopt.github.io/>`_ to learn more about ``benchopt`` CLI and its features.
-You can also easily extend this benchmark by adding a dataset, solver or metric.
-Learn that and more in the `Benchmark workflow <https://benchopt.github.io/dev/benchmark_workflow/index.html>`_.
+To compare your own method, add it as one file in the ``solvers/`` folder and
+run the benchmark again. Learn more in the `benchmark workflow
+<https://benchopt.github.io/dev/benchmark_workflow/index.html>`_.
 
 
 Creating a benchmark
