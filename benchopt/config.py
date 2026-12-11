@@ -133,7 +133,8 @@ The available options are:
     ``monospace``), ``title``, ``title_text``, ``title_size``, ``xlabel``,
     ``ylabel``, ``label_size``, ``tick_size``, ``grid``, ``grid_style``
     (``dot``, ``dash`` or ``solid``), ``frame``, and for scatter plots
-    ``lines``, ``line_width``, ``markers``, ``marker_size``, ``quantiles``,
+    ``lines``, ``line_width``, ``markers``, ``marker_size``, ``max_markers``
+    (at most this many markers per curve, ``0`` for all), ``quantiles``,
     for bar charts ``bar_width``, ``points``, and for boxplots ``box_width``,
     ``whiskers``, ``outliers``.
 

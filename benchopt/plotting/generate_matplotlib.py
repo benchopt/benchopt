@@ -129,8 +129,12 @@ def get_plot_scatter(plot_data):
     fig = plt.figure()
     style = plot_data.get("style", {})
     highlighted = _highlighted(plot_data)
+    max_markers = style.get("max_markers", 10)
     for curve_data in plot_data["data"]:
         always = "all" in curve_data.get("tags", [])
+        markevery = None
+        if max_markers:
+            markevery = -(-len(curve_data["x"]) // max_markers)
         tagged = highlighted is not None and curve_data["label"] in highlighted
         dimmed = highlighted is not None and not tagged and not always
         plt.plot(
@@ -138,6 +142,7 @@ def get_plot_scatter(plot_data):
             color=curve_data["color"],
             marker=curve_data["marker"] if style.get("markers", True) else "",
             markersize=style.get("marker_size", 6),
+            markevery=markevery,
             linestyle="-" if style.get("lines", True) else "",
             label=None if always else curve_data["label"],
             linewidth=style.get("line_width", 3),
