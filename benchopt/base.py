@@ -358,11 +358,13 @@ class BaseDataset(ParametrizedNameMixin, DependenciesMixin, RunContextMixin,
         - Parameters listed in ``prepare_cache_ignore`` are excluded from the
           cache key. Use ``prepare_cache_ignore = "all"`` to cache at most
           once per dataset class regardless of parameterization, or list
-          specific names to ignore (e.g. a random seed)::
+          specific names to ignore (e.g. a noise level added in
+          ``get_data``)::
 
               class Dataset(BaseDataset):
-                  parameters = {'n_samples': [100, 1000], 'seed': [0, 1, 2]}
-                  prepare_cache_ignore = ('seed',)  # 2 calls instead of 6
+                  parameters = {'n_samples': [100, 1000],
+                                'noise_std': [0.1, 0.5, 1.0]}
+                  prepare_cache_ignore = ('noise_std',)  # 2 calls, not 6
         - The benchmark ``--seed`` is part of the prepare cache key, so
           preparing with a different seed re-runs preparation. Pass the same
           ``--seed`` to ``benchopt prepare`` and ``benchopt run`` so the

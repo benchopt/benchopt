@@ -23,8 +23,18 @@ benchopt benchmark, or start from an existing one.
   the same code. Built-in helpers make the results easy to reproduce: seeding,
   repetitions and per-method environments.
 
-Add your method or your data to an existing benchmark, and compare it with
-every baseline on the same data and metric:
+**Compare methods on your data. Or add your own method.** For instance:
+
+- `House prices <https://github.com/benchopt/benchmark_house_prices>`_: which
+  method predicts house prices with the smallest error?
+- `LLM training <https://github.com/benchopt/benchmark_nanogpt>`_: which
+  optimizer trains a small GPT to the lowest loss?
+  (`results <https://benchopt.github.io/results/benchmark_nanogpt_benchmark_nanogpt_benchopt_run_2026-02-20_22h18m17.html>`__)
+- `Time series <https://github.com/benchopt/tsradar>`_: which foundation model
+  forecasts time series best?
+- `EEG/EMG challenge <https://neural-interfaces26.github.io/>`_: which
+  submission predicts hand pose from wrist EMG best, on sealed users?
+  (`leaderboard <https://www.codabench.org/competitions/18482/>`__)
 
 .. image:: https://raw.githubusercontent.com/benchopt/communication_materials/main/landing_figures/web/benchopt_add_method.svg
    :width: 100%
@@ -44,7 +54,10 @@ paste this prompt:
 
    Install benchopt in this project's environment if needed (python -m pip install benchopt), run `benchopt sync-skills` in this folder, then read .agents/skills/using-benchopt/SKILL.md and follow it.
 
-`See what the agent will do <https://github.com/benchopt/benchopt/blob/main/benchopt/skills/using-benchopt/create.md>`_.
+The agent adds the benchopt skill to your project, in ``.agents/skills/``,
+and follows it: `see what it will do <https://github.com/benchopt/benchopt/blob/main/benchopt/skills/using-benchopt/create.md>`_.
+Without an agent, start from a template and follow the `get started guide
+<https://benchopt.github.io/dev/get_started.html>`_.
 
 Beyond your paper
 -----------------
@@ -70,7 +83,8 @@ reference benchmark of your field.
   logistic regression <https://github.com/benchopt/benchmark_logreg_l2>`_,
   `unsupervised domain adaptation <https://github.com/scikit-adaptation/skada-bench>`_.
   Start from a template: `ML <https://github.com/benchopt/template_benchmark_ml>`_ |
-  `optimization <https://github.com/benchopt/template_benchmark>`_.
+  `optimization <https://github.com/benchopt/template_benchmark>`_, then `publish
+  results <https://benchopt.github.io/dev/benchmark_workflow/manage_benchmark_results.html#publish-benchmark>`_.
 
 .. image:: https://raw.githubusercontent.com/benchopt/communication_materials/main/landing_figures/web/benchopt_overview.svg
    :width: 100%
@@ -117,10 +131,11 @@ smallest error? Clone it and run it:
 .. code-block:: bash
 
    git clone https://github.com/benchopt/benchmark_house_prices
-   benchopt run benchmark_house_prices
+   benchopt run benchmark_house_prices -r 5
 
-Benchopt runs every method on every dataset, saves the results and opens an
-interactive report to compare them:
+Benchopt runs every method on every dataset, 5 times with a different
+train/test split, saves the results and opens an interactive report to compare
+them:
 
 .. image:: https://raw.githubusercontent.com/benchopt/benchopt/main/doc/_static/readme_report.png
    :width: 100%
@@ -140,7 +155,7 @@ Other benchmarks to run or extend:
    * - `TSRadar <https://github.com/benchopt/tsradar>`_
      - Time series foundation models on forecasting, classification and EEG
    * - `NanoGPT <https://github.com/benchopt/benchmark_nanogpt>`_
-     - Optimizers for training GPT models (`results <https://benchopt.github.io/results/benchmark_nanogpt_benchmark_nanogpt_benchopt_run_2025-10-31_13h48m48.html>`__)
+     - Optimizers for training GPT models (`results <https://benchopt.github.io/results/benchmark_nanogpt_benchmark_nanogpt_benchopt_run_2026-02-20_22h18m17.html>`__)
    * - `SKADA-Bench <https://github.com/scikit-adaptation/skada-bench>`_
      - Unsupervised domain adaptation
    * - `Inverse problems <https://github.com/benchopt/benchmark_inverse_problems>`_

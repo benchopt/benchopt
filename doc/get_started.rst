@@ -22,14 +22,24 @@ Run an existing benchmark
    The core of benchopt is thus to provide a simple interface to the part of
    the benchmark that is duplicated across all benchmarks: the loop that runs all methods on all datasets! With extra features as a bonus: caching, parallelism, reproducibility, and more.
 
-   To run an existing benchmark, clone the repository, install its
-   requirements, and run it:
+   For instance, the `house prices benchmark
+   <https://github.com/benchopt/benchmark_house_prices>`_ asks which method
+   predicts the sale price of a home with the smallest error. Clone it,
+   install its requirements, and run it 5 times, each with a different
+   train/test split:
 
    .. prompt:: bash $
 
-      git clone https://github.com/benchopt/template_benchmark_ml.git
-      benchopt install template_benchmark_ml  # only works in conda env
-      benchopt run template_benchmark_ml
+      git clone https://github.com/benchopt/benchmark_house_prices.git
+      benchopt install benchmark_house_prices  # only works in conda env
+      benchopt run benchmark_house_prices -r 5
+
+   Benchopt then opens an interactive report to compare the methods:
+
+   .. image:: _static/readme_report.png
+      :width: 100%
+      :alt: Interactive benchopt report comparing the methods of the house
+            prices benchmark.
 
    See :ref:`run_benchmark` for a full walkthrough including CLI options,
    configuration files, and caching.

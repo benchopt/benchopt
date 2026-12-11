@@ -81,6 +81,15 @@ seed has not been initialized.
     preparation time. Use the same ``--seed`` for ``prepare`` and ``run`` so the
     prepared data matches the run.
 
+.. note::
+
+    Do not declare a ``seed`` or ``random_state`` parameter in a component. A
+    fixed parameter gives every repetition the same draw, so
+    ``--n-repetitions`` only repeats the same result. Call ``get_seed`` instead,
+    for instance ``get_seed(use_dataset=True, use_repetition=True)`` to draw a
+    new train/test split in each repetition, and set the main seed with
+    ``benchopt run --seed``.
+
 Examples
 ~~~~~~~~
 

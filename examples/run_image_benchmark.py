@@ -88,10 +88,10 @@ DATASET = """
 
     class Dataset(BaseDataset):
         name = "simulated"
-        parameters = {"n": [32, 128], "noise_std": [0.3], "random_state": [42]}
+        parameters = {"n": [32, 128], "noise_std": [0.3]}
 
         def get_data(self):
-            rng = np.random.default_rng(self.random_state)
+            rng = np.random.default_rng(self.get_seed(use_repetition=True))
             coords = np.arange(self.n)
             X_true = (
                 (coords[:, None] // 4 + coords[None, :] // 4) % 2

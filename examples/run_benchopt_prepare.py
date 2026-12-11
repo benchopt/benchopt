@@ -124,16 +124,17 @@ benchopt_cli(f"prepare {benchmark.benchmark_dir}")
 # -------------------------------------------------------------
 #
 # Some parameters influence the *benchmark run* but not the data that
-# ``prepare()`` produces.  A typical example is a random seed: the
-# preparation step (e.g. downloading a fixed dataset) is identical across all
-# seed values.
+# ``prepare()`` produces.  A typical example is a noise level added in
+# ``get_data``: the preparation step (e.g. downloading a fixed dataset) is
+# identical across all noise levels.
 #
 # ``prepare_cache_ignore`` lists those parameters.  Benchopt groups all
 # parameter combinations that differ only in ignored dimensions and runs
 # ``prepare()`` at most once per group:
 #
-# - ``prepare_cache_ignore = ('seed',)`` — ignore the ``seed`` parameter;
-#   preparation runs once per unique value of the remaining parameters.
+# - ``prepare_cache_ignore = ('noise_std',)`` — ignore the ``noise_std``
+#   parameter; preparation runs once per unique value of the remaining
+#   parameters.
 # - ``prepare_cache_ignore = 'all'`` — ignore every parameter; ``prepare()``
 #   runs at most once per dataset class regardless of parameterization.
 
@@ -143,26 +144,26 @@ import numpy as np
 
 class Dataset(BaseDataset):
     name = 'simulated'
-    parameters = {'n_samples': [100, 1000], 'seed': [0, 1, 2]}
+    parameters = {'n_samples': [100, 1000], 'noise_std': [0.1, 0.5, 1.0]}
 
-    # The preparation does not depend on the random seed, so we exclude
-    # 'seed' from the cache key.  This reduces 6 prepare() calls to 2.
-    prepare_cache_ignore = ('seed',)
+    # The preparation does not depend on the noise level, so we exclude
+    # 'noise_std' from the cache key.  This reduces 6 prepare() calls to 2.
+    prepare_cache_ignore = ('noise_std',)
 
     def prepare(self):
         print(f"\\n    > Preparing n_samples={self.n_samples}")
 
     def get_data(self):
-        rng = np.random.default_rng(self.seed)
-        X = rng.standard_normal((self.n_samples, 10))
+        rng = np.random.default_rng(self.get_seed(use_repetition=True))
+        X = self.noise_std * rng.standard_normal((self.n_samples, 10))
         return dict(X=X)
 """
 
 benchmark.update(datasets={"simulated.py": DATASET_CACHE_IGNORE})
 
 # %%
-# With 6 parameter combinations (2 × 3) but ``seed`` ignored, benchopt
-# deduplicates to 2 effective preparation jobs.  Only the ``seed=0``
+# With 6 parameter combinations (2 × 3) but ``noise_std`` ignored, benchopt
+# deduplicates to 2 effective preparation jobs.  Only the ``noise_std=0.1``
 # representative of each group appears in the output, and ``prepare()``
 # prints exactly twice.
 
