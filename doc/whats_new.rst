@@ -13,6 +13,13 @@ Version 1.12.0 -- in development
 API
 ~~~
 
+- The result website renders the custom plots and the HTML template of the
+  published benchmarks, fetched from the head of their GitHub repository, and
+  leaves out those that fail. A new ``html_template`` option of the benchmark
+  config sets the template, also used by ``benchopt plot``. The website only
+  renders the result files that changed since its last build.
+  By `Thomas Moreau`_ (:gh:`XXXX`)
+
 - Draw at most 10 markers per curve in scatter plots, spread over its points,
   so that dense curves stay readable. The ``max_markers`` style option changes
   this number, ``0`` draws a marker on every point.

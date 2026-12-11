@@ -1,3 +1,4 @@
+import shutil
 import pytest
 from pathlib import Path
 import matplotlib.pyplot as plt
@@ -6,6 +7,7 @@ from contextlib import nullcontext
 
 from benchopt.cli.main import run
 from benchopt.cli.process_results import plot
+from benchopt.results.parquet import get_metadata
 from benchopt.tests.utils import CaptureCmdOutput
 from benchopt.utils.temp_benchmark import temp_benchmark
 
@@ -205,6 +207,34 @@ class TestPlotCmd:
         assert any(
             page == f"custom {self.bench.name} True" for page in pages
         ), pages
+
+    def test_html_template_config(self):
+        # The template of the benchmark config is used and stored in the
+        # result file, for the result website.
+        bench_dir = self.bench.benchmark_dir
+        (bench_dir / "page.mako.html").write_text("config ${benchmark.name}")
+        config = bench_dir / "config.yml"
+        config.write_text("html_template: page.mako.html")
+        # A copy, as the result file stores the template.
+        result_file = Path(self.result_file).with_name("template.parquet")
+        shutil.copy(self.result_file, result_file)
+        try:
+            with CaptureCmdOutput(delete_result_files=False) as out:
+                cmd = f"{bench_dir} -f {result_file} --no-display"
+                plot(cmd.split(), 'benchopt', standalone_mode=False)
+            pages = [
+                Path(f).read_text() for f in out.result_files if '.html' in f
+            ]
+            metadata = get_metadata(result_file)
+        finally:
+            config.unlink()
+            (bench_dir / "page.mako.html").unlink()
+            result_file.unlink()
+            for f in out.result_files:
+                Path(f).unlink()
+
+        assert f"config {self.bench.name}" in pages, pages
+        assert metadata["html_template"] == "page.mako.html"
 
     @pytest.mark.parametrize("n_rep", N_REP)
     @patch("benchopt.plotting.generate_matplotlib.get_plot_boxplot")
