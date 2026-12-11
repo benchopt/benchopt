@@ -34,12 +34,9 @@ Run an existing benchmark
       benchopt install benchmark_house_prices  # only works in conda env
       benchopt run benchmark_house_prices -r 5
 
-   Benchopt then opens an interactive report to compare the methods:
-
-   .. image:: _static/readme_report.png
-      :width: 100%
-      :alt: Interactive benchopt report comparing the methods of the house
-            prices benchmark.
+   Benchopt then opens an interactive report to compare the methods, like
+   `this published one
+   <https://benchopt.github.io/results/benchmark_house_prices_benchmark_house_prices_benchopt_run_2026-12-11_11h46m39.html>`_.
 
    See :ref:`run_benchmark` for a full walkthrough including CLI options,
    configuration files, and caching.
