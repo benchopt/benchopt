@@ -2,6 +2,7 @@ import io
 import json
 import shutil
 import tarfile
+from textwrap import dedent
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -78,20 +79,21 @@ class TestGenerateResultCmd:
             "html_template": "templates/page.mako.html",
         })
 
-        plot = """from benchopt import BasePlot
-from benchmark_utils import LABEL
+        plot = dedent("""
+            from benchopt import BasePlot
+            from benchmark_utils import LABEL
 
-class Plot(BasePlot):
-    name = "{name}"
-    type = "table"
-    options = {{}}
+            class Plot(BasePlot):
+                name = "{name}"
+                type = "table"
+                options = {{}}
 
-    def plot(self, df):
-        {body}
+                def plot(self, df):
+                    {body}
 
-    def get_metadata(self, df):
-        return {{"title": "t", "columns": ["c"]}}
-"""
+                def get_metadata(self, df):
+                    return {{"title": "t", "columns": ["c"]}}
+        """)
         files = {
             "plots/good.py": plot.format(
                 name="good", body="return [[LABEL]]"

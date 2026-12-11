@@ -51,8 +51,7 @@ particular for logging, warnings and errors. The available options are:
   run fail fast (e.g. in CI or a competition worker) without polluting the
   logs.
 * ``github_token``, *str*: token to publish results on ``benchopt/results``
-  via github. ``benchopt generate-results`` also uses it to fetch the code of
-  the published benchmarks, with a higher rate limit of GitHub's API.
+  via github.
 * ``hf_token``, *str*: token to publish results on Hugging Face.
 * ``conda_cmd``, *str*: can be used to give the path to ``conda`` if it is
   not directly installed on ``$PATH``. This can also be used to use ``mamba``
@@ -182,8 +181,10 @@ The available options are:
 * ``html_template``, *str*: Path, relative to the benchmark folder, of a Mako
   template rendering the HTML result page instead of the default one. See
   :ref:`custom_html_page`. ``benchopt plot --html-template`` takes precedence.
-  The result files store it, so that the result website renders the published
-  results with the template of the benchmark repository.
+
+``benchopt plot`` stores the options ``plots``, ``hidden_plots``,
+``plot_configs`` and ``html_template`` in the metadata of the result file, so
+that the result website renders the published results with them.
 
 * ``data_home``, *str*: Allows users to define a home path where the function
   ``get_data_path()`` search data files defined in ``data_paths``.
