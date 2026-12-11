@@ -331,6 +331,16 @@ def test_plot_metadata_style_matplotlib():
     assert ax.xaxis.get_gridlines()[0].get_visible()
     assert ax.get_title() == "T" and ax.lines[0].get_marker() == "o"
     assert len(ax.collections) == 1
+    assert ax.lines[0].get_markevery() == 1
+
+    # At most `max_markers` markers per curve, every 3rd of 25 points here.
+    long_trace = dict(x=list(range(25)), y=list(range(25)), color="C0",
+                      marker="o", label="S")
+    ax = get_plot_scatter(dict(plot_data, data=[long_trace])).axes[0]
+    assert ax.lines[0].get_markevery() == 3
+    style = dict(max_markers=0)
+    ax = get_plot_scatter(dict(plot_data, data=[long_trace], style=style))
+    assert ax.axes[0].lines[0].get_markevery() is None
 
     plot_data["style"] = dict(
         scale="semilog-y", grid=False, title=False, xlabel="new x",

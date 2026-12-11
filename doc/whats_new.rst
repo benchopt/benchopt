@@ -5,6 +5,18 @@ What's new
 
 .. currentmodule:: benchopt
 
+.. _dev:
+
+Version 1.12.0 -- in development
+--------------------------------
+
+API
+~~~
+
+- Draw at most 10 markers per curve in scatter plots, spread over its points,
+  so that dense curves stay readable. The ``max_markers`` style option changes
+  this number, ``0`` draws a marker on every point. By `Thomas Moreau`_
+
 .. _changes_1_11:
 
 Version 1.11.0 -- 08/12/2026

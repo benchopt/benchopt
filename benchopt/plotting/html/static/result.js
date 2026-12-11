@@ -415,6 +415,8 @@ const getScatterData = () => {
         symbol: look.symbol,
         size: style.marker_size,
         color: look.color,
+        // Plotly spreads them over the points in view, 0 shows them all.
+        maxdisplayed: style.max_markers,
       },
       legendgroup: label,
       hovertemplate: label + ' <br> (%{x:.3e},%{y:.3e}) <extra></extra>',
@@ -2744,6 +2746,7 @@ const STYLE_TREE = [
     ]},
     {label: 'Markers', toggle: 'markers', children: [
       {key: 'marker_size', label: 'Size', default: 10, min: 1},
+      {key: 'max_markers', label: 'Max per curve', default: 10, min: 0},
     ]},
   ]},
   {label: 'Bars', charts: ['bar_chart'], children: [
