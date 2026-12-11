@@ -2,6 +2,7 @@ import pytest
 import pandas as pd
 
 from benchopt.plotting.base import BasePlot
+from benchopt.plotting.default_plots import BoxPlot
 from benchopt.plotting.default_plots import ObjectiveCurvePlot
 
 
@@ -424,3 +425,15 @@ def test_objective_curve_nan_column(Y_axis):
 
     traces = plot.plot(df.query("solver_name == 'solver2'"), **kwargs)
     assert traces == []
+
+
+@pytest.mark.parametrize("strategy, X_axis, Y_axis", [
+    ("run_once", ["Solver"], ["Objective Metric", "Time"]),
+    ("iteration", ["Solver", "Iteration"], ["Time", "Objective Metric"]),
+])
+def test_boxplot_axes_run_once(strategy, X_axis, Y_axis):
+    # Runs fitted once have no iterations, and show the metric first.
+    df = _make_df(n_steps=1).assign(sampling_strategy=strategy)
+    _, options = BoxPlot()._get_all_plots(df)
+    assert [v['value'] for v in options['X_axis']] == X_axis
+    assert [v['value'] for v in options['Y_axis']] == Y_axis

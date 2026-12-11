@@ -8,6 +8,7 @@ from ..results.parquet import get_metadata
 from ..results.parquet import update_metadata
 
 from .generate_html import plot_benchmark_html
+from .helpers import get_default_kinds
 from .generate_matplotlib import get_figures
 
 from ..benchmark import Benchmark
@@ -172,7 +173,8 @@ def plot_benchmark(fname, benchmark, kinds=None, display=True, plotly=False,
     valid_kinds = [plot._get_name() for plot in plots]
 
     if "plots" not in plot_config or plot_config["plots"] is None:
-        plot_config["plots"] = valid_kinds
+        df = read_results(fname)
+        plot_config["plots"] = get_default_kinds(benchmark, df)
 
     plot_config["plots"] = [sanitize(k) for k in plot_config["plots"]]
     hidden = [sanitize(k) for k in plot_config.get("hidden_plots") or []]
