@@ -138,6 +138,11 @@ Plot kinds for `--kind/-k` (static plots only): `objective_curve`,
 `relative_suboptimality_curve` map onto `objective_curve`. HTML plots ignore
 `--kind` (they expose all kinds interactively).
 
+When every method is `run_once`, the report hides `objective_curve` and
+`bar_chart` (one point per method) and the boxplot shows the metric first.
+A `plots:` list in the config file still selects the kinds to show. The first
+view of `plot_configs` (below) is the one the report opens on.
+
 ## Custom views with `plot_configs`
 
 To pin specific plots (kind + axis scale + filters) instead of clicking through
