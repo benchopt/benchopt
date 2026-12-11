@@ -12,6 +12,18 @@ Reproducing an existing benchmark should be as easy as running the following com
 
 .. tab-set::
 
+   .. tab-item:: TSRadar
+
+      TSRadar compares time series foundation models on forecasting,
+      classification and EEG tasks, with one protocol for every model.
+
+      .. prompt:: bash $
+
+         git clone https://github.com/benchopt/tsradar.git
+         benchopt run tsradar
+
+      which will produce an interactive HTML report to visualize the results.
+
    .. tab-item:: NanoGPT
 
       A benchmark comparing various optimizers on training ``NanoGPT`` models.
@@ -68,122 +80,127 @@ learning tasks.
 More benchmarks
 ---------------
 
-.. note::
-    Some benchmarks are briefly described in the list below. For a complete
-    list of benchmarks, see GitHub repositories of the form `benchopt/benchmark_*
-    <https://github.com/orgs/benchopt/repositories?q=benchmark_&type=all&language=&sort=stargazers/>`_.
+Machine learning
+~~~~~~~~~~~~~~~~
 
-**Notation:**  In what follows, :math:`n` (or ``n_samples``) stands for the number of samples and :math:`p` (or ``n_features``) stands for the number of features.
+- `TSRadar <https://github.com/benchopt/tsradar>`_: time series foundation
+  models on forecasting, classification and EEG tasks.
+- `NanoGPT <https://github.com/benchopt/benchmark_nanogpt>`_: optimizers for
+  training GPT models.
+- `SKADA-Bench <https://github.com/scikit-adaptation/skada-bench>`_:
+  unsupervised domain adaptation.
+- `Inverse problems <https://github.com/benchopt/benchmark_inverse_problems>`_:
+  image restoration with DeepInv.
+- `BCI <https://github.com/benchopt/benchmark_bci>`_: brain computer
+  interface decoding.
+- `Time series anomaly detection <https://github.com/benchopt/benchmark_tsad>`_.
+- `ResNet classification <https://github.com/benchopt/benchmark_resnet_classif>`_
+  (`results <https://benchopt.github.io/results/benchmark_resnet_classif.html>`__).
 
-.. math::
+Optimization
+~~~~~~~~~~~~
 
- y \in \mathbb{R}^n, X = [x_1^\top, \dots, x_n^\top]^\top \in \mathbb{R}^{n \times p}
+- `Bilevel optimization <https://github.com/benchopt/benchmark_bilevel>`_
+  (`results <https://benchopt.github.io/results/benchmark_bilevel.html>`__).
+- `Lasso <https://github.com/benchopt/benchmark_lasso>`_
+  (`results <https://benchopt.github.io/results/benchmark_lasso.html>`__).
+- `L2-regularized logistic regression <https://github.com/benchopt/benchmark_logreg_l2>`_
+  (`results <https://benchopt.github.io/results/benchmark_logreg_l2.html>`__).
 
-- `Ordinary Least Squares (OLS) <https://github.com/benchopt/benchmark_ols>`_: |Build Status OLS|
+Older optimization benchmarks
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. math::
+These benchmarks on classical convex problems are less actively maintained.
 
-    \min_w \frac{1}{2} \|y - Xw\|^2_2
+.. dropdown:: Show the older optimization benchmarks
 
-- `Non-Negative Least Squares (NNLS) <https://github.com/benchopt/benchmark_nnls>`_: |Build Status NNLS|
+   **Notation:**  In what follows, :math:`n` (or ``n_samples``) stands for the number of samples and :math:`p` (or ``n_features``) stands for the number of features.
 
-.. math::
+   .. math::
 
-    \min_{w \geq 0} \frac{1}{2} \|y - Xw\|^2_2
+    y \in \mathbb{R}^n, X = [x_1^\top, \dots, x_n^\top]^\top \in \mathbb{R}^{n \times p}
 
-- `LASSO: L1-regularized least squares <https://github.com/benchopt/benchmark_lasso>`_: |Build Status Lasso|
+   - `Ordinary Least Squares (OLS) <https://github.com/benchopt/benchmark_ols>`_
 
-.. math::
+   .. math::
 
-    \min_w \frac{1}{2} \|y - Xw\|^2_2 + \lambda \|w\|_1
+       \min_w \frac{1}{2} \|y - Xw\|^2_2
 
-- `L2-regularized logistic regression <https://github.com/benchopt/benchmark_logreg_l2>`_: |Build Status LogRegL2|
+   - `Non-Negative Least Squares (NNLS) <https://github.com/benchopt/benchmark_nnls>`_
 
-.. math::
+   .. math::
 
-    \min_w \sum_{i=1}^{n} \log(1 + \exp(-y_i x_i^\top w)) + \frac{\lambda}{2} \|w\|_2^2
+       \min_{w \geq 0} \frac{1}{2} \|y - Xw\|^2_2
 
-- `L1-regularized logistic regression <https://github.com/benchopt/benchmark_logreg_l1>`_: |Build Status LogRegL1|
+   - `L1-regularized logistic regression <https://github.com/benchopt/benchmark_logreg_l1>`_
 
-.. math::
+   .. math::
 
-    \min_w \sum_{i=1}^{n} \log(1 + \exp(-y_i x_i^\top w)) + \lambda \|w\|_1
+       \min_w \sum_{i=1}^{n} \log(1 + \exp(-y_i x_i^\top w)) + \lambda \|w\|_1
 
-- `L2-regularized Huber regression <https://github.com/benchopt/benchmark_huber_l2>`_: |Build Status HuberL2|
+   - `L2-regularized Huber regression <https://github.com/benchopt/benchmark_huber_l2>`_
 
-.. math::
+   .. math::
 
-  \min_{w, \sigma} {\sum_{i=1}^n \left(\sigma + H_{\epsilon}\left(\frac{X_{i}w - y_{i}}{\sigma}\right)\sigma\right) + \lambda \|w\|_2^2}
+     \min_{w, \sigma} {\sum_{i=1}^n \left(\sigma + H_{\epsilon}\left(\frac{X_{i}w - y_{i}}{\sigma}\right)\sigma\right) + \lambda \|w\|_2^2}
 
-where
+   where
 
-.. math::
+   .. math::
 
-  H_{\epsilon}(z) = \begin{cases}
-         z^2, & \text {if } |z| < \epsilon, \\
-         2\epsilon|z| - \epsilon^2, & \text{otherwise}
-  \end{cases}
+     H_{\epsilon}(z) = \begin{cases}
+            z^2, & \text {if } |z| < \epsilon, \\
+            2\epsilon|z| - \epsilon^2, & \text{otherwise}
+     \end{cases}
 
-- `L1-regularized quantile regression <https://github.com/benchopt/benchmark_quantile_regression>`_: |Build Status QuantileRegL1|
+   - `L1-regularized quantile regression <https://github.com/benchopt/benchmark_quantile_regression>`_
 
-.. math::
-    \min_{w} \frac{1}{n} \sum_{i=1}^{n} PB_q(y_i - X_i w) + \lambda ||w||_1
+   .. math::
+       \min_{w} \frac{1}{n} \sum_{i=1}^{n} PB_q(y_i - X_i w) + \lambda ||w||_1
 
-where :math:`PB_q` is the pinball loss:
+   where :math:`PB_q` is the pinball loss:
 
-.. math::
-    PB_q(t) = q \max(t, 0) + (1 - q) \max(-t, 0) =
-    \begin{cases}
-        q t, & t > 0, \\
-        0,    & t = 0, \\
-        (q - 1) t, & t < 0
-    \end{cases}
+   .. math::
+       PB_q(t) = q \max(t, 0) + (1 - q) \max(-t, 0) =
+       \begin{cases}
+           q t, & t > 0, \\
+           0,    & t = 0, \\
+           (q - 1) t, & t < 0
+       \end{cases}
 
-- `Linear ICA <https://github.com/benchopt/benchmark_linear_ica>`_: |Build Status LinearICA|
+   - `Linear ICA <https://github.com/benchopt/benchmark_linear_ica>`_
 
-Given some data :math:`X  \in \mathbb{R}^{d \times n}` assumed to be linearly
-related to unknown independent sources :math:`S  \in \mathbb{R}^{d \times n}` with
+   Given some data :math:`X  \in \mathbb{R}^{d \times n}` assumed to be linearly
+   related to unknown independent sources :math:`S  \in \mathbb{R}^{d \times n}` with
 
-.. math::
-    X = A S
+   .. math::
+       X = A S
 
-where :math:`A  \in \mathbb{R}^{d \times d}` is also unknown, the objective of
-linear ICA is to recover :math:`A` up to permutation and scaling of its columns.
-The objective in this benchmark is related to some estimation on :math:`A`
-quantified with the so-called AMARI distance.
+   where :math:`A  \in \mathbb{R}^{d \times d}` is also unknown, the objective of
+   linear ICA is to recover :math:`A` up to permutation and scaling of its columns.
+   The objective in this benchmark is related to some estimation on :math:`A`
+   quantified with the so-called AMARI distance.
 
-- `Approximate Joint Diagonalization (AJD) <https://github.com/benchopt/benchmark_jointdiag>`_: |Build Status JointDiag|
+   - `Approximate Joint Diagonalization (AJD) <https://github.com/benchopt/benchmark_jointdiag>`_
 
-Given n square symmetric positive matrices :math:`C^i`, it consists of solving
-the following problem:
+   Given n square symmetric positive matrices :math:`C^i`, it consists of solving
+   the following problem:
 
-.. math::
-    \min_B \frac{1}{2n} \sum_{i=1}^n \log |\textrm{diag} (B C^i B^{\top}) | - \log | B C^i B^{\top} |
+   .. math::
+       \min_B \frac{1}{2n} \sum_{i=1}^n \log |\textrm{diag} (B C^i B^{\top}) | - \log | B C^i B^{\top} |
 
-where :math:`|\cdot|` stands for the matrix determinant and :math:`\textrm{diag}` stands
-for the operator that keeps only the diagonal elements of a matrix. Optionally, the
-matrix :math:`B` can be enforced to be orthogonal.
+   where :math:`|\cdot|` stands for the matrix determinant and :math:`\textrm{diag}` stands
+   for the operator that keeps only the diagonal elements of a matrix. Optionally, the
+   matrix :math:`B` can be enforced to be orthogonal.
+
+   Other optimization benchmarks:
+
+   - `Lasso path <https://github.com/jolars/benchmark_lasso_path>`_
+   - `Elastic Net <https://github.com/benchopt/benchmark_elastic_net>`_
+   - `MCP <https://github.com/benchopt/benchmark_mcp>`_
+   - `SLOPE <https://github.com/benchopt/benchmark_slope>`_
+   - `Linear SVM for binary classification <https://github.com/benchopt/benchmark_linear_svm_binary_classif_no_intercept>`_
+   - `1D total variation denoising <https://github.com/benchopt/benchmark_tv_1d>`_
+   - `2D total variation denoising <https://github.com/benchopt/benchmark_tv_2d>`_
 
 See `benchmark_* repositories on GitHub <https://github.com/orgs/benchopt/repositories?q=benchmark_+sort%3Aname-asc>`_ for more.
-
-
-.. |Build Status OLS| image:: https://github.com/benchopt/benchmark_ols/actions/workflows/main.yml/badge.svg
-   :target: https://github.com/benchopt/benchmark_ols/actions
-.. |Build Status NNLS| image:: https://github.com/benchopt/benchmark_nnls/actions/workflows/main.yml/badge.svg
-   :target: https://github.com/benchopt/benchmark_nnls/actions
-.. |Build Status Lasso| image:: https://github.com/benchopt/benchmark_lasso/actions/workflows/main.yml/badge.svg
-   :target: https://github.com/benchopt/benchmark_lasso/actions
-.. |Build Status LogRegL2| image:: https://github.com/benchopt/benchmark_logreg_l2/actions/workflows/main.yml/badge.svg
-   :target: https://github.com/benchopt/benchmark_logreg_l2/actions
-.. |Build Status LogRegL1| image:: https://github.com/benchopt/benchmark_logreg_l1/actions/workflows/main.yml/badge.svg
-   :target: https://github.com/benchopt/benchmark_logreg_l1/actions
-.. |Build Status HuberL2| image:: https://github.com/benchopt/benchmark_huber_l2/actions/workflows/main.yml/badge.svg
-   :target: https://github.com/benchopt/benchmark_huber_l2/actions
-.. |Build Status QuantileRegL1| image:: https://github.com/benchopt/benchmark_quantile_regression/actions/workflows/main.yml/badge.svg
-   :target: https://github.com/benchopt/benchmark_quantile_regression/actions
-.. |Build Status LinearSVM| image:: https://github.com/benchopt/benchmark_linear_svm_binary_classif_no_intercept/actions/workflows/main.yml/badge.svg
-   :target: https://github.com/benchopt/benchmark_linear_svm_binary_classif_no_intercept/actions
-.. |Build Status LinearICA| image:: https://github.com/benchopt/benchmark_linear_ica/actions/workflows/main.yml/badge.svg
-   :target: https://github.com/benchopt/benchmark_linear_ica/actions
-.. |Build Status JointDiag| image:: https://github.com/benchopt/benchmark_jointdiag/actions/workflows/main.yml/badge.svg
-   :target: https://github.com/benchopt/benchmark_jointdiag/actions

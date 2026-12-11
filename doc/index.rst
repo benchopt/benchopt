@@ -43,7 +43,7 @@ benchopt benchmark, or start from an existing one.
         :sync: ts
 
         Which foundation model forecasts time series best?
-        `See the benchmark <https://github.com/benchopt/benchmark_tsfm>`_.
+        `See the benchmark <https://github.com/benchopt/tsradar>`_.
 
     .. tab-item:: EEG/EMG challenge
         :sync: bci
