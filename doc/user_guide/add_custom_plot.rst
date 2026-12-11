@@ -422,11 +422,20 @@ The short labels are **display-only** and computed relative to the current
 results. Never write them back into persisted results, and use the
 ``*_full_name`` columns as the canonical identity.
 
+.. _custom_html_page:
+
 Custom HTML result page
 -----------------------
 
-To replace the whole result page, pass a
-`Mako <https://www.makotemplates.org>`_ template to ``benchopt plot``:
+To replace the whole result page, set a
+`Mako <https://www.makotemplates.org>`_ template in the benchmark's
+``config.yml``, with a path relative to the benchmark folder:
+
+.. code-block:: yaml
+
+    html_template: templates/my_page.mako.html
+
+or pass it to ``benchopt plot``, which takes precedence over the config:
 
 .. code-block:: bash
 
@@ -442,6 +451,13 @@ the plot name, then by the plot name followed by its option values, e.g.
 results that no default plot gives, add a custom ``table`` plot computing them.
 As the template is rendered in the benchmark's process, it can import from
 ``benchmark_utils``.
+
+The result files store the ``html_template`` of the config. The `result
+website <https://benchopt.github.io/results/>`_ renders the published results
+with the custom plots and this template, fetched from the head of the
+benchmark's GitHub repository, given by the ``url`` of its objective. A custom
+plot that fails there is left out of the page, and a template that fails is
+replaced by the default page.
 
 The default template, `result.mako.html
 <https://github.com/benchopt/benchopt/blob/main/benchopt/plotting/html/templates/result.mako.html>`_,

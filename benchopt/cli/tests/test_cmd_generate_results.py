@@ -1,5 +1,15 @@
+import io
+import json
+import shutil
+import tarfile
+from textwrap import dedent
+from contextlib import contextmanager
 from pathlib import Path
 
+import pytest
+
+from benchopt.plotting import generate_html
+from benchopt.results.parquet import update_metadata
 from benchopt.utils.temp_benchmark import temp_benchmark
 
 from benchopt.tests.utils import CaptureCmdOutput
@@ -52,3 +62,73 @@ class TestGenerateResultCmd:
         for f in self.result_files:
             basename = Path(f).stem
             assert any(basename in res for res in html_results)
+
+    def test_published_benchmark(self, tmp_path, monkeypatch):
+        # A published benchmark only has its results: the custom plots, the
+        # benchmark_utils they import and the template come from its repo.
+        bench_dir = tmp_path / "published"
+        (bench_dir / "outputs").mkdir(parents=True)
+        url = "https://github.com/o/published"
+        (bench_dir / "benchmark_meta.json").write_text(json.dumps(
+            {"pretty_name": "Published", "url": url}
+        ))
+        result_file = bench_dir / "outputs" / "run.parquet"
+        shutil.copy(self.result_files[0], result_file)
+        update_metadata(result_file, {
+            "plots": ["objective_curve", "good", "bad"],
+            "html_template": "templates/page.mako.html",
+        })
+
+        plot = dedent("""
+            from benchopt import BasePlot
+            from benchmark_utils import LABEL
+
+            class Plot(BasePlot):
+                name = "{name}"
+                type = "table"
+                options = {{}}
+
+                def plot(self, df):
+                    {body}
+
+                def get_metadata(self, df):
+                    return {{"title": "t", "columns": ["c"]}}
+        """)
+        files = {
+            "plots/good.py": plot.format(
+                name="good", body="return [[LABEL]]"
+            ),
+            "plots/bad.py": plot.format(name="bad", body="raise ValueError"),
+            "benchmark_utils/__init__.py": "LABEL = 'from-utils'",
+            "templates/page.mako.html": "custom ${result['kinds']}",
+            "solvers/s.py": "not fetched",
+        }
+        archive = io.BytesIO()
+        with tarfile.open(fileobj=archive, mode="w:gz") as tar:
+            for name, content in files.items():
+                info = tarfile.TarInfo(f"o-r-sha/{name}")
+                info.size = len(content.encode())
+                tar.addfile(info, io.BytesIO(content.encode()))
+
+        @contextmanager
+        def urlopen(request, timeout):
+            assert request.full_url.endswith("/repos/o/published/tarball")
+            yield io.BytesIO(archive.getvalue())
+
+        monkeypatch.setattr(generate_html, "urlopen", urlopen)
+        monkeypatch.chdir(tmp_path)
+        cmd = ['--root', str(tmp_path), '--no-display']
+        with CaptureCmdOutput(delete_result_files=False) as out:
+            with pytest.warns(UserWarning, match="Skipping plot 'bad'"):
+                generate_results(cmd, 'benchopt', standalone_mode=False)
+
+        assert not (bench_dir / "solvers").exists()
+        page = tmp_path / "html" / "published_published_run.html"
+        assert page.read_text() == "custom ['objective_curve', 'good']"
+
+        # Unchanged results are not rendered again, but still listed.
+        with CaptureCmdOutput() as out:
+            generate_results(cmd, 'benchopt', standalone_mode=False)
+            index = tmp_path / "html" / "published.html"
+            assert "published_run" in index.read_text()
+        assert not any("published_run" in f for f in out.result_files)

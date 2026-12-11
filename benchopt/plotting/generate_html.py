@@ -1,9 +1,18 @@
+import io
+import re
+import os
+import sys
 import json
 import shutil
+import hashlib
+import tarfile
+import warnings
+import functools
 import webbrowser
 from pathlib import Path
 from datetime import datetime
 from urllib.parse import quote
+from urllib.request import Request, urlopen
 
 import pandas as pd
 from mako.template import Template
@@ -12,7 +21,9 @@ from ..results import read_results
 from ..results.parquet import get_metadata as get_parquet_metadata
 from ..utils.parametrized_name_mixin import sanitize
 
+from benchopt.config import get_setting
 from benchopt.benchmark import Benchmark
+from benchopt.benchmark import PACKAGE_NAME
 from .helpers import get_default_kinds
 from .helpers import reset_solver_styles
 from .helpers import update_plot_data_style
@@ -24,6 +35,12 @@ OUTPUTS = "outputs"
 TEMPLATE_INDEX = ROOT / "templates" / "index.mako.html"
 TEMPLATE_BENCHMARK = ROOT / "templates" / "benchmark.mako.html"
 TEMPLATE_RESULT = ROOT / "templates" / "result.mako.html"
+
+# Keys of the rendered pages of the result website, to only render the
+# result files that changed.
+BUILD_CACHE = "build_cache.json"
+# Folders of a benchmark repo the result website needs for its custom plots.
+CODE_DIRS = ("plots", PACKAGE_NAME)
 
 SYS_INFO = {
     "main": [('system-cpus', 'cpu'),
@@ -77,12 +94,32 @@ def get_results(fnames, html_root, benchmark, config=None, copy=False):
     """
     results = []
     out_dir = html_root / OUTPUTS
+    cache_file = html_root / BUILD_CACHE
+    cache = {}
+    if copy and cache_file.exists():
+        cache = json.loads(cache_file.read_text())
 
     for fname in fnames:
+        fname_short = f"{benchmark.name}_{fname.name}" if copy else fname.name
+        page = quote(
+            f"{benchmark.name}_{Path(fname_short).with_suffix('.html').name}"
+        )
+        config_ = get_parquet_metadata(fname) if config is None else config
+        # The template set in the benchmark config, relative to its folder.
+        template = config_.get('html_template')
+        if template is not None:
+            template = benchmark.benchmark_dir / template
+        key = _render_key(fname, benchmark, template) if copy else None
+        cached = cache.get(page, {})
+        if key is not None and cached.get("key") == key and (
+                html_root / page).exists():
+            # The page is up to date: only list it in the benchmark page.
+            results.append(cached["result"])
+            continue
+
         print(f"\r   Processing {fname}", end="", flush=True)
         df = read_results(fname)
 
-        config_ = get_parquet_metadata(fname) if config is None else config
         # XXX: remove in future version of benchopt
         from . import _update_legacy_view
         for name, view in config_.get('plot_configs', {}).items():
@@ -101,7 +138,7 @@ def get_results(fnames, html_root, benchmark, config=None, copy=False):
         # Copy result file if necessary
         # and give a relative path for HTML page access
         if copy:
-            fname_in_output = out_dir / f"{benchmark.name}_{fname.name}"
+            fname_in_output = out_dir / fname_short
             shutil.copy(fname, fname_in_output)
             fname = fname_in_output
         fname = fname.absolute().relative_to(html_root.absolute())
@@ -110,6 +147,8 @@ def get_results(fnames, html_root, benchmark, config=None, copy=False):
         result = dict(
             fname=str(fname),
             fname_short=fname.name,
+            page=page,
+            template=template,
             datasets=datasets,
             sysinfo=sysinfo,
             dataset_names=df['dataset_name'].unique(),
@@ -122,19 +161,60 @@ def get_results(fnames, html_root, benchmark, config=None, copy=False):
             metadata={'plot_configs': config_.get('plot_configs', {})},
         )
 
-        data, options = benchmark.get_plot_data(df, result['kinds'])
+        # On the result website, a custom plot that fails is left out.
+        data, options = benchmark.get_plot_data(
+            df, result['kinds'], skip_failed=copy
+        )
+        result['kinds'] = [k for k in result['kinds'] if k in data]
+        result['metadata']['plot_configs'] = {
+            name: view
+            for name, view in result['metadata']['plot_configs'].items()
+            if view.get('plot_kind') is None or view['plot_kind'] in data
+        }
         data = update_plot_data_style(data, plotly=True)
         result['json_plots'] = json.dumps(data)
         result['plot_options'] = options
 
         results.append(result)
+        if key is not None:
+            cache[page] = dict(key=key, result={
+                k: result[k] for k in RUN_LIST_KEYS
+            })
     print()
 
-    for result in results:
-        html_file_name = Path(result['fname_short']).with_suffix('.html').name
-        result['page'] = quote(f"{benchmark.name}_{html_file_name}")
-
+    if copy:
+        cache_file.write_text(json.dumps(cache))
     return results
+
+
+# The keys of a result that the benchmark page lists.
+RUN_LIST_KEYS = ('fname', 'fname_short', 'sysinfo', 'page', 'datasets')
+
+
+@functools.cache
+def _hash_files(*paths):
+    """MD5 of the files in ``paths``, files or folders, ignoring caches."""
+    hasher = hashlib.md5()
+    for path in map(Path, paths):
+        files = sorted(path.rglob("*")) if path.is_dir() else [path]
+        for f in files:
+            if f.is_file() and "__pycache__" not in f.parts:
+                hasher.update(f.name.encode())
+                hasher.update(f.read_bytes())
+    return hasher.hexdigest()
+
+
+def _render_key(fname, benchmark, template=None):
+    """Key of a result page: its file, benchopt's rendering code and the
+    benchmark's plot code and template, the inputs of the page."""
+    benchopt_dir = Path(__file__).parents[1]
+    code = [benchmark.benchmark_dir / d for d in CODE_DIRS] + [template]
+    return "-".join([
+        _hash_files(fname),
+        _hash_files(benchopt_dir / "plotting", benchopt_dir / "results",
+                    benchopt_dir / "benchmark.py"),
+        _hash_files(*[d for d in code if d is not None and d.exists()]),
+    ])
 
 
 def get_sysinfo(df):
@@ -251,8 +331,9 @@ def render_all_results(results, benchmark, home='index.html',
     home : str
         URL of the home page.
     template : str or Path, optional
-        Mako template used to render each run, instead of the default result
-        page. It is rendered with the same variables as the default one:
+        Mako template used to render each run, instead of the one of the
+        benchmark config, ``result['template']``, or the default result page.
+        It is rendered with the same variables as the default one:
         ``result``, ``benchmark``, ``static`` and ``home``.
 
     Returns
@@ -260,20 +341,27 @@ def render_all_results(results, benchmark, home='index.html',
     htmls : list of str
         A List of str contraining the HTML code for each benchmark run.
     """
-    template = TEMPLATE_RESULT if template is None else template
     htmls = []
     for result in results:
-        html = Template(
-            filename=str(template),
-            input_encoding="utf-8",
-            strict_undefined=True
-        ).render(
-            result=result,
-            benchmark=benchmark,
-            static=STATIC, home=home
-        )
+        # The template of the call, else the one of the benchmark config, which
+        # falls back on the default one if it fails.
+        page_template = template or result.get('template') or TEMPLATE_RESULT
+        try:
+            html = _render_result(page_template, result, benchmark, home)
+        except Exception as e:
+            if template is not None or page_template == TEMPLATE_RESULT:
+                raise
+            warnings.warn(f"Template {page_template} of {benchmark.name} "
+                          f"failed, using the default one: {e}")
+            html = _render_result(TEMPLATE_RESULT, result, benchmark, home)
         htmls.append(html)
     return htmls
+
+
+def _render_result(template, result, benchmark, home):
+    return Template(
+        filename=str(template), input_encoding="utf-8", strict_undefined=True
+    ).render(result=result, benchmark=benchmark, static=STATIC, home=home)
 
 
 def _fetch_cached_run_list(new_results, benchmark_html):
@@ -281,11 +369,8 @@ def _fetch_cached_run_list(new_results, benchmark_html):
     # an up to date list of runs.
     benchmark_html_cache = benchmark_html / 'cache_run_list.json'
     new_results = {
-        str(r['fname']): {
-            'fname': str(r['fname']), 'fname_short': str(r['fname_short']),
-            'sysinfo': r['sysinfo'],
-            'page': str(r['page']), 'datasets': r['datasets']
-        } for r in new_results
+        str(r['fname']): {k: r[k] for k in RUN_LIST_KEYS}
+        for r in new_results
     }
     if benchmark_html_cache.exists():
         results = json.loads(benchmark_html_cache.read_text())
@@ -343,13 +428,15 @@ def plot_benchmark_html(
     # Create the figures and render the page as a html.
     print("Rendering benchmark results...")
     results = get_results(fnames, html_root, benchmark, config, copy=copy)
+    # Pages up to date on the result website have no plot data to render.
+    rendered = [r for r in results if 'json_plots' in r]
     htmls = render_all_results(
-        results, benchmark, home=html_home, template=template
+        rendered, benchmark, home=html_home, template=template
     )
     print("done")
 
     # Save the resulting page in the HTML folder
-    for result, html in zip(results, htmls):
+    for result, html in zip(rendered, htmls):
         result_filename = html_root / result['page']
         result_filename.parent.mkdir(exist_ok=True)
         print(f"Writing results to {result_filename}")
@@ -371,6 +458,59 @@ def plot_benchmark_html(
     if display:
         result_filename = (html_root / results[-1]['page']).absolute()
         webbrowser.open_new_tab(result_filename.as_uri())
+
+
+def _fetch_benchmark_code(benchmark_dir):
+    """Download the folders in ``CODE_DIRS`` and the templates named by the
+    results from the GitHub repo of a benchmark, at the HEAD of its default
+    branch, in ``benchmark_dir``.
+
+    The repo is the ``url`` of ``benchmark_meta.json``. The ``github_token``
+    setting, else ``GITHUB_TOKEN``, raises GitHub's API rate limit. On failure,
+    warn and keep the folders as they are.
+    """
+    meta = json.loads((benchmark_dir / "benchmark_meta.json").read_text())
+    match = re.match(
+        r"https://github\.com/([^/]+)/([^/#?]+?)(\.git)?/?$",
+        meta.get("url") or ""
+    )
+    if match is None:
+        return
+    owner, repo = match.group(1, 2)
+    headers = {"Accept": "application/vnd.github+json"}
+    # The token of `benchopt publish`, else the one of GitHub Actions.
+    token = get_setting("github_token") or os.environ.get("GITHUB_TOKEN")
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    request = Request(
+        f"https://api.github.com/repos/{owner}/{repo}/tarball", headers=headers
+    )
+    try:
+        with urlopen(request, timeout=60) as response:
+            archive = tarfile.open(fileobj=io.BytesIO(response.read()))
+    except OSError as e:
+        warnings.warn(f"Could not fetch the code of {owner}/{repo}: {e}")
+        return
+
+    # The templates named in the metadata of the results, as path parts to
+    # compare with the archive members.
+    templates = set()
+    for f in (benchmark_dir / 'outputs').glob('*.parquet'):
+        template = get_parquet_metadata(f).get('html_template')
+        if template is not None:
+            templates.add(Path(template).parts)
+    for folder in CODE_DIRS:
+        shutil.rmtree(benchmark_dir / folder, ignore_errors=True)
+    with archive:
+        for member in archive.getmembers():
+            # Drop the top folder, named after the repo and the commit.
+            parts = Path(member.name).parts[1:]
+            in_code = len(parts) > 1 and parts[0] in CODE_DIRS
+            if (member.isfile() and (in_code or parts in templates)
+                    and ".." not in parts):
+                target = benchmark_dir.joinpath(*parts)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(archive.extractfile(member).read())
 
 
 def plot_benchmark_html_all(patterns=(), benchmark_paths=(), root=None,
@@ -397,22 +537,15 @@ def plot_benchmark_html_all(patterns=(), benchmark_paths=(), root=None,
     -------
     None
     """
-    # Parse the arguments adn get the list of benchmarks and patterns.
+    # Parse the arguments and get the list of benchmarks and patterns.
     if not benchmark_paths:
-        root = Path(root)
-        benchmarks = [
-            Benchmark(f, allow_meta_from_json=True) for f in root.iterdir()
-            if f.is_dir() and (f / 'outputs').is_dir() and f.name != "html"
-        ]
-        benchmark_paths = [b.benchmark_dir for b in benchmarks]
-    else:
         benchmark_paths = [
-            Benchmark(
-                Path(b).resolve(), allow_meta_from_json=True
-                ).benchmark_dir
-            for b in benchmark_paths
-            if Path(b).name != 'html'
+            f for f in Path(root).iterdir()
+            if f.is_dir() and (f / 'outputs').is_dir()
         ]
+    benchmark_paths = [
+        Path(b).resolve() for b in benchmark_paths if Path(b).name != 'html'
+    ]
     if not patterns:
         patterns = ['*']
 
@@ -421,6 +554,11 @@ def plot_benchmark_html_all(patterns=(), benchmark_paths=(), root=None,
             "Could not find any benchmark to render. Check that the provided "
             "root folder contains at least one benchmark."
         )
+
+    # Published benchmarks only have their results: fetch their plot code.
+    for path in benchmark_paths:
+        if not (path / "objective.py").exists():
+            _fetch_benchmark_code(path)
 
     benchmarks = [
         Benchmark(p, allow_meta_from_json=True)
@@ -442,6 +580,11 @@ def plot_benchmark_html_all(patterns=(), benchmark_paths=(), root=None,
         # Store the number of rendered results so we can easily generate the
         # index page with the number of available result files.
         benchmark.n_runs = len(result_files)
+        # Each benchmark has its own `benchmark_utils`, imported by its plots.
+        for name in list(sys.modules):
+            if name.split('.')[0] == PACKAGE_NAME:
+                del sys.modules[name]
+        benchmark.set_benchmark_module()
         if len(result_files) > 0:
             plot_benchmark_html(
                 result_files, benchmark, config=None, display=False,

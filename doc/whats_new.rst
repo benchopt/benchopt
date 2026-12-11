@@ -10,6 +10,13 @@ What's new
 Version 1.12.0 -- in development
 --------------------------------
 
+Results
+~~~~~~~
+
+- The result website shows the custom plots and HTML template of published
+  benchmarks, set with the new ``html_template`` config option, and only
+  renders the changed results. By `Thomas Moreau`_ (:gh:`1074`)
+
 API
 ~~~
 

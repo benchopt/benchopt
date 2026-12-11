@@ -76,6 +76,7 @@ DEFAULT_BENCHMARK_CONFIG = {
     "plots": None,
     "hidden_plots": None,
     "plot_configs": {},
+    "html_template": None,
     "data_home": None,
     "data_paths": {},
     "hf_repo": None,
@@ -176,6 +177,14 @@ The available options are:
   the ``Save as view`` button in the plot controls and downloading eiher the
   new HTML file to save them or the config file in the benchmark's repo,
   so that these saved views are embeded in the next plot results automatically.
+
+* ``html_template``, *str*: Path, relative to the benchmark folder, of a Mako
+  template rendering the HTML result page instead of the default one. See
+  :ref:`custom_html_page`. ``benchopt plot --html-template`` takes precedence.
+
+``benchopt plot`` stores the options ``plots``, ``hidden_plots``,
+``plot_configs`` and ``html_template`` in the metadata of the result file, so
+that the result website renders the published results with them.
 
 * ``data_home``, *str*: Allows users to define a home path where the function
   ``get_data_path()`` search data files defined in ``data_paths``.

@@ -387,25 +387,33 @@ class Benchmark:
         for plot in self.get_plots():
             plot._check()
 
-    def get_plot_data(self, df, kinds):
-        "Get the data to plot for the benchmark."
-        from .plotting.short_labels import shorten_names
+    def get_plot_data(self, df, kinds, skip_failed=False):
+        """Get the data to plot for the benchmark.
 
-        all_plots = self.get_plots()
-        self.check_plots()
+        With ``skip_failed``, a plot that fails to load, check or compute is
+        left out of the data with a warning, instead of raising.
+        """
+        from .plotting.short_labels import shorten_names
 
         # Short names for the whole report, full ones in `*_full_name`.
         df = shorten_names(df)
 
         all_data = {}
         all_options = {}
-        for plot in all_plots:
-            plot_name = plot._get_name()
-            if plot_name not in kinds:
-                continue
-            data, options = plot._get_all_plots(df)
-            all_data[plot_name] = data
-            all_options[plot_name] = options
+        for plot_cls in self._get_plots_classes():
+            plot_name = plot_cls._get_name()
+            try:
+                plot = plot_cls.get_instance()
+                plot._check()
+                if plot_name in kinds:
+                    all_data[plot_name], all_options[plot_name] = (
+                        plot._get_all_plots(df)
+                    )
+            except Exception as e:
+                if not skip_failed:
+                    raise
+                warnings.warn(f"Skipping plot '{plot_name}' of {self.name}: "
+                              f"{type(e).__name__}: {e}")
         return all_data, all_options
 
     def _list_benchmark_classes(self, base_class):
@@ -600,7 +608,7 @@ class Benchmark:
         )
 
     def get_plot_config(self, default_config=None):
-        params = ["plots", "hidden_plots", "plot_configs"]
+        params = ["plots", "hidden_plots", "plot_configs", "html_template"]
         config = {}
         for param in params:
             options = self.get_setting(param, default_config=default_config)
