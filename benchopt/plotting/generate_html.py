@@ -492,11 +492,13 @@ def _fetch_benchmark_code(benchmark_dir):
         warnings.warn(f"Could not fetch the code of {owner}/{repo}: {e}")
         return
 
-    # The templates named in the metadata of the results.
-    templates = {
-        Path(get_parquet_metadata(f).get('html_template') or '').parts
-        for f in (benchmark_dir / 'outputs').glob('*.parquet')
-    } - {()}
+    # The templates named in the metadata of the results, as path parts to
+    # compare with the archive members.
+    templates = set()
+    for f in (benchmark_dir / 'outputs').glob('*.parquet'):
+        template = get_parquet_metadata(f).get('html_template')
+        if template is not None:
+            templates.add(Path(template).parts)
     for folder in CODE_DIRS:
         shutil.rmtree(benchmark_dir / folder, ignore_errors=True)
     with archive:
