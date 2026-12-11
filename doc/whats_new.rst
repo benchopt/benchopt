@@ -15,7 +15,8 @@ API
 
 - Draw at most 10 markers per curve in scatter plots, spread over its points,
   so that dense curves stay readable. The ``max_markers`` style option changes
-  this number, ``0`` draws a marker on every point. By `Thomas Moreau`_
+  this number, ``0`` draws a marker on every point.
+  By `Thomas Moreau`_ (:gh:`1071`)
 
 .. _changes_1_11:
 
