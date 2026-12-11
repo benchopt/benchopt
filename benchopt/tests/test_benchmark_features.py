@@ -1,6 +1,7 @@
 import os
 import re
 import pickle
+import joblib
 import pytest
 from pathlib import Path
 
@@ -631,6 +632,54 @@ def test_save_final_results_with_caching(no_debug_log, sampling_strategy):
         final_results = data["final_results"].dropna()
     # save_final_results must have been called and returned a non-null value.
     assert len(final_results) >= 1
+
+
+def test_save_final_results_cached_last_point(no_debug_log):
+    # The points of a curve are cached without the solver result: when a new
+    # curve ends on a cached point, the last point is run again to save its
+    # final results.
+    objective = """
+    from benchopt.utils.temp_benchmark import TempObjective
+
+    class Objective(TempObjective):
+        def save_final_results(self, beta):
+            return float(beta[0])
+    """
+
+    solver = """
+    from benchopt.utils.temp_benchmark import TempSolver
+    import numpy as np
+
+    class Solver(TempSolver):
+        name = "stop-solver"
+        sampling_strategy = 'iteration'
+
+        def run(self, stop_val):
+            self.beta = np.full(3, float(stop_val))
+
+        def get_result(self):
+            return dict(beta=self.beta)
+    """
+
+    args = '-s stop-solver -d test-dataset -n 3 -r 1 --no-plot'.split()
+    with temp_benchmark(objective=objective, solvers=[solver]) as bench:
+        final_results = []
+        # A new timeout gives a new curve, made of the cached points.
+        for timeout in ['100', '200']:
+            with CaptureCmdOutput(delete_result_files=False) as out:
+                run([str(bench.benchmark_dir), *args, '--timeout', timeout],
+                    standalone_mode=False)
+            data = read_results(out.result_files[0])
+            final_results.append(data["final_results"].dropna().tolist())
+
+        cached_points = list(
+            bench.benchmark_dir.glob("__cache__/**/run_one_resolution/*/")
+        )
+        outputs = [joblib.load(d / "output.pkl") for d in cached_points]
+
+    assert final_results[0] == final_results[1] and final_results[0]
+    # The cached points only hold the objective values.
+    assert outputs and all(isinstance(out, list) for out in outputs)
 
 
 @pytest.mark.parametrize("n_iter", [1, 2, 5])
