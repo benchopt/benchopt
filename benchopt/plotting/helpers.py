@@ -14,6 +14,27 @@ MARKERS = {i: v for i, v in enumerate(plt.Line2D.markers)}
 MARKERS_STR = {v: i for i, v in MARKERS.items()}
 
 
+# These plots show the metric along time, one point per method when each
+# method is run once.
+RUN_ONCE_HIDDEN_KINDS = ("objective_curve", "bar_chart")
+
+
+def is_run_once(df):
+    """Whether every run of the results was fitted once."""
+    return (
+        "sampling_strategy" in df
+        and (df["sampling_strategy"] == "run_once").all()
+    )
+
+
+def get_default_kinds(benchmark, df):
+    """Plot kinds shown when the config selects none."""
+    kinds = benchmark.get_plot_names()
+    if is_run_once(df):
+        kinds = [k for k in kinds if k not in RUN_ONCE_HIDDEN_KINDS]
+    return kinds
+
+
 def reset_solver_styles():
     BasePlot._label_dict.clear()
 

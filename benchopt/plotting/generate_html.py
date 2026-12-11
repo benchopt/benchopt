@@ -10,8 +10,10 @@ from mako.template import Template
 
 from ..results import read_results
 from ..results.parquet import get_metadata as get_parquet_metadata
+from ..utils.parametrized_name_mixin import sanitize
 
 from benchopt.benchmark import Benchmark
+from .helpers import get_default_kinds
 from .helpers import reset_solver_styles
 from .helpers import update_plot_data_style
 
@@ -86,7 +88,12 @@ def get_results(fnames, html_root, benchmark, config=None, copy=False):
         for name, view in config_.get('plot_configs', {}).items():
             _update_legacy_view(name, view)
         # Sanitize the config for comparison with the plot names
-        kinds = config_.get('plots', benchmark.get_plot_names())
+        kinds = config_.get('plots')
+        if kinds is None:
+            hidden = [sanitize(k) for k in config_.get('hidden_plots') or []]
+            kinds = [
+                k for k in get_default_kinds(benchmark, df) if k not in hidden
+            ]
         kinds = [f"{k.strip().lower().replace(' ', '_')}" for k in kinds]
 
         datasets = list(df['dataset_name'].unique())

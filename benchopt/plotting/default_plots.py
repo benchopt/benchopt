@@ -1,4 +1,5 @@
 from .base import BasePlot
+from .helpers import is_run_once
 
 EPS = 1e-8
 
@@ -175,8 +176,15 @@ class BoxPlot(BasePlot):
         "dataset": ...,
         "objective": ...,
         "objective_column": ...,
-        "X_axis": ["Solver", "Iteration"],
-        "Y_axis": ["Time", "Objective Metric"],
+        # Runs fitted once have a single iteration, and their time says
+        # little next to the metric.
+        "X_axis": lambda df: (
+            ["Solver"] if is_run_once(df) else ["Solver", "Iteration"]
+        ),
+        "Y_axis": lambda df: (
+            ["Objective Metric", "Time"] if is_run_once(df)
+            else ["Time", "Objective Metric"]
+        ),
     }
 
     def plot(self, df, dataset, objective, objective_column, X_axis, Y_axis):

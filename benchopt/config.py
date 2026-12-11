@@ -88,8 +88,9 @@ benchmark. It can be used to configure the visualization or the data directory.
 The available options are:
 
 * ``plots``, *list*: Select the plots to display for the benchmark. Should be
-  valid plot kinds. The list can simply be one item by line, with each item
-  indented, as:
+  valid plot kinds. By default, all plots are shown, except the objective
+  curve and the bar chart when every method is run once. The list can simply
+  be one item by line, with each item indented, as:
 
   .. code-block:: yaml
 
