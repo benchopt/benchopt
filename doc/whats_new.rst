@@ -21,7 +21,7 @@ API
 - When every method is run once, the HTML report hides the objective curve and
   the bar chart, which only show one point per method, and the boxplot shows
   the metric first. A ``plots`` config still selects the plots to show.
-  By `Thomas Moreau`_ (:gh:`PRNUM`)
+  By `Thomas Moreau`_ (:gh:`1073`)
 
 FIX
 ~~~
