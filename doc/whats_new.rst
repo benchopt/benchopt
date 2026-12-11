@@ -27,7 +27,7 @@ API
 
 - The cache no longer stores the solver result of each point of a curve,
   which made it large for models with many coefficients. The cache of the
-  runs is reset once with this version. By `Thomas Moreau`_ (:gh:`XXXX`)
+  runs is reset once with this version. By `Thomas Moreau`_ (:gh:`1076`)
 
 - When every method is run once, the HTML report hides the objective curve and
   the bar chart, which only show one point per method, and the boxplot shows
