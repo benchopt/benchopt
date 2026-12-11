@@ -5,6 +5,17 @@ What's new
 
 .. currentmodule:: benchopt
 
+.. _changes_1_12:
+
+Version 1.12.0 -- in development
+--------------------------------
+
+FIX
+~~~
+
+- ``benchopt prepare`` fallback to ``get_data`` now works when calling
+  ``get_seed(use_repetition=True)``. By `Thomas Moreau`_ (:gh:`1070`)
+
 .. _changes_1_11:
 
 Version 1.11.0 -- 08/12/2026
