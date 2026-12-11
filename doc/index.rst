@@ -247,5 +247,6 @@ Join this endeavor! If you use benchopt in a scientific publication, please cite
    user_guide/index
    auto_examples/index
    available_benchmarks
+   Results website <https://benchopt.github.io/results/>
    contrib
    whats_new

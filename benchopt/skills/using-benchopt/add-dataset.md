@@ -75,6 +75,10 @@ a bare `self.get_seed()` returns the same seed every repetition. Add
 `use_dataset=True` to also vary the seed across datasets, so different datasets
 don't share the same draw.
 
+This includes a train/test split made in `get_data`. Do not declare a `seed` or
+`random_state` parameter: a fixed parameter gives every repetition the same
+draw, and seeds belong to `get_seed` and `benchopt run --seed`.
+
 ### Optional methods
 
 `skip(self) -> str | None`: return a reason string to skip incompatible

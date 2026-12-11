@@ -69,10 +69,11 @@ modification.
 
 ### Controlling randomness
 
-For a **stochastic evaluation** (e.g. subsampled scoring), seed from
-`self.get_seed(use_repetition=True)` — call it in `set_data` or `get_objective`;
-a bare `self.get_seed()` returns the same seed every repetition. Most objectives
-are deterministic and need no seeding.
+For a **stochastic evaluation** (e.g. subsampled scoring) or a shuffled
+cross-validation splitter, seed from `self.get_seed(use_repetition=True)`, called
+in `set_data` or `get_objective`. A bare `self.get_seed()` returns the same seed
+every repetition. Do not declare a `seed` or `random_state` parameter for this.
+Most objectives are deterministic and need no seeding.
 
 ### Optional methods
 

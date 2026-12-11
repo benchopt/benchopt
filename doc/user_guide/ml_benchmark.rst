@@ -28,7 +28,12 @@ must be defined by the user. A typical workflow is the following:
             # Specify a cross-validation splitter as the `cv` attribute.
             # This will be automatically used in `self.get_split` to split
             # the arrays provided.
-            self.cv = GroupKFold(n_splits=5, random_state=self.seed)
+            # Seed the folds with get_seed, so each repetition draws new
+            # folds (scikit-learn >= 1.6 for a shuffled GroupKFold).
+            self.cv = GroupKFold(
+                n_splits=5, shuffle=True,
+                random_state=self.get_seed(use_repetition=True),
+            )
 
             # If the cross-validation requires some metadata, it can be
             # provided in the `cv_metadata` attribute. This will be passed
