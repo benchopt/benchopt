@@ -181,7 +181,7 @@ class TestPrepareCmd:
             out.check_output("Summary: 1/1 datasets ready.")
 
     @pytest.mark.parametrize('seed_arg', [
-        'use_objective=True', 'use_solver=True', 'use_repetition=True',
+        'use_objective=True', 'use_solver=True',
     ])
     def test_get_seed_non_dataset_raises(self, seed_arg):
         """get_seed() depending on objective/solver/rep fails in prepare.
@@ -204,6 +204,40 @@ class TestPrepareCmd:
                 )
         out.check_output("is defined in the current run context")
         out.check_output("FAILED")
+
+    def test_get_seed_repetition(self):
+        """The get_data fallback runs as repetition 0, prepare has no rep."""
+        dataset = """from benchopt import BaseDataset
+            class Dataset(BaseDataset):
+                name = "dataset"
+                def get_data(self):
+                    print('#SEED=', self.get_seed(use_repetition=True))
+                    return dict(X=0, y=1)
+        """
+        with temp_benchmark(datasets=dataset) as bench:
+            with CaptureCmdOutput() as out:
+                prepare_cmd(
+                    [str(bench.benchmark_dir)],
+                    'benchopt', standalone_mode=False
+                )
+            out.check_output(r"#SEED=", repetition=1)
+            out.check_output("Summary: 1/1 datasets ready.")
+
+        dataset = """from benchopt import BaseDataset
+            class Dataset(BaseDataset):
+                name = "dataset"
+                def prepare(self):
+                    self.get_seed(use_repetition=True)
+                def get_data(self):
+                    return dict(X=0, y=1)
+        """
+        with temp_benchmark(datasets=dataset) as bench:
+            with CaptureCmdOutput(exit=1) as out:
+                prepare_cmd(
+                    [str(bench.benchmark_dir)],
+                    'benchopt', standalone_mode=False
+                )
+        out.check_output("is defined in the current run context")
 
     def test_seed_passed_to_get_seed(self):
         """The --seed value controls the seed available during prepare."""

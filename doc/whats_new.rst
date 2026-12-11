@@ -18,6 +18,12 @@ API
   this number, ``0`` draws a marker on every point.
   By `Thomas Moreau`_ (:gh:`1071`)
 
+FIX
+~~~
+
+- ``benchopt prepare`` fallback to ``get_data`` now works when calling
+  ``get_seed(use_repetition=True)``. By `Thomas Moreau`_ (:gh:`1070`)
+
 .. _changes_1_11:
 
 Version 1.11.0 -- 08/12/2026

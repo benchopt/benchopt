@@ -3,6 +3,7 @@ import inspect
 import textwrap
 import functools
 import warnings
+from dataclasses import replace as dc_replace
 from abc import ABC, abstractmethod
 from traceback import print_exc
 
@@ -369,10 +370,11 @@ class BaseDataset(ParametrizedNameMixin, DependenciesMixin, RunContextMixin,
           prepared data matches the run. If preparation does not depend on the
           seed, it can be ignored adding ``base_seed`` in
           ``prepare_cache_ignore`` (included in ``"all"``).
-        - At preparation time only the dataset is known, so ``get_seed`` (in
-          ``prepare`` or in the ``get_data`` it triggers) may only be called
-          with ``use_dataset=True``. Requesting the objective, solver or
-          repetition seed raises a ``ValueError``, as they are not yet defined.
+        - At preparation time only the dataset is known, so ``get_seed`` in
+          ``prepare`` may only be called with ``use_dataset=True``. Requesting
+          the objective, solver or repetition seed raises a ``ValueError``, as
+          they are not yet defined. The ``get_data`` fallback runs as the
+          first repetition, so it may also use ``use_repetition=True``.
           See :ref:`controlling_randomness`.
         """
         pass
@@ -397,15 +399,16 @@ class BaseDataset(ParametrizedNameMixin, DependenciesMixin, RunContextMixin,
         """Preparation function, to map to prepare or get_data.
 
         ``base_seed`` is part of the joblib cache key, ``run_context`` is not.
-        Note that only use_dataset is known at this point; requesting the
-        objective/solver/repetition seed raises an error.
+        Only the dataset is known at this point, plus repetition 0 for the
+        get_data fallback; requesting another seed raises an error.
         """
-        with run_context:
-            if type(dataset).prepare is not BaseDataset.prepare:
+        if type(dataset).prepare is not BaseDataset.prepare:
+            with run_context:
                 dataset.prepare()
-            else:
-                # Backward-compat: fall back to get_data() when prepare() is
-                # not overridden, preserving the old --download behaviour.
+        else:
+            # Backward-compat: fall back to get_data() when prepare() is not
+            # overridden. It loads the first repetition, as in `skip`.
+            with dc_replace(run_context, repetition=0, _previous=[]):
                 dataset.get_data()
 
 
