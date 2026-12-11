@@ -51,7 +51,8 @@ particular for logging, warnings and errors. The available options are:
   run fail fast (e.g. in CI or a competition worker) without polluting the
   logs.
 * ``github_token``, *str*: token to publish results on ``benchopt/results``
-  via github.
+  via github. ``benchopt generate-results`` also uses it to fetch the code of
+  the published benchmarks, with a higher rate limit of GitHub's API.
 * ``hf_token``, *str*: token to publish results on Hugging Face.
 * ``conda_cmd``, *str*: can be used to give the path to ``conda`` if it is
   not directly installed on ``$PATH``. This can also be used to use ``mamba``

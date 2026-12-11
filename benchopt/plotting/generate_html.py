@@ -21,6 +21,7 @@ from ..results import read_results
 from ..results.parquet import get_metadata as get_parquet_metadata
 from ..utils.parametrized_name_mixin import sanitize
 
+from benchopt.config import get_setting
 from benchopt.benchmark import Benchmark
 from benchopt.benchmark import PACKAGE_NAME
 from .helpers import get_default_kinds
@@ -464,8 +465,9 @@ def _fetch_benchmark_code(benchmark_dir):
     results from the GitHub repo of a benchmark, at the HEAD of its default
     branch, in ``benchmark_dir``.
 
-    The repo is the ``url`` of ``benchmark_meta.json``. On failure, warn and
-    keep the folders as they are.
+    The repo is the ``url`` of ``benchmark_meta.json``. The ``github_token``
+    setting, else ``GITHUB_TOKEN``, raises GitHub's API rate limit. On failure,
+    warn and keep the folders as they are.
     """
     meta = json.loads((benchmark_dir / "benchmark_meta.json").read_text())
     match = re.match(
@@ -476,8 +478,10 @@ def _fetch_benchmark_code(benchmark_dir):
         return
     owner, repo = match.group(1, 2)
     headers = {"Accept": "application/vnd.github+json"}
-    if os.environ.get("GITHUB_TOKEN"):
-        headers["Authorization"] = f"Bearer {os.environ['GITHUB_TOKEN']}"
+    # The token of `benchopt publish`, else the one of GitHub Actions.
+    token = get_setting("github_token") or os.environ.get("GITHUB_TOKEN")
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
     request = Request(
         f"https://api.github.com/repos/{owner}/{repo}/tarball", headers=headers
     )
