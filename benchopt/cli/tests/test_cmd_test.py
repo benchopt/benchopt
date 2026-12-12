@@ -40,8 +40,9 @@ class TestCmdTest:
         out.check_output("PASSED")
         out.check_output("FAILED", repetition=0)
 
-        # Skip install tests (one per solver/dataset ->3)..
-        out.check_output("SKIPPED", repetition=3)
+        # Skip install tests (one per solver/dataset ->3) and checkpoint test
+        # for the non-callback solver.
+        out.check_output("SKIPPED", repetition=4)
 
         # Default temp benchmark has at least one passing ``test_solver_run``
         # variant, so the all-skipped error must not appear.
@@ -66,8 +67,9 @@ class TestCmdTest:
         out.check_output("test session starts", repetition=1)
         out.check_output("PASSED")
         out.check_output("FAILED", repetition=2)
-        # Skip install tests (one per solver/dataset ->3).
-        out.check_output("SKIPPED", repetition=3)
+        # Skip install tests (one per solver/dataset ->3) and checkpoint test
+        # for the non-callback solver.
+        out.check_output("SKIPPED", repetition=4)
 
     def test_invalid_benchmark_config_is_detected(self):
         config = """
@@ -542,7 +544,8 @@ class TestCmdTest:
         out.check_output(
             "Skipped every test_solver_run variants", repetition=0
         )
-        out.check_output("Solver is not installed", repetition=1)
+        # Skipped once by test_solver_run and once by test_solver_checkpoint.
+        out.check_output("Solver is not installed", repetition=2)
 
     def test_all_skipped_error_on_unexpected_skip(self):
         # When every ``test_solver_run`` variant skips for a reason other
