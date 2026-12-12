@@ -3,6 +3,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
+from .base import BaseObjective
 from .callback import _Callback
 from .benchmark import Benchmark
 from .utils.sys_info import get_sys_info
@@ -50,8 +51,10 @@ def run_one_resolution(objective, solver, meta, stop_val):
 
     Returns
     -------
-    cost : dict
-        Details on the run and the objective value obtained.
+    cost : list of dict
+        Details on the run and the objective values obtained. The solver
+        result is left in ``solver._last_result``, out of the cache as it can
+        be large, e.g. the coefficients of a model.
     """
     # check if the module caught a failed import
     if not solver.is_installed():
@@ -65,6 +68,7 @@ def run_one_resolution(objective, solver, meta, stop_val):
     delta_t = time.perf_counter() - t_start
     result = solver.get_result()
     objective_list = objective(result)
+    solver._last_result = result
 
     # Add system info in results
     info = get_sys_info()
@@ -72,7 +76,7 @@ def run_one_resolution(objective, solver, meta, stop_val):
     return [
         dict(**meta, stop_val=stop_val, time=delta_t, **objective_dict, **info)
         for objective_dict in objective_list
-    ], result
+    ]
 
 
 def run_one_to_cvg(benchmark, dataset, objective, solver, repetition, meta,
@@ -184,18 +188,38 @@ def run_one_to_cvg(benchmark, dataset, objective, solver, repetition, meta,
             stop_val = stopping_criterion.init_stop_val()
             while not stop:
 
-                objective_list, last_result = run_one_resolution_cached(
+                # None when the point comes from the cache.
+                solver._last_result = None
+                last_stop_val = stop_val
+                last_rows = run_one_resolution_cached(
                     stop_val=stop_val, **call_args
                 )
-                curve.extend(objective_list)
+                curve.extend(last_rows)
 
                 # Check the stopping criterion and update rho if necessary.
                 stop, ctx.status, stop_val = (
                     stopping_criterion.should_stop(stop_val, curve)
                 )
 
+            # A cached last point has no result: for the objectives that save
+            # final results, run it again, in the cache and in the curve, so
+            # that the last point and the final results come from one run.
+            saves_final = (
+                type(objective).save_final_results
+                is not BaseObjective.save_final_results
+            )
+            if solver._last_result is None and saves_final:
+                rerun = benchmark.cache(run_one_resolution, force=True)
+                for _ in last_rows:
+                    curve.pop()
+                curve.extend(rerun(stop_val=last_stop_val, **call_args))
+            # The solver can be reused by the next runs: do not keep it alive.
+            last_result, solver._last_result = solver._last_result, None
+
         # Save final results if the run did not fail.
-        to_save = objective.save_final_results(**last_result)
+        to_save = None
+        if last_result is not None:
+            to_save = objective.save_final_results(**last_result)
         if to_save is not None:
             curve[-1]["final_results"] = to_save
 
