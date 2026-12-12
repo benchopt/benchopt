@@ -191,23 +191,28 @@ def run_one_to_cvg(benchmark, dataset, objective, solver, repetition, meta,
                 # None when the point comes from the cache.
                 solver._last_result = None
                 last_stop_val = stop_val
-                curve.extend(run_one_resolution_cached(
+                last_rows = run_one_resolution_cached(
                     stop_val=stop_val, **call_args
-                ))
+                )
+                curve.extend(last_rows)
 
                 # Check the stopping criterion and update rho if necessary.
                 stop, ctx.status, stop_val = (
                     stopping_criterion.should_stop(stop_val, curve)
                 )
 
-            # A cached last point has no result: run it again only for the
-            # objectives that save final results.
+            # A cached last point has no result: for the objectives that save
+            # final results, run it again, in the cache and in the curve, so
+            # that the last point and the final results come from one run.
             saves_final = (
                 type(objective).save_final_results
                 is not BaseObjective.save_final_results
             )
             if solver._last_result is None and saves_final:
-                run_one_resolution(stop_val=last_stop_val, **call_args)
+                rerun = benchmark.cache(run_one_resolution, force=True)
+                curve[len(curve) - len(last_rows):] = rerun(
+                    stop_val=last_stop_val, **call_args
+                )
             # The solver can be reused by the next runs: do not keep it alive.
             last_result, solver._last_result = solver._last_result, None
 

@@ -636,12 +636,15 @@ def test_save_final_results_with_caching(no_debug_log, sampling_strategy):
 
 def test_save_final_results_cached_last_point(no_debug_log):
     # The points of a curve are cached without the solver result: when a new
-    # curve ends on a cached point, the last point is run again to save its
-    # final results.
+    # curve ends on a cached point, the last point is run again, so that it
+    # matches the saved final results.
     objective = """
     from benchopt.utils.temp_benchmark import TempObjective
 
     class Objective(TempObjective):
+        def evaluate_result(self, beta):
+            return dict(value=float(beta[0]))
+
         def save_final_results(self, beta):
             return float(beta[0])
     """
@@ -651,33 +654,38 @@ def test_save_final_results_cached_last_point(no_debug_log):
     import numpy as np
 
     class Solver(TempSolver):
-        name = "stop-solver"
+        name = "random-solver"
         sampling_strategy = 'iteration'
 
         def run(self, stop_val):
-            self.beta = np.full(3, float(stop_val))
+            self.beta = np.random.rand(3)
 
         def get_result(self):
             return dict(beta=self.beta)
     """
 
-    args = '-s stop-solver -d test-dataset -n 3 -r 1 --no-plot'.split()
+    args = '-s random-solver -d test-dataset -n 3 -r 1 --no-plot'.split()
     with temp_benchmark(objective=objective, solvers=[solver]) as bench:
-        final_results = []
+        curves = []
         # A new timeout gives a new curve, made of the cached points.
         for timeout in ['100', '200']:
             with CaptureCmdOutput(delete_result_files=False) as out:
                 run([str(bench.benchmark_dir), *args, '--timeout', timeout],
                     standalone_mode=False)
-            data = read_results(out.result_files[0])
-            final_results.append(data["final_results"].dropna().tolist())
+            curves.append(read_results(out.result_files[0]))
 
         cached_points = list(
             bench.benchmark_dir.glob("__cache__/**/run_one_resolution/*/")
         )
         outputs = [joblib.load(d / "output.pkl") for d in cached_points]
 
-    assert final_results[0] == final_results[1] and final_results[0]
+    for curve in curves:
+        last = curve.dropna(subset=["final_results"])
+        assert len(last) == 1
+        assert last["final_results"].iloc[0] == last["objective_value"].iloc[0]
+    # Only the last point was run again.
+    first, second = (c["objective_value"].tolist() for c in curves)
+    assert first[:-1] == second[:-1] and first[-1] != second[-1]
     # The cached points only hold the objective values.
     assert outputs and all(isinstance(out, list) for out in outputs)
 
