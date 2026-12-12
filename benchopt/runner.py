@@ -210,9 +210,9 @@ def run_one_to_cvg(benchmark, dataset, objective, solver, repetition, meta,
             )
             if solver._last_result is None and saves_final:
                 rerun = benchmark.cache(run_one_resolution, force=True)
-                curve[len(curve) - len(last_rows):] = rerun(
-                    stop_val=last_stop_val, **call_args
-                )
+                for _ in last_rows:
+                    curve.pop()
+                curve.extend(rerun(stop_val=last_stop_val, **call_args))
             # The solver can be reused by the next runs: do not keep it alive.
             last_result, solver._last_result = solver._last_result, None
 
