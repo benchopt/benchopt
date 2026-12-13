@@ -25,7 +25,15 @@ API
   ``benchmark-git-dirty``, the hash of each component file
   ``file_hash_{objective,solver,dataset}`` and of the ``benchmark_utils``
   folder ``benchmark-utils-hash``, and the version of benchopt
-  ``version-benchopt``. By `Thomas Moreau`_ (:gh:`1077`)
+  ``version-benchopt``. They are fixed when a run is computed, so cached rows
+  keep the version that produced them. By `Thomas Moreau`_ (:gh:`1077`)
+
+- The cache of the runs ignores the edits that cannot change the results:
+  comments, formatting, docstrings, the ``parameters`` grid and the
+  ``requirements`` of a component, and the location of the benchmark.
+  Cached rows show the current descriptions. A run reused after a
+  change in ``benchmark_utils`` is reported. See :ref:`run_caching`.
+  By `Thomas Moreau`_ (:gh:`1077`)
 
 - Draw at most 10 markers per curve in scatter plots, spread over its points,
   so that dense curves stay readable. The ``max_markers`` style option changes

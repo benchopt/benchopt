@@ -102,7 +102,7 @@ def _materialize_axes(order, datasets, objectives, solvers):
 
 
 def _run_meta(benchmark, dataset, objective, solver, rep):
-    """Build the per-run ``meta`` dict (feeds display and the cache key)."""
+    """Build the per-run ``meta`` dict, merged in the rows after the cache."""
     # A single run gives one point, also with a callback. Otherwise, for
     # plotting purposes, consider 'callback' as 'iteration'.
     criterion = solver.get_current('_stopping_criterion')
@@ -127,13 +127,10 @@ def _run_meta(benchmark, dataset, objective, solver, rep):
         'run_id': solver.run_id_,
         'sampling_strategy': sampling_strategy,
         'file_objective': objective._module_filename.name,
-        'file_hash_objective': objective._file_hash,
         **{f"p_obj_{k}": v for k, v in objective._parameters.items()},
         'file_solver': f"solvers/{solver._module_filename.name}",
-        'file_hash_solver': solver._file_hash,
         **{f"p_solver_{k}": v for k, v in solver._parameters.items()},
         'file_dataset': f"datasets/{dataset._module_filename.name}",
-        'file_hash_dataset': dataset._file_hash,
         **{f"p_dataset_{k}": v for k, v in dataset._parameters.items()},
     }
 
@@ -244,9 +241,17 @@ def generate_run_kwargs(
         )
         with run_ctx:
             meta = _run_meta(benchmark, dataset, objective, solver, rep)
+        # The cache hashes this key instead of the components and `meta`.
+        cache_key = dict(
+            base_seed=benchmark.seed, repetition=rep,
+            dataset=dataset._get_cache_key(),
+            objective=objective._get_cache_key(),
+            solver=solver._get_cache_key(),
+        )
         return dict(
             benchmark=benchmark, dataset=dataset, objective=objective,
-            solver=solver, repetition=rep, meta=meta, timeout=timeout,
+            solver=solver, repetition=rep, meta=meta, cache_key=cache_key,
+            timeout=timeout,
             max_runs=max_runs, terminal=terminal, run_context=run_ctx,
             force=is_matched(str(solver), forced_solvers, default=False),
         )

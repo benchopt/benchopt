@@ -226,6 +226,11 @@ def _load_class_from_module(benchmark_dir, module_filename, class_name):
     klass._module_filename = module_filename.resolve()
     klass._benchmark_dir = benchmark_dir.resolve()
     klass._file_hash = get_file_hash(klass._module_filename)
+    try:
+        # At load, to match the code that runs even if the file is edited.
+        klass._code_hash = get_code_hash(klass._module_filename, class_name)
+    except SyntaxError:  # The class fails to import and never runs.
+        klass._code_hash = None
 
     return klass
 
@@ -261,6 +266,42 @@ def get_file_hash(filename):
     with open(filename, 'rb') as f:
         hasher.update(f.read())
     return hasher.hexdigest()
+
+
+# Attributes of a component class that cannot change its results, except
+# through its name, which the cache key holds.
+CACHE_IGNORED_ATTRS = {
+    'name', 'parameters', 'parameter_template', 'requirements',
+    'install_cmd', 'install_script', 'test_config', 'test_dataset_name',
+    'prepare_cache_ignore', 'url', 'python_version', 'min_benchopt_version',
+}
+
+
+def get_code_hash(filename, class_name):
+    """MD5 hash of a module's code, ignoring formatting, comments, docstrings
+    and the ``CACHE_IGNORED_ATTRS`` of the class ``class_name``.
+
+    It depends on the Python version, as it hashes the AST.
+    """
+    tree = ast.parse(Path(filename).read_bytes())
+    for node in ast.walk(tree):
+        if not isinstance(node, (
+                ast.Module, ast.ClassDef, ast.FunctionDef,
+                ast.AsyncFunctionDef)):
+            continue
+        if ast.get_docstring(node, clean=False) is not None:
+            node.body = node.body[1:]
+        if isinstance(node, ast.ClassDef) and node.name == class_name:
+            node.body = [
+                stmt for stmt in node.body
+                if not all(
+                    isinstance(t, ast.Name) and t.id in CACHE_IGNORED_ATTRS
+                    for t in getattr(stmt, 'targets', [
+                        getattr(stmt, 'target', None)
+                    ])
+                )
+            ]
+    return hashlib.md5(ast.dump(tree).encode()).hexdigest()
 
 
 def _reconstruct_class(

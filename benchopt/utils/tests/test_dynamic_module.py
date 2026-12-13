@@ -553,3 +553,32 @@ def test_reload_class_after_install(tmp_path, safe_import):
         finally:
             sys.path.remove(str(tmp_path))
             sys.modules.pop(pkg, None)
+
+
+CODE_HASH_REF = (
+    'import os\n\nclass Solver:\n    name = "a"\n'
+    '    def run(self):\n        return os.sep\n\n'
+    'class Other:\n    name = "c"\n'
+)
+
+
+@pytest.mark.parametrize("old, new, same", [
+    # Formatting, comments, docstrings and ignored attributes.
+    ('import os\n', '"""Doc."""\nimport os  # comment\n\n', True),
+    ('class Solver:\n', 'class Solver:\n    """Doc."""\n', True),
+    ('name = "a"', 'name = "b"\n    requirements = ["numpy"]', True),
+    ('def run(self):\n', 'def run(self):\n        """Doc."""\n', True),
+    # Code of the module, or ignored names outside the component class.
+    ('import os', 'import os.path', False),
+    ('os.sep', 'os.pathsep', False),
+    ('name = "c"', 'name = "d"', False),
+])
+def test_get_code_hash(tmp_path, old, new, same):
+    from benchopt.utils.dynamic_modules import get_code_hash
+
+    ref, other = tmp_path / "ref.py", tmp_path / "other.py"
+    ref.write_text(CODE_HASH_REF)
+    assert CODE_HASH_REF.count(old) == 1
+    other.write_text(CODE_HASH_REF.replace(old, new))
+    hashes = [get_code_hash(f, "Solver") for f in (ref, other)]
+    assert (hashes[0] == hashes[1]) == same

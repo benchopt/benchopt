@@ -203,6 +203,22 @@ class ParametrizedNameMixin(metaclass=ComponentMeta):
         """Compute the parametrized name for a given set of parameters."""
         return str(cls.get_instance(**parameters))
 
+    def _get_cache_key(self):
+        """Return what identifies the results of this component in the cache.
+
+        Unlike pickling, it ignores what cannot change the results, see
+        :func:`benchopt.utils.dynamic_modules.get_code_hash`, and the location
+        of the benchmark. The name stays in, as the seeds depend on it.
+        """
+        klass = self.__class__
+        path = klass._module_filename
+        if path.is_relative_to(klass._benchmark_dir):
+            path = path.relative_to(klass._benchmark_dir)
+        return (
+            path.as_posix(), klass._code_hash, str(self), self._parameters,
+            self._get_state(),
+        )
+
     @staticmethod
     def _load_instance(benchmark_dir, cls_info, parameters):
         # Make sure the running benchmark is set before loading the instance.

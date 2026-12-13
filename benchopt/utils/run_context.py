@@ -37,7 +37,7 @@ class RunContext:
     their methods, with ``with run_context:``.
 
     Config fields (set once in ``_run_benchmark``):
-        run_output_base, pdb, parallel_config, base_seed
+        run_output_base, pdb, parallel_config, base_seed, code_info
 
     Per-run fields (filled by ``for_run`` for each dataset × objective ×
     solver × rep):
@@ -51,6 +51,9 @@ class RunContext:
     # Parallel config of the benchmark, as given by `--parallel-config`.
     parallel_config: dict | None = field(default=None, repr=False)
     base_seed: int | str = ""
+    # Version of the code at launch, see `get_benchmark_info`, stored in the
+    # rows of each run so cached rows keep the version that computed them.
+    code_info: dict = field(default_factory=dict, repr=False)
     # Per-run fields — cloned/updated for each (dataset, obj, solver, rep).
     # A field left as None means the corresponding component is not available
     # in this context (e.g. objective/solver/repetition during prepare) and

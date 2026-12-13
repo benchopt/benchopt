@@ -1,5 +1,6 @@
-import pytest
 import re
+import sys
+import pytest
 import inspect
 
 from benchopt.cli.main import run
@@ -373,6 +374,72 @@ class TestCache:
 
         # Check that the 2nd run is not cached and the cache is invalidated.
         out.check_output("#RUN_SOLVER_MODIFIED", repetition=n_reps)
+
+    def test_cache_key(self, no_debug_log, tmp_path, monkeypatch):
+        # Edits that cannot change the results keep the cache, and so does
+        # moving the benchmark. A new seed or name does not.
+        import shutil
+        cmd = ["--no-plot", "-d", "test-dataset"]
+        with temp_benchmark(
+                datasets=self.dataset, solvers=self.solver,
+        ) as bench:
+            with CaptureCmdOutput() as out:
+                run([str(bench.benchmark_dir), *cmd], standalone_mode=False)
+            out.check_output("#RUN_SOLVER", repetition=1)
+
+            solver_file = bench.benchmark_dir / 'solvers' / 'solver_0.py'
+            solver_file.write_text(solver_file.read_text().replace(
+                'name = "test-solver"',
+                '"""New description."""\n    # A comment\n'
+                '    name = "test-solver"\n    test_config = {}',
+            ))
+            # Load the edited file, as a new process would.
+            for name in [m for m in sys.modules if "benchopt_benchmarks" in m]:
+                monkeypatch.delitem(sys.modules, name)
+            with CaptureCmdOutput(delete_result_files=False) as out:
+                run([str(bench.benchmark_dir), *cmd], standalone_mode=False)
+            out.check_output("#RUN_SOLVER", repetition=0)
+            df = read_results(out.result_files[0])
+            assert (df["solver_description"] == "New description.").all()
+
+            moved = tmp_path / "moved"
+            shutil.copytree(bench.benchmark_dir, moved)
+            with CaptureCmdOutput() as out:
+                run([str(moved), *cmd], standalone_mode=False)
+                run([str(moved), *cmd, "--seed", "1"], standalone_mode=False)
+            out.check_output("#RUN_SOLVER", repetition=1)
+
+            # The seeds depend on the name, so a renamed solver runs again.
+            solver_file = moved / 'solvers' / 'solver_0.py'
+            solver_file.write_text(solver_file.read_text().replace(
+                'name = "test-solver"', 'name = "renamed"'
+            ))
+            for name in [m for m in sys.modules if "benchopt_benchmarks" in m]:
+                monkeypatch.delitem(sys.modules, name)
+            with CaptureCmdOutput() as out:
+                run([str(moved), *cmd], standalone_mode=False)
+            out.check_output("#RUN_SOLVER", repetition=1)
+
+    def test_benchmark_utils_change(self, no_debug_log):
+        # A cached run is reused after a change of `benchmark_utils`, and the
+        # reuse is reported.
+        with temp_benchmark(
+                datasets=self.dataset, solvers=self.solver,
+                benchmark_utils={"helpers.py": "A = 1"},
+        ) as bench:
+            cmd = [str(bench.benchmark_dir), "--no-plot", "-d", "test-dataset"]
+            with CaptureCmdOutput() as out:
+                run(cmd, standalone_mode=False)
+                run(cmd, standalone_mode=False)
+                helpers = bench.benchmark_dir / "benchmark_utils/helpers.py"
+                helpers.write_text("A = 2")
+                run(cmd, standalone_mode=False)
+                # A new timeout only reuses the points of the inner cache.
+                run([*cmd, "--timeout", "50"], standalone_mode=False)
+
+        out.check_output("#RUN_SOLVER", repetition=1)
+        out.check_output("1 runs reused results computed before "
+                         "benchmark_utils changed", repetition=2)
 
 
 class TestSeed:
