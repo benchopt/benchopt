@@ -110,12 +110,21 @@ def _get_folder_hash(folder):
 def get_benchmark_info(benchmark_dir):
     "Return the version of benchopt and of the benchmark code."
     from benchopt import __version__
+    sha = _run_git(benchmark_dir, "rev-parse", "HEAD")
+    dirty = None
+    if sha is not None:
+        # Untracked files are ignored: results and cache would mark most runs.
+        dirty = _run_git(
+            benchmark_dir, "status", "--porcelain", "--untracked-files=no",
+            "--", "."
+        ) != ""
     return {
         "version-benchopt": __version__,
         "benchmark-git-tag": _run_git(
             benchmark_dir, "describe", "--tags", "--abbrev=0"
         ),
-        "benchmark-git-sha": _run_git(benchmark_dir, "rev-parse", "HEAD"),
+        "benchmark-git-sha": sha,
+        "benchmark-git-dirty": dirty,
         "benchmark-utils-hash": _get_folder_hash(
             Path(benchmark_dir) / "benchmark_utils"
         ),

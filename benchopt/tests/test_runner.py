@@ -1184,6 +1184,8 @@ def test_code_version_in_results(no_debug_log, use_git, monkeypatch,
     # No git error is printed when the benchmark is not a git repository.
     out.check_output("fatal", repetition=0)
     assert df["benchmark-git-sha"].unique().tolist() == [sha]
+    dirty = False if use_git else None
+    assert df["benchmark-git-dirty"].unique().tolist() == [dirty]
     assert df["benchmark-git-tag"].unique().tolist() == [tag]
     assert (df["version-benchopt"] == __version__).all()
     assert df["benchmark-utils-hash"].notna().all()
@@ -1197,5 +1199,29 @@ def test_run_git_without_git(monkeypatch, tmp_path, capsys):
     info = get_benchmark_info(tmp_path)
     assert info["benchmark-git-sha"] is None
     assert info["benchmark-git-tag"] is None
+    assert info["benchmark-git-dirty"] is None
     assert info["benchmark-utils-hash"] is None
     assert capsys.readouterr() == ("", "")
+
+
+def test_benchmark_git_dirty(tmp_path):
+    # Only uncommitted changes of tracked files mark the benchmark as dirty.
+    import subprocess
+    from benchopt.utils.sys_info import get_benchmark_info
+
+    def dirty():
+        return get_benchmark_info(tmp_path)["benchmark-git-dirty"]
+
+    git = ["git", "-C", str(tmp_path), "-c", "user.name=a",
+           "-c", "user.email=a@a"]
+    assert dirty() is None  # not a git repository
+    subprocess.run([*git, "init", "-q"], check=True)
+    (tmp_path / "objective.py").write_text("a = 1\n")
+    subprocess.run([*git, "add", "."], check=True)
+    assert dirty() is None  # no commit, so no sha
+    subprocess.run([*git, "commit", "-qm", "init"], check=True)
+    assert dirty() is False
+    (tmp_path / "untracked.py").write_text("b = 1\n")
+    assert dirty() is False
+    (tmp_path / "objective.py").write_text("a = 2\n")
+    assert dirty() is True

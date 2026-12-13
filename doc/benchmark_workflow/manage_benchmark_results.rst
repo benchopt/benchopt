@@ -44,11 +44,12 @@ The DataFrame contains the following columns:
 The remaining columns are informations about the system used to run the
 benchmark, with keys ``{'env_OMP_NUM_THREADS', 'platform', 'platform-architecture', 'platform-release', 'platform-version', 'system-cpus', 'system-processor', 'system-ram (GB)', 'version-cuda', 'version-numpy', 'version-scipy', 'run_date'}``.
 
-The columns ``version-benchopt``, ``benchmark-git-tag``, ``benchmark-git-sha``
-and ``benchmark-utils-hash`` record the version of the code used for the run:
-the version of benchopt, the latest git tag and the commit of the benchmark,
-and the MD5 hash of the python files in ``benchmark_utils``. The git columns
-are empty when the benchmark is not in a git repository or git is not
+The columns ``version-benchopt``, ``benchmark-git-tag``, ``benchmark-git-sha``,
+``benchmark-git-dirty`` and ``benchmark-utils-hash`` record the version of the
+code used for the run: the version of benchopt, the latest git tag and the
+commit of the benchmark, whether tracked files of the benchmark had uncommitted
+changes, and the MD5 hash of the python files in ``benchmark_utils``. The git
+columns are empty when the benchmark is not in a git repository or git is not
 installed.
 
 

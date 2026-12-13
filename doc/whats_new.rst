@@ -21,7 +21,8 @@ API
 ~~~
 
 - The results record the version of the benchmark code: the commit
-  ``benchmark-git-sha``, the hash of each component file
+  ``benchmark-git-sha`` and whether it had uncommitted changes
+  ``benchmark-git-dirty``, the hash of each component file
   ``file_hash_{objective,solver,dataset}`` and of the ``benchmark_utils``
   folder ``benchmark-utils-hash``, and the version of benchopt
   ``version-benchopt``. By `Thomas Moreau`_ (:gh:`XXXX`)
