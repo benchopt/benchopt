@@ -210,14 +210,7 @@ class ParametrizedNameMixin(metaclass=ComponentMeta):
         :func:`benchopt.utils.dynamic_modules.get_code_hash`, and the location
         of the benchmark. The name stays in, as the seeds depend on it.
         """
-        klass = self.__class__
-        path = klass._module_filename
-        if path.is_relative_to(klass._benchmark_dir):
-            path = path.relative_to(klass._benchmark_dir)
-        return (
-            path.as_posix(), klass._code_hash, str(self), self._parameters,
-            self._get_state(),
-        )
+        return self.__class__._code_hash, str(self), self._parameters
 
     @staticmethod
     def _load_instance(benchmark_dir, cls_info, parameters):
@@ -248,30 +241,13 @@ class ParametrizedNameMixin(metaclass=ComponentMeta):
 
         return str(benchmark_dir), cls_info, self._parameters
 
-    def __setstate__(self, state):
-        """Default setstate method to reconstruct the instance.
-
-        If `_get_state` is defined, this function should be overridden.
-        """
-        assert len(state) == 0, (
-            "If `_get_state` is defined, this function should be overridden."
-        )
-
-    def _get_state(self):
-        return {}
-
     def __reduce__(self):
-        """Control pickling for inter-workers communication and hashing.
+        """Control pickling for inter-workers communication.
 
-        Instances are reconstructed via ``_load_instance(*_get_mixin_args())``
-        and then ``__setstate__(_get_state())`` is called.  Only what
-        ``_get_mixin_args`` and ``_get_state`` return survives the round-trip;
-        any instance attribute not included there is silently dropped.
-
-        To persist extra attributes across pickling, override ``_get_state``
-        (and the matching ``__setstate__``) in the subclass. `.
+        Instances are reconstructed via ``_load_instance(*_get_mixin_args())``.
+        Any instance attribute not included there is silently dropped.
         """
-        return self._load_instance, self._get_mixin_args(), self._get_state()
+        return self._load_instance, self._get_mixin_args()
 
 
 def expand(keys, values):

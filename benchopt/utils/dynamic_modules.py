@@ -268,8 +268,7 @@ def get_file_hash(filename):
     return hasher.hexdigest()
 
 
-# Attributes of a component class that cannot change its results, except
-# through its name, which the cache key holds.
+# Attributes of a component class that cannot change its results.
 CACHE_IGNORED_ATTRS = {
     'name', 'parameters', 'parameter_template', 'requirements',
     'install_cmd', 'install_script', 'test_config', 'test_dataset_name',
