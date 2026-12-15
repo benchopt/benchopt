@@ -193,11 +193,13 @@ or `SingleRunCriterion`. See [add-solver.md](./add-solver.md) for the fix.
 ### Stale-cache surprises
 
 `benchopt run` caches each `(solver, dataset, rep)` with `joblib.Memory`, keyed on
-the **function source + parameters**. Editing a solver's own `.py` invalidates its
-cache automatically — but changes that don't alter that function's source do
-**not**, so you can silently get old numbers after:
+the **code of the component files + parameters + seed**. Editing the code of a
+solver's own `.py` invalidates its cache automatically (comments, docstrings
+or `requirements` do not). Other changes do **not**, so you can get old
+numbers after:
 
-- editing an **imported helper module** (the solver source is unchanged),
+- editing **`benchmark_utils`** (the run prints how many runs reused results
+  computed before the change),
 - changing a **data file** or external resource `get_data()` reads,
 - upgrading a **dependency** that changes results.
 

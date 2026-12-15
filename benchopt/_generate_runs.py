@@ -102,7 +102,7 @@ def _materialize_axes(order, datasets, objectives, solvers):
 
 
 def _run_meta(benchmark, dataset, objective, solver, rep):
-    """Build the per-run ``meta`` dict (feeds display and the cache key)."""
+    """Build the per-run ``meta`` dict, merged in the rows after the cache."""
     # A single run gives one point, also with a callback. Otherwise, for
     # plotting purposes, consider 'callback' as 'iteration'.
     criterion = solver.get_current('_stopping_criterion')
@@ -243,7 +243,8 @@ def generate_run_kwargs(
             meta = _run_meta(benchmark, dataset, objective, solver, rep)
         return dict(
             benchmark=benchmark, dataset=dataset, objective=objective,
-            solver=solver, repetition=rep, meta=meta, timeout=timeout,
+            solver=solver, repetition=rep, base_seed=benchmark.seed,
+            meta=meta, timeout=timeout,
             max_runs=max_runs, terminal=terminal, run_context=run_ctx,
             force=is_matched(str(solver), forced_solvers, default=False),
         )

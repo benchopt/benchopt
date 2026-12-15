@@ -224,7 +224,6 @@ class BaseSolver(ParametrizedNameMixin, DependenciesMixin, RunContextMixin,
             run_once_cb = _Callback(
                 lambda x: [{'objective_value': 1}],
                 solver=self,
-                meta={},
                 stopping_criterion=stopping_criterion
             )
             self.pre_run_hook(run_once_cb)

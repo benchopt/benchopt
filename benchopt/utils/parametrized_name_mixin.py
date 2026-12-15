@@ -204,58 +204,42 @@ class ParametrizedNameMixin(metaclass=ComponentMeta):
         return str(cls.get_instance(**parameters))
 
     @staticmethod
-    def _load_instance(benchmark_dir, cls_info, parameters):
-        # Make sure the running benchmark is set before loading the instance.
-        from benchopt.benchmark import Benchmark
-        Benchmark(benchmark_dir)
-
-        # Load the dynamic class
+    def _load_instance(cls_info, parameters):
+        from benchopt.benchmark import get_running_benchmark
+        benchmark = get_running_benchmark()
+        if benchmark is None:
+            raise RuntimeError(
+                "Benchmark components can only be unpickled after their "
+                "benchmark, pickled before them, see `Benchmark.__setstate__`."
+            )
         from benchopt.utils.dynamic_modules import _reconstruct_class
-        klass = _reconstruct_class(benchmark_dir, *cls_info)
+        klass = _reconstruct_class(benchmark.benchmark_dir, *cls_info)
 
         # Set the parameters of the parametrized class.
         obj = klass.get_instance(**parameters)
         return obj
 
     def _get_mixin_args(self):
-        """Get the arguments necessary to reconstruct the instance."""
+        """Get the arguments necessary to reconstruct the instance.
 
-        cls_info = (
-            str(self.__class__._module_filename),
-            self.__class__._base_class_name,
-            self.__class__._file_hash
-        )
-
-        # Send the benchmark folder to the instance so it can access the config
-        from benchopt.benchmark import get_running_benchmark
-        benchmark_dir = get_running_benchmark().benchmark_dir
-
-        return str(benchmark_dir), cls_info, self._parameters
-
-    def __setstate__(self, state):
-        """Default setstate method to reconstruct the instance.
-
-        If `_get_state` is defined, this function should be overridden.
+        They are also what joblib hashes for the cache: the module path is
+        relative to the benchmark, and the code hash ignores what cannot change
+        the results, see :func:`benchopt.utils.dynamic_modules.get_code_hash`.
         """
-        assert len(state) == 0, (
-            "If `_get_state` is defined, this function should be overridden."
-        )
-
-    def _get_state(self):
-        return {}
+        klass = self.__class__
+        path = klass._module_filename
+        if path.is_relative_to(klass._benchmark_dir):
+            path = path.relative_to(klass._benchmark_dir)
+        cls_info = (path.as_posix(), klass._base_class_name, klass._code_hash)
+        return cls_info, self._parameters
 
     def __reduce__(self):
         """Control pickling for inter-workers communication and hashing.
 
-        Instances are reconstructed via ``_load_instance(*_get_mixin_args())``
-        and then ``__setstate__(_get_state())`` is called.  Only what
-        ``_get_mixin_args`` and ``_get_state`` return survives the round-trip;
-        any instance attribute not included there is silently dropped.
-
-        To persist extra attributes across pickling, override ``_get_state``
-        (and the matching ``__setstate__``) in the subclass. `.
+        Instances are reconstructed via ``_load_instance(*_get_mixin_args())``.
+        Any instance attribute not included there is silently dropped.
         """
-        return self._load_instance, self._get_mixin_args(), self._get_state()
+        return self._load_instance, self._get_mixin_args()
 
 
 def expand(keys, values):
