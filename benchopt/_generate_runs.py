@@ -241,17 +241,10 @@ def generate_run_kwargs(
         )
         with run_ctx:
             meta = _run_meta(benchmark, dataset, objective, solver, rep)
-        # The cache hashes this key instead of the components and `meta`.
-        cache_key = dict(
-            base_seed=benchmark.seed, repetition=rep,
-            dataset=dataset._get_cache_key(),
-            objective=objective._get_cache_key(),
-            solver=solver._get_cache_key(),
-        )
         return dict(
             benchmark=benchmark, dataset=dataset, objective=objective,
-            solver=solver, repetition=rep, meta=meta, cache_key=cache_key,
-            timeout=timeout,
+            solver=solver, repetition=rep, base_seed=benchmark.seed,
+            meta=meta, timeout=timeout,
             max_runs=max_runs, terminal=terminal, run_context=run_ctx,
             force=is_matched(str(solver), forced_solvers, default=False),
         )

@@ -270,9 +270,9 @@ def get_file_hash(filename):
 
 # Attributes of a component class that cannot change its results.
 CACHE_IGNORED_ATTRS = {
-    'name', 'parameters', 'parameter_template', 'requirements',
-    'install_cmd', 'install_script', 'test_config', 'test_dataset_name',
-    'prepare_cache_ignore', 'url', 'python_version', 'min_benchopt_version',
+    'parameters', 'requirements', 'install_cmd', 'install_script',
+    'test_config', 'test_dataset_name', 'prepare_cache_ignore', 'url',
+    'python_version', 'min_benchopt_version',
 }
 
 
@@ -304,7 +304,7 @@ def get_code_hash(filename, class_name):
 
 
 def _reconstruct_class(
-        benchmark_dir, module_filename, class_name, pickled_module_hash
+        benchmark_dir, module_filename, class_name, pickled_code_hash
 ):
     """Retrieve a class in module defined by its filename.
 
@@ -313,24 +313,26 @@ def _reconstruct_class(
     benchmark_dir : str or Path
         Folder containing the benchmark.
     module_filename : str or Path
-        Path to the module from which the class should be retrieved.
+        Path to the module from which the class should be retrieved, relative
+        to ``benchmark_dir`` or absolute.
     class_name : str
         Name of the class to retrieve.
-    module_hash : str or None
-        MD5 hash of the module file, to ensure the module did not changed.
+    pickled_code_hash : str
+        Code hash of the class when pickled, see :func:`get_code_hash`, to
+        ensure the code did not change.
 
     Returns
     -------
     class: type
         The class that was requested.
     """
-    module_hash = get_file_hash(module_filename)
-    assert pickled_module_hash == module_hash, (
+    module_filename = Path(benchmark_dir) / module_filename
+    klass = _load_class_from_module(benchmark_dir, module_filename, class_name)
+    assert pickled_code_hash == klass._code_hash, (
         f'{class_name} class changed between pickle and unpickle. This '
         'object should not be stored using pickle for long term storage.'
     )
-
-    return _load_class_from_module(benchmark_dir, module_filename, class_name)
+    return klass
 
 
 def _set_cls_attr_from_ast(module_file, base_cls, ctx, benchmark_dir):

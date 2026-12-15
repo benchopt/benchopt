@@ -419,11 +419,13 @@ class TestParametrizedNameMixin:
     def test_pickling_preserves_parameters(self):
         # Instances can be pickled by joblib and reconstructed with intact
         # parameters (uses __reduce__ -> _load_instance -> _get_mixin_args).
+        from benchopt.parallel_backends import RunBatch
         with temp_benchmark(datasets=self.dataset) as bench:
             cls = bench.get_datasets()[0]
             instance = cls.get_instance(n=1000, seed=1)
             reprs = Parallel(n_jobs=2)(
-                delayed(repr)(instance) for _ in range(2)
+                delayed(lambda b: repr(b[0]))(RunBatch([instance], bench))
+                for _ in range(2)
             )
         assert reprs == ["test-dataset[n=1000,seed=1]"] * 2
 
@@ -432,6 +434,7 @@ class TestParametrizedNameMixin:
         # should not appear in the pickle: the reconstructed instance must be
         # clean so that workers load fresh data rather than inheriting a
         # potentially large cached payload from the parent process.
+        from benchopt.parallel_backends import RunBatch
         dataset = self.dataset.replace("# CUSTOM", "")
         with temp_benchmark(datasets=dataset) as bench:
             cls = bench.get_datasets()[0]
@@ -441,7 +444,10 @@ class TestParametrizedNameMixin:
             assert hasattr(instance, '_data')
 
             has_data = Parallel(n_jobs=2)(
-                delayed(hasattr)(instance, '_data') for _ in range(2)
+                delayed(lambda b: hasattr(b[0], "_data"))(
+                    RunBatch([instance], bench)
+                )
+                for _ in range(2)
             )
         # Workers reconstruct via _load_instance, which does not carry _data
         assert has_data == [False, False]

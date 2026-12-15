@@ -19,8 +19,7 @@ from ._generate_runs import generate_run_kwargs
 
 FAILURE_STATUS = ['diverged', 'error', 'interrupted']
 SUCCESS_STATUS = ['done', 'max_runs', 'timeout']
-# Hashed through the `cache_key` argument instead.
-RESOLUTION_CACHE_IGNORE = ['objective', 'solver', 'provenance']
+RESOLUTION_CACHE_IGNORE = ['provenance']
 
 
 class FailedRun(RuntimeError):
@@ -35,18 +34,23 @@ class FailedRun(RuntimeError):
 ##################################
 
 
-def run_one_resolution(objective, solver, cache_key, provenance, stop_val):
+def run_one_resolution(dataset, objective, solver, base_seed, repetition,
+                       provenance, stop_val):
     """Run one resolution of the solver.
 
     Parameters
     ----------
+    dataset : instance of BaseDataset
+        The dataset of the objective. Only used by the cache key, with
+        ``base_seed`` and ``repetition``, to tell runs apart.
     objective : instance of BaseObjective
         The objective to minimize.
     solver : instance of BaseSolver
         The solver to use.
-    cache_key : dict
-        Hashed by the cache in place of ``objective`` and ``solver``, see
-        ``generate_run_kwargs``.
+    base_seed : int
+        The seed of the benchmark.
+    repetition : int
+        Index of the repetition being run.
     provenance : dict
         Version of the code, stored in the rows so cached points keep it.
     stop_val : int | float
@@ -85,9 +89,9 @@ def run_one_resolution(objective, solver, cache_key, provenance, stop_val):
     ]
 
 
-def run_one_to_cvg(benchmark, dataset, objective, solver, repetition, meta,
-                   cache_key, timeout, max_runs, force=False, terminal=None,
-                   run_context=None):
+def run_one_to_cvg(benchmark, dataset, objective, solver, repetition,
+                   base_seed, meta, timeout, max_runs, force=False,
+                   terminal=None, run_context=None):
     """Run all repetitions of the solver for a value of stopping criterion.
 
     Parameters
@@ -102,12 +106,11 @@ def run_one_to_cvg(benchmark, dataset, objective, solver, repetition, meta,
         The solver to use.
     repetition : int
         Index of the repetition being run.
+    base_seed : int
+        The seed of the benchmark, in the cache key as ``benchmark`` is not.
     meta : dict
         Names and description of the run. Ignored by the cache, and merged in
         the rows by the caller, so cached rows show the current ones.
-    cache_key : dict
-        Hashed by the cache in place of ``benchmark``, the components and
-        ``meta``, see ``generate_run_kwargs``.
     timeout : float
         The maximum duration in seconds of the solver run.
     max_runs : int
@@ -199,7 +202,8 @@ def run_one_to_cvg(benchmark, dataset, objective, solver, repetition, meta,
 
             # compute initial value
             call_args = dict(
-                objective=objective, solver=solver, cache_key=cache_key,
+                dataset=dataset, objective=objective, solver=solver,
+                base_seed=base_seed, repetition=repetition,
                 provenance=provenance,
             )
 
@@ -354,8 +358,7 @@ def _run_benchmark(benchmark, solvers=None, forced_solvers=None,
 
     run_one_to_cvg_cached = benchmark.cache(
         run_one_to_cvg,
-        ignore=['benchmark', 'dataset', 'objective', 'solver', 'meta',
-                'force', 'terminal', 'run_context'],
+        ignore=['benchmark', 'meta', 'force', 'terminal', 'run_context'],
     )
 
     def run_one_to_cvg_final(**kwargs):

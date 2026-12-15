@@ -566,9 +566,11 @@ CODE_HASH_REF = (
     # Formatting, comments, docstrings and ignored attributes.
     ('import os\n', '"""Doc."""\nimport os  # comment\n\n', True),
     ('class Solver:\n', 'class Solver:\n    """Doc."""\n', True),
-    ('name = "a"', 'name = "b"\n    requirements = ["numpy"]', True),
+    ('name = "a"', 'name = "a"\n    requirements = ["numpy"]', True),
     ('def run(self):\n', 'def run(self):\n        """Doc."""\n', True),
-    # Code of the module, or ignored names outside the component class.
+    # Code of the module, the name, which sets the seeds, or ignored names
+    # outside the component class.
+    ('name = "a"', 'name = "b"', False),
     ('import os', 'import os.path', False),
     ('os.sep', 'os.pathsep', False),
     ('name = "c"', 'name = "d"', False),
