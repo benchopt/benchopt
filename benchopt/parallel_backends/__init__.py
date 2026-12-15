@@ -1,6 +1,4 @@
 import yaml
-import pickle
-import cloudpickle
 from collections import deque
 from joblib import parallel_config
 from joblib import Parallel, delayed
@@ -22,31 +20,6 @@ def is_distributed_frontal():
     return _DISTRIBUTED_FRONTAL
 
 
-class RunBatch(list):
-    """Run kwargs sent to a worker, loaded there once their benchmark is set.
-
-    Components are pickled relative to the benchmark folder, so that it stays
-    out of the cache key, see ``ParametrizedNameMixin._get_mixin_args``. One
-    payload keeps the components shared by the runs of a batch.
-    """
-
-    def __init__(self, runs, benchmark):
-        super().__init__(runs)
-        self.benchmark = benchmark
-
-    def __reduce__(self):
-        if self.benchmark is None:  # No component to load relative to it.
-            return list, (list(self),)
-        payload = cloudpickle.dumps(list(self))
-        return _load_run_batch, (str(self.benchmark.benchmark_dir), payload)
-
-
-def _load_run_batch(benchmark_dir, payload):
-    from ..benchmark import Benchmark
-    benchmark = Benchmark(benchmark_dir)  # Sets the running benchmark.
-    return RunBatch(pickle.loads(payload), benchmark)
-
-
 def run_batch(run, n_jobs=1):
     """Decorator to run a whole batch of run-kwargs at once.
 
@@ -58,9 +31,7 @@ def run_batch(run, n_jobs=1):
         if n_jobs == 1:
             return [run(**run_kwargs) for run_kwargs in batch]
         return Parallel(n_jobs=n_jobs)(
-            delayed(lambda b: run(**b[0]))(
-                RunBatch([run_kwargs], getattr(batch, 'benchmark', None))
-            ) for run_kwargs in batch
+            delayed(run)(**run_kwargs) for run_kwargs in batch
         )
     return _run_batch
 
@@ -108,8 +79,7 @@ def _dispatch(backend, benchmark, run, run_kwargs_iter, config,
             for batch_results in Parallel(
                 return_as="generator_unordered", batch_size=batch_size
             )(
-                delayed(run_one_batch)(RunBatch(batch, benchmark))
-                for batch in batches
+                delayed(run_one_batch)(batch) for batch in batches
             ):
                 yield from batch_results
 

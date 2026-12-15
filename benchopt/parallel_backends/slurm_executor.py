@@ -1,8 +1,6 @@
 import math
 from contextlib import ExitStack
 
-from . import RunBatch
-
 try:
     import submitit
     from submitit.helpers import as_completed
@@ -151,7 +149,7 @@ def run_on_slurm(benchmark, run_batch, batches, batch_n_jobs=1):
                     executors[executor_config] = executor
 
                 tasks.append(executors[executor_config].submit(
-                    run_batch, RunBatch(run_group, benchmark),
+                    run_batch, run_group,
                 ))
 
     # Yield results as jobs finish (unordered)

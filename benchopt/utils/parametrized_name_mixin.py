@@ -209,8 +209,8 @@ class ParametrizedNameMixin(metaclass=ComponentMeta):
         benchmark = get_running_benchmark()
         if benchmark is None:
             raise RuntimeError(
-                "Benchmark components can only be unpickled once the running "
-                "benchmark is set, see `parallel_backends.RunBatch`."
+                "Benchmark components can only be unpickled after their "
+                "benchmark, pickled before them, see `Benchmark.__setstate__`."
             )
         from benchopt.utils.dynamic_modules import _reconstruct_class
         klass = _reconstruct_class(benchmark.benchmark_dir, *cls_info)
