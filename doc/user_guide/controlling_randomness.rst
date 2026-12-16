@@ -183,10 +183,23 @@ only differ by them share one training.
         parameters = {"reg": [0.1, 1], "n_eval": [100, 1000]}
         eval_parameters = ("n_eval",)
 
+With ``eval_parameters = "all"``, the whole component is left out, its name
+included. This is for a component that only evaluates a trained model, like
+the datasets of a benchmark that pretrains a model and scores it on each of
+them: the runs on all these datasets share one training.
+
+.. code-block:: python
+
+    class Dataset(BaseDataset):
+        name = "my-eval-dataset"
+        parameters = {"subset": ["a", "b"]}
+        eval_parameters = "all"
+
 The code of the components is also left out. A new metric can thus be
 computed from the existing checkpoints, and fixing a solver does not lose
 them. A warning is raised the first time a checkpoint is reused after the file
-of its dataset or of its solver changed.
+of its dataset or of its solver changed, unless the component has
+``eval_parameters = "all"``.
 
 The cache of the results is checked first: a run whose result is cached does
 not read its checkpoints. Force it with ``-f`` or ``--no-cache``.

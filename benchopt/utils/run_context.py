@@ -119,17 +119,31 @@ class RunContext:
         return path
 
     @property
+    def _training_components(self):
+        """Components that define the training of the run.
+
+        A component with ``eval_parameters = "all"`` only changes how the
+        trained solver is evaluated, e.g. a dataset that is only used to score
+        a pretrained model.
+        """
+        return [
+            name for name in ('dataset', 'objective', 'solver')
+            if self.get_component(name).eval_parameters != "all"
+        ]
+
+    @property
     def _checkpoint_params(self):
         """What defines the training of the run, as a JSON string.
 
         It holds the seed, the repetition and the components without their
-        ``eval_parameters``. Their code is left out, so that fixing a solver
-        does not lose its checkpoints.
+        ``eval_parameters``. A component with ``eval_parameters = "all"`` is
+        left out, its name included. Their code is left out, so that fixing a
+        solver does not lose its checkpoints.
         """
         params = dict(
             seed=self.base_seed, repetition=self.get_component('repetition')
         )
-        for name in ('dataset', 'objective', 'solver'):
+        for name in self._training_components:
             component = self.get_component(name)
             params[name] = dict(name=component.name, parameters={
                 k: v for k, v in component._parameters.items()
@@ -155,7 +169,9 @@ class RunContext:
         What defines the training is stored in ``benchopt_params.json``, to
         find the directory of a run. The hashes of the files of the dataset
         and of the solver are stored in ``benchopt_code.json``, to warn when
-        a checkpoint is reused with another code.
+        a checkpoint is reused with another code. A component with
+        ``eval_parameters = "all"`` is not checked, as the runs of several
+        such components can share the checkpoints.
         """
         path = self.checkpoint_path
         path.mkdir(parents=True, exist_ok=True)
@@ -168,6 +184,7 @@ class RunContext:
         code = {
             name: type(self.get_component(name))._file_hash
             for name in ('dataset', 'solver')
+            if name in self._training_components
         }
         code_file = path / "benchopt_code.json"
         stored = {}

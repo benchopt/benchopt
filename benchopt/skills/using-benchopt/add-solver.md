@@ -112,7 +112,10 @@ def run(self, _):
 The directory depends on the seed, the repetition and the parameters of the
 three components. List the parameters that only change the evaluation in
 `eval_parameters = ("n_eval", ...)`, on the `Dataset`, `Objective` or `Solver`
-defining them: runs that differ only by them share one training. The code is
+defining them: runs that differ only by them share one training.
+`eval_parameters = "all"` leaves the whole component out, name included: e.g.
+on the datasets of a pretrain-then-evaluate benchmark, so that all of them
+share one training (and no code warning for them). The code is
 not in the key, so a new metric is computed from the existing checkpoints and
 a fixed solver keeps them. benchopt only warns when the dataset or solver file
 changed since they were stored: after a change of training code, run with

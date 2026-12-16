@@ -27,6 +27,7 @@ class ParametrizedNameMixin(metaclass=ComponentMeta):
     test_config = None
 
     # Parameters that only change the evaluation, ignored for checkpoints.
+    # "all" leaves the whole component out, its name included.
     eval_parameters = ()
 
     def __init__(self, **parameters):

@@ -294,10 +294,17 @@ def test_solver_run(
 
 
 def test_eval_parameters(benchmark):
-    # Each entry of `eval_parameters` must be a parameter of its component.
+    # Each entry of `eval_parameters` must be a parameter of its component,
+    # unless it is "all".
     components = [benchmark.get_benchmark_objective()]
     components += benchmark.get_datasets() + benchmark.get_solvers()
     for component in components:
+        if component.eval_parameters == "all":
+            continue
+        assert not isinstance(component.eval_parameters, str), (
+            f"{component.name}.eval_parameters must be a tuple of parameter "
+            f"names or \"all\", got {component.eval_parameters!r}."
+        )
         unknown = set(component.eval_parameters) - set(component.parameters)
         assert not unknown, (
             f"{component.name}.eval_parameters lists {sorted(unknown)}, which "

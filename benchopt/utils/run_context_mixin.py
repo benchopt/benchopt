@@ -207,7 +207,9 @@ class RunContextMixin:
         ``benchopt run`` to the next, so an interrupted training can be
         resumed and a finished one reused. It depends on what defines the
         training: the seed, the repetition and the parameters of the
-        components that are not listed in their ``eval_parameters``. It does
+        components that are not listed in their ``eval_parameters``. A
+        component with ``eval_parameters = "all"`` does not change it, e.g. a
+        dataset only used to evaluate a pretrained model. It does
         not depend on their code: a warning is raised when the code of the
         dataset or of the solver changed since the directory was created. It
         is created on first call.

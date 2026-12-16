@@ -861,6 +861,60 @@ def test_get_checkpoint_path_code_changed():
         out.check_output(r"CKPT#(.+)#True", repetition=2)
 
 
+EVAL_DATASET = """from benchopt.utils.temp_benchmark import TempDataset
+
+    class Dataset(TempDataset):
+        name = "eval-dataset1"
+        parameters = {"subset": ["a", "b"]}
+        eval_parameters = "all"
+"""
+
+
+def test_get_checkpoint_path_eval_parameters_all():
+    # A component with `eval_parameters = "all"` does not change the
+    # checkpoint directory, its name included: the runs on all such datasets
+    # share one training.
+    datasets = [
+        EVAL_DATASET, EVAL_DATASET.replace("eval-dataset1", "eval-dataset2")
+    ]
+    with temp_benchmark(
+        solvers=[CHECKPOINT_SOLVER], datasets=datasets
+    ) as benchmark:
+        cmd = [
+            str(benchmark.benchmark_dir), "-d", "eval-dataset1",
+            "-d", "eval-dataset2", "-s", "test-solver[n_eval=1]", "--no-plot",
+        ]
+        with CaptureCmdOutput() as out:
+            run([*cmd, "--no-eval"], standalone_mode=False)
+        path, = out.check_output(r"CKPT#(.+)#False", repetition=1)
+
+        # The other 3 runs reuse the checkpoint of the first one.
+        with CaptureCmdOutput() as out:
+            run(cmd, standalone_mode=False)
+        assert set(out.check_output(r"CKPT#(.+)#True", repetition=3)) == {
+            path
+        }
+        params = json.loads((Path(path) / "benchopt_params.json").read_text())
+        assert "dataset" not in params
+        assert params["solver"]["parameters"] == {"lr": 0.1}
+
+        # The datasets are not in the code check: changing one does not warn.
+        code = json.loads((Path(path) / "benchopt_code.json").read_text())
+        assert set(code) == {"solver"}
+        dataset_file = next(
+            f for f in (benchmark.benchmark_dir / "datasets").glob("*.py")
+            if "eval-dataset2" in f.read_text()
+        )
+        dataset_file.write_text(dataset_file.read_text() + "# changed")
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            with CaptureCmdOutput() as out:
+                run([*cmd, "--no-cache"], standalone_mode=False)
+        assert set(out.check_output(r"CKPT#(.+)#True", repetition=4)) == {
+            path
+        }
+
+
 def test_no_eval():
     # `--no-eval` runs one run per training. The other runs then find its
     # checkpoint.
@@ -1453,3 +1507,15 @@ def test_benchmark_test_eval_parameters():
     with temp_benchmark(objective=objective) as benchmark:
         with pytest.raises(AssertionError, match="scal"):
             test_eval_parameters(benchmark)
+
+    # "all" is accepted, any other string is not.
+    for value, error in [('"all"', None), ('"scale"', 'tuple')]:
+        objective = CALLBACK_OBJECTIVE.replace(
+            "CHECKPOINT_SETTINGS", ""
+        ).replace('eval_parameters = ("scale",)', f'eval_parameters = {value}')
+        with temp_benchmark(objective=objective) as benchmark:
+            if error is None:
+                test_eval_parameters(benchmark)
+            else:
+                with pytest.raises(AssertionError, match=error):
+                    test_eval_parameters(benchmark)
