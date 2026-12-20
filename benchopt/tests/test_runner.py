@@ -2,9 +2,10 @@ import re
 import sys
 import pytest
 import inspect
+from pathlib import Path
 
 from benchopt.cli.main import run
-from benchopt.results import read_results
+from benchopt.results import read_results, save_results
 from benchopt.utils.temp_benchmark import temp_benchmark
 from benchopt.tests.utils import CaptureCmdOutput
 
@@ -440,6 +441,76 @@ class TestCache:
         out.check_output("#RUN_SOLVER", repetition=1)
         out.check_output("1 runs reused results computed before "
                          "benchmark_utils changed", repetition=2)
+
+
+class TestReferenceResults:
+    """Test reusing the runs of the `reference_results` file."""
+
+    @pytest.mark.parametrize('n_reps', [1, 2])
+    def test_reference_results(self, no_debug_log, n_reps):
+        with temp_benchmark(
+                solvers=TestCache.solver, datasets=TestCache.dataset
+        ) as bench:
+            # No cache, so that only the reference file avoids the runs.
+            cmd = [
+                str(bench.benchmark_dir), "--no-plot", "-r", str(n_reps),
+                "--no-cache",
+            ]
+            with CaptureCmdOutput(delete_result_files=False) as out:
+                run(cmd, standalone_mode=False)
+            ref_file = Path(out.result_files[0]).resolve()
+            reference = read_results(ref_file)
+            hashes = [
+                'file_hash_dataset', 'file_hash_objective', 'file_hash_solver'
+            ]
+            assert reference[hashes].notna().all().all()
+
+            (bench.benchmark_dir / "config.yml").write_text(
+                f"reference_results: {ref_file}\n"
+            )
+            with CaptureCmdOutput(delete_result_files=False) as out:
+                run(cmd, standalone_mode=False)
+            df = read_results(out.result_files[0])
+            out.check_output("#RUN_SOLVER", repetition=0)
+            out.check_output(r"done \(reference\)", repetition=1)
+            assert len(df) == len(reference)
+            assert set(df['run_date']) == set(reference['run_date'])
+
+            # Forced solvers are run again.
+            with CaptureCmdOutput() as out:
+                run([*cmd, "-f", "test-solver"], standalone_mode=False)
+            out.check_output("#RUN_SOLVER", repetition=n_reps)
+
+            # A modified solver no longer matches the reference results.
+            solver_file = bench.benchmark_dir / 'solvers' / 'solver_0.py'
+            solver_file.write_text(inspect.cleandoc(
+                TestCache.solver.replace("#RUN_SOLVER", "#RUN_SOLVER_MODIFIED")
+            ))
+            # In a worker, as this process keeps the old module loaded.
+            with CaptureCmdOutput() as out:
+                run([*cmd, "-j", "2"], standalone_mode=False)
+            out.check_output("#RUN_SOLVER_MODIFIED", repetition=n_reps)
+            out.check_output(r"\(reference\)", repetition=0)
+
+    def test_reference_results_without_hashes(self, no_debug_log):
+        with temp_benchmark(
+                solvers=TestCache.solver, datasets=TestCache.dataset
+        ) as bench:
+            cmd = [str(bench.benchmark_dir), "--no-plot", "--no-cache"]
+            with CaptureCmdOutput(delete_result_files=False) as out:
+                run(cmd, standalone_mode=False)
+            # A file from an older benchopt has no hash columns.
+            reference = Path(out.result_files[0]).resolve()
+            df = read_results(reference).drop(columns=['file_hash_solver'])
+            save_results(df, reference, uniquify=False)
+
+            (bench.benchmark_dir / "config.yml").write_text(
+                f"reference_results: {reference}\n"
+            )
+            with CaptureCmdOutput() as out:
+                with pytest.warns(UserWarning, match="do not have the col"):
+                    run(cmd, standalone_mode=False)
+            out.check_output("#RUN_SOLVER", repetition=1)
 
 
 class TestSeed:

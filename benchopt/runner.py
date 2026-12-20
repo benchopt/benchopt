@@ -1,5 +1,7 @@
 import os
 import time
+import warnings
+from collections import deque
 from datetime import datetime
 from pathlib import Path
 
@@ -13,13 +15,21 @@ from .utils.run_context import use_components
 from .utils.terminal_output import TerminalOutput
 from .parallel_backends import parallel_run
 from .parallel_backends import check_parallel_config
-from .results import save_results
+from .results import read_results, save_results
 from ._generate_runs import generate_run_kwargs
 
 
 FAILURE_STATUS = ['diverged', 'error', 'interrupted']
 SUCCESS_STATUS = ['done', 'max_runs', 'timeout']
 RESOLUTION_CACHE_IGNORE = ['provenance']
+
+
+# Columns identifying a run and the version of its code in a result file.
+REFERENCE_KEY = [
+    'dataset_name', 'objective_name', 'solver_name', 'idx_rep',
+    'file_hash_dataset', 'file_hash_objective', 'file_hash_solver',
+    'benchmark-utils-hash',
+]
 
 
 class FailedRun(RuntimeError):
@@ -260,6 +270,45 @@ def run_one_to_cvg(benchmark, dataset, objective, solver, repetition,
     return curve, run_key, ctx.status, ""
 
 
+def _load_reference_results(benchmark):
+    """Return the rows of the ``reference_results`` file, indexed by run.
+
+    Only the rows recording the hashes of the files of their run are indexed,
+    so that results computed with another version of the code are not reused.
+    """
+    path = benchmark.get_setting('reference_results')
+    if not path:
+        return {}
+    # An absolute path is kept as is.
+    path = benchmark.benchmark_dir / path
+    df = read_results(path)
+    missing = [c for c in REFERENCE_KEY if c not in df.columns]
+    if missing:
+        warnings.warn(
+            f"The reference results {path} do not have the columns {missing}"
+            ", so none of its results can be reused. Regenerate it with this "
+            "version of benchopt."
+        )
+        return {}
+
+    other = set(df.get("system-processor", [])) - {
+        get_sys_info()["system-processor"]
+    }
+    if other:
+        warnings.warn(
+            f"The reference results {path} were computed on other processors "
+            f"({', '.join(map(str, other))}): their timings may not be "
+            "comparable with the runs of this machine."
+        )
+    import pandas as pd
+    reference = {}
+    for row in df.to_dict('records'):
+        # Missing values are None, e.g. without a `benchmark_utils` folder.
+        key = tuple(None if pd.isna(row[c]) else row[c] for c in REFERENCE_KEY)
+        reference.setdefault(key, []).append(row)
+    return reference
+
+
 def _run_benchmark(benchmark, solvers=None, forced_solvers=None,
                    datasets=None, objectives=None, max_runs=10,
                    n_repetitions=1, timeout=100,
@@ -392,6 +441,36 @@ def _run_benchmark(benchmark, solvers=None, forced_solvers=None,
         group_by=group_by,
     )
 
+    # Runs found in the reference results are not run, unless they are forced
+    # or in the local cache.
+    reference = _load_reference_results(benchmark)
+    from_reference = deque()
+
+    def _skip_reference_runs(run_kwargs_generator):
+        for kwargs in run_kwargs_generator:
+            meta = kwargs['meta']
+            rows = reference.get((
+                meta['dataset_name'], meta['objective_name'],
+                meta['solver_name'], meta['idx_rep'],
+                *(kwargs[c]._file_hash
+                  for c in ['dataset', 'objective', 'solver']),
+                code_info['benchmark-utils-hash'],
+            ))
+            if (rows is None or kwargs['force']
+                    or run_one_to_cvg_cached.check_call_in_cache(**kwargs)):
+                yield kwargs
+                continue
+            key = (
+                meta['dataset_name'], meta['objective_name'],
+                meta['solver_name'],
+            )
+            from_reference.append((rows, key, 'done', "", 'reference'))
+
+    if reference:
+        total_cvg_kwargs_generator = _skip_reference_runs(
+            total_cvg_kwargs_generator
+        )
+
     run_statistics = []
     # Runs with cached rows computed with another `benchmark_utils`.
     n_stale = 0
@@ -400,8 +479,18 @@ def _run_benchmark(benchmark, solvers=None, forced_solvers=None,
         benchmark, run_one_to_cvg_final, total_cvg_kwargs_generator,
         config=parallel_config, collect=collect
     )
+
+    def _with_reference_runs(results):
+        for item in results:
+            while from_reference:
+                yield from_reference.popleft()
+            yield item
+        while from_reference:
+            yield from_reference.popleft()
+
     try:
-        for result, key, status, reason, cached in results_generator:
+        for result, key, status, reason, cached in _with_reference_runs(
+                results_generator):
             run_statistics.extend(result)
             n_stale += any(
                 row.get("benchmark-utils-hash")
