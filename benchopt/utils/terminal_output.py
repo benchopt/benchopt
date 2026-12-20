@@ -213,7 +213,9 @@ class TerminalOutput:
         )
         status_print = colorify(*STATUS[status])
         if cached:
-            status_print += colorify(" (cached)", CYAN)
+            # `cached` is True for the cache, or names another source.
+            label = cached if isinstance(cached, str) else "cached"
+            status_print += colorify(f" ({label})", CYAN)
         print_normalize(f"{tag} {status_print}")
 
         if status == 'skip' and reason is not None:

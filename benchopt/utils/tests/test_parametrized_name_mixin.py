@@ -423,7 +423,8 @@ class TestParametrizedNameMixin:
             cls = bench.get_datasets()[0]
             instance = cls.get_instance(n=1000, seed=1)
             reprs = Parallel(n_jobs=2)(
-                delayed(repr)(instance) for _ in range(2)
+                delayed(lambda b, d: repr(d))(bench, instance)
+                for _ in range(2)
             )
         assert reprs == ["test-dataset[n=1000,seed=1]"] * 2
 
@@ -441,7 +442,8 @@ class TestParametrizedNameMixin:
             assert hasattr(instance, '_data')
 
             has_data = Parallel(n_jobs=2)(
-                delayed(hasattr)(instance, '_data') for _ in range(2)
+                delayed(lambda b, d: hasattr(d, "_data"))(bench, instance)
+                for _ in range(2)
             )
         # Workers reconstruct via _load_instance, which does not carry _data
         assert has_data == [False, False]

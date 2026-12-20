@@ -1,5 +1,7 @@
 import os
 import time
+import warnings
+from collections import deque
 from datetime import datetime
 from pathlib import Path
 
@@ -7,17 +9,27 @@ from .base import BaseObjective
 from .callback import _Callback
 from .benchmark import Benchmark
 from .utils.sys_info import get_sys_info
+from .utils.sys_info import get_benchmark_info
 from .utils.pdb_helpers import exception_handler
 from .utils.run_context import use_components
 from .utils.terminal_output import TerminalOutput
 from .parallel_backends import parallel_run
 from .parallel_backends import check_parallel_config
-from .results import save_results
+from .results import read_results, save_results
 from ._generate_runs import generate_run_kwargs
 
 
 FAILURE_STATUS = ['diverged', 'error', 'interrupted']
 SUCCESS_STATUS = ['done', 'max_runs', 'timeout']
+RESOLUTION_CACHE_IGNORE = ['provenance']
+
+
+# Columns identifying a run and the version of its code in a result file.
+REFERENCE_KEY = [
+    'dataset_name', 'objective_name', 'solver_name', 'idx_rep',
+    'file_hash_dataset', 'file_hash_objective', 'file_hash_solver',
+    'benchmark-utils-hash',
+]
 
 
 class FailedRun(RuntimeError):
@@ -32,18 +44,25 @@ class FailedRun(RuntimeError):
 ##################################
 
 
-def run_one_resolution(objective, solver, meta, stop_val):
+def run_one_resolution(dataset, objective, solver, base_seed, repetition,
+                       provenance, stop_val):
     """Run one resolution of the solver.
 
     Parameters
     ----------
+    dataset : instance of BaseDataset
+        The dataset of the objective. Only used by the cache key, with
+        ``base_seed`` and ``repetition``, to tell runs apart.
     objective : instance of BaseObjective
         The objective to minimize.
     solver : instance of BaseSolver
         The solver to use.
-    meta : dict
-        Metadata passed to store in Cost results.
-        Contains objective, data, dimension, id_rep.
+    base_seed : int
+        The seed of the benchmark.
+    repetition : int
+        Index of the repetition being run.
+    provenance : dict
+        Version of the code, stored in the rows so cached points keep it.
     stop_val : int | float
         Corresponds to stopping criterion, such as
         tol or max_iter for the solver. It depends
@@ -74,14 +93,15 @@ def run_one_resolution(objective, solver, meta, stop_val):
     info = get_sys_info()
 
     return [
-        dict(**meta, stop_val=stop_val, time=delta_t, **objective_dict, **info)
+        dict(stop_val=stop_val, time=delta_t, **objective_dict, **info,
+             **provenance)
         for objective_dict in objective_list
     ]
 
 
-def run_one_to_cvg(benchmark, dataset, objective, solver, repetition, meta,
-                   timeout, max_runs, force=False, terminal=None,
-                   run_context=None):
+def run_one_to_cvg(benchmark, dataset, objective, solver, repetition,
+                   base_seed, meta, timeout, max_runs, force=False,
+                   terminal=None, run_context=None):
     """Run all repetitions of the solver for a value of stopping criterion.
 
     Parameters
@@ -96,9 +116,11 @@ def run_one_to_cvg(benchmark, dataset, objective, solver, repetition, meta,
         The solver to use.
     repetition : int
         Index of the repetition being run.
+    base_seed : int
+        The seed of the benchmark, in the cache key as ``benchmark`` is not.
     meta : dict
-        Metadata passed to store in Cost results.
-        Contains objective, data, dimension.
+        Names and description of the run. Ignored by the cache, and merged in
+        the rows by the caller, so cached rows show the current ones.
     timeout : float
         The maximum duration in seconds of the solver run.
     max_runs : int
@@ -137,6 +159,12 @@ def run_one_to_cvg(benchmark, dataset, objective, solver, repetition, meta,
         meta['objective_name'],
         meta['solver_name']
     )
+    # Stored in the rows when computed, so cached rows keep the code version.
+    provenance = {
+        **run_context.code_info,
+        **{f"file_hash_{c._base_class_name.lower()}": c._file_hash
+           for c in (objective, solver, dataset)},
+    }
 
     # The run context is attached to the components only during the run.
     with run_context, exception_handler(terminal, pdb=pdb) as ctx:
@@ -163,12 +191,13 @@ def run_one_to_cvg(benchmark, dataset, objective, solver, repetition, meta,
             # If sampling_strategy is 'callback', only call once to get the
             # results up to convergence.
             callback = _Callback(
-                objective, solver, meta, stopping_criterion
+                objective, solver, stopping_criterion
             )
             solver.pre_run_hook(callback)
             callback.start()
             solver.run(callback)
             curve, ctx.status, last_result = callback.get_results()
+            curve = [{**row, **provenance} for row in curve]
         else:
 
             # Create a Memory object to cache the computations in the
@@ -178,11 +207,15 @@ def run_one_to_cvg(benchmark, dataset, objective, solver, repetition, meta,
             # run_one_resolution. This needs to be done once stopping
             # criterion does not depend on the terminal anymore.
             run_one_resolution_cached = benchmark.cache(
-                run_one_resolution, force,
+                run_one_resolution, force, ignore=RESOLUTION_CACHE_IGNORE
             )
 
             # compute initial value
-            call_args = dict(objective=objective, solver=solver, meta=meta)
+            call_args = dict(
+                dataset=dataset, objective=objective, solver=solver,
+                base_seed=base_seed, repetition=repetition,
+                provenance=provenance,
+            )
 
             stop = False
             stop_val = stopping_criterion.init_stop_val()
@@ -209,7 +242,10 @@ def run_one_to_cvg(benchmark, dataset, objective, solver, repetition, meta,
                 is not BaseObjective.save_final_results
             )
             if solver._last_result is None and saves_final:
-                rerun = benchmark.cache(run_one_resolution, force=True)
+                rerun = benchmark.cache(
+                    run_one_resolution, force=True,
+                    ignore=RESOLUTION_CACHE_IGNORE
+                )
                 for _ in last_rows:
                     curve.pop()
                 curve.extend(rerun(stop_val=last_stop_val, **call_args))
@@ -232,6 +268,45 @@ def run_one_to_cvg(benchmark, dataset, objective, solver, repetition, meta,
         raise FailedRun(ctx.status)
 
     return curve, run_key, ctx.status, ""
+
+
+def _load_reference_results(benchmark):
+    """Return the rows of the ``reference_results`` file, indexed by run.
+
+    Only the rows recording the hashes of the files of their run are indexed,
+    so that results computed with another version of the code are not reused.
+    """
+    path = benchmark.get_setting('reference_results')
+    if not path:
+        return {}
+    # An absolute path is kept as is.
+    path = benchmark.benchmark_dir / path
+    df = read_results(path)
+    missing = [c for c in REFERENCE_KEY if c not in df.columns]
+    if missing:
+        warnings.warn(
+            f"The reference results {path} do not have the columns {missing}"
+            ", so none of its results can be reused. Regenerate it with this "
+            "version of benchopt."
+        )
+        return {}
+
+    other = set(df.get("system-processor", [])) - {
+        get_sys_info()["system-processor"]
+    }
+    if other:
+        warnings.warn(
+            f"The reference results {path} were computed on other processors "
+            f"({', '.join(map(str, other))}): their timings may not be "
+            "comparable with the runs of this machine."
+        )
+    import pandas as pd
+    reference = {}
+    for row in df.to_dict('records'):
+        # Missing values are None, e.g. without a `benchmark_utils` folder.
+        key = tuple(None if pd.isna(row[c]) else row[c] for c in REFERENCE_KEY)
+        reference.setdefault(key, []).append(row)
+    return reference
 
 
 def _run_benchmark(benchmark, solvers=None, forced_solvers=None,
@@ -320,22 +395,25 @@ def _run_benchmark(benchmark, solvers=None, forced_solvers=None,
     else:
         output_path = benchmark.get_output_folder() / output_file
     from .utils.run_context import RunContext
+    code_info = get_benchmark_info(benchmark.benchmark_dir)
     base_run_context = RunContext(
         pdb=pdb,
         run_output_base=output_path.parent / output_path.stem,
         # Copied, as `parallel_run` pops the run keys from `parallel_config`.
         parallel_config=dict(parallel_config or {}),
         base_seed=benchmark.seed,
+        code_info=code_info,
     )
 
     run_one_to_cvg_cached = benchmark.cache(
         run_one_to_cvg,
-        ignore=['force', 'terminal', 'run_context'],
+        ignore=['benchmark', 'meta', 'force', 'terminal', 'run_context'],
     )
 
     def run_one_to_cvg_final(**kwargs):
         try:
-            return run_one_to_cvg_cached(**kwargs)
+            curve, *res = run_one_to_cvg_cached(**kwargs)
+            return [{**kwargs['meta'], **row} for row in curve], *res
         except FailedRun as e:
             # If the run fails, return an empty result with the failure status
             # This is done to avoid caching failed runs.
@@ -363,15 +441,61 @@ def _run_benchmark(benchmark, solvers=None, forced_solvers=None,
         group_by=group_by,
     )
 
+    # Runs found in the reference results are not run, unless they are forced
+    # or in the local cache.
+    reference = _load_reference_results(benchmark)
+    from_reference = deque()
+
+    def _skip_reference_runs(run_kwargs_generator):
+        for kwargs in run_kwargs_generator:
+            meta = kwargs['meta']
+            rows = reference.get((
+                meta['dataset_name'], meta['objective_name'],
+                meta['solver_name'], meta['idx_rep'],
+                *(kwargs[c]._file_hash
+                  for c in ['dataset', 'objective', 'solver']),
+                code_info['benchmark-utils-hash'],
+            ))
+            if (rows is None or kwargs['force']
+                    or run_one_to_cvg_cached.check_call_in_cache(**kwargs)):
+                yield kwargs
+                continue
+            key = (
+                meta['dataset_name'], meta['objective_name'],
+                meta['solver_name'],
+            )
+            from_reference.append((rows, key, 'done', "", 'reference'))
+
+    if reference:
+        total_cvg_kwargs_generator = _skip_reference_runs(
+            total_cvg_kwargs_generator
+        )
+
     run_statistics = []
+    # Runs with cached rows computed with another `benchmark_utils`.
+    n_stale = 0
 
     results_generator = parallel_run(
         benchmark, run_one_to_cvg_final, total_cvg_kwargs_generator,
         config=parallel_config, collect=collect
     )
+
+    def _with_reference_runs(results):
+        for item in results:
+            while from_reference:
+                yield from_reference.popleft()
+            yield item
+        while from_reference:
+            yield from_reference.popleft()
+
     try:
-        for result, key, status, reason, cached in results_generator:
+        for result, key, status, reason, cached in _with_reference_runs(
+                results_generator):
             run_statistics.extend(result)
+            n_stale += any(
+                row.get("benchmark-utils-hash")
+                != code_info["benchmark-utils-hash"] for row in result
+            )
             terminal.set(dataset=key[0], objective=key[1], solver=key[2])
             terminal.show_status(status=status, reason=reason, cached=cached)
             if status == 'interrupted':
@@ -382,6 +506,12 @@ def _run_benchmark(benchmark, solvers=None, forced_solvers=None,
         raise
     finally:
         use_components()
+
+    if n_stale:
+        print(
+            f"{n_stale} runs reused results computed before benchmark_utils "
+            "changed. Use -f <solver> to recompute them."
+        )
 
     import pandas as pd
     df = pd.DataFrame(run_statistics)

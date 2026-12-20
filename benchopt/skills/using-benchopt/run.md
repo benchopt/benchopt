@@ -52,7 +52,9 @@ See [parallel.md](./parallel.md) for full parallelism and cluster options
 ## Caching
 
 Each run is cached with joblib; re-running skips already-stored combinations.
-The cache invalidates automatically when solver/objective/dataset code changes.
+The cache invalidates automatically when solver/objective/dataset code changes,
+but not for comments, docstrings or `requirements`. A change in
+`benchmark_utils` keeps the cache, and the run reports the reused runs.
 
 - `-f/--force-solver SOLVER`: re-run specific solvers and overwrite their
   cached results.

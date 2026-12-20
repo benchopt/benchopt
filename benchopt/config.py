@@ -80,6 +80,7 @@ DEFAULT_BENCHMARK_CONFIG = {
     "data_home": None,
     "data_paths": {},
     "hf_repo": None,
+    "reference_results": None,
 }
 """
 These are the config options available for each benchmark, that can be set in
@@ -226,6 +227,19 @@ that the result website renders the published results with them.
   using ``benchopt publish --hub huggingface``. If not specified, users can
   still publish on HF using the ``--repo`` option but this allows to set a
   default repo for the benchmark.
+
+* ``reference_results``, *str*: Path to a result file (``.parquet`` or
+  ``.csv``), relative to the benchmark folder or absolute, whose results are
+  reused by ``benchopt run`` instead of running the same runs again. This
+  allows sharing the results of the existing solvers, so that only the new
+  ones need to run. A run is reused when its dataset, objective, solver and
+  repetition match, and when the files defining them and the
+  ``benchmark_utils`` folder are unchanged, as checked with the
+  ``file_hash_{dataset,objective,solver}`` and ``benchmark-utils-hash`` columns
+  of the result file. Runs in the local cache, or forced with ``-f``, are not
+  taken from this file. A warning is raised if the results were computed on
+  another processor, as their timings may not be comparable. Set the
+  environment variable ``BENCHOPT_REFERENCE_RESULTS=""`` to ignore the file.
 """
 
 
