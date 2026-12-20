@@ -199,7 +199,9 @@ class RunContext:
                 UserWarning
             )
         if stored != code:
-            code_file.write_text(json.dumps(code))
+            tmp_file = code_file.with_suffix(f".tmp{os.getpid()}")
+            tmp_file.write_text(json.dumps(code))
+            os.replace(tmp_file, code_file)
         return path
 
     @cached_property
