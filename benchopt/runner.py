@@ -7,6 +7,8 @@ from .base import BaseObjective
 from .callback import _Callback
 from .benchmark import Benchmark
 from .utils.sys_info import get_sys_info
+from .utils.dynamic_modules import FailedImport
+from .utils.parametrized_name_mixin import _get_class_tags
 from .utils.pdb_helpers import exception_handler
 from .utils.run_context import use_components
 from .utils.terminal_output import TerminalOutput
@@ -299,6 +301,11 @@ def _run_benchmark(benchmark, solvers=None, forced_solvers=None,
     output_file : Path
         Path to the output file where the results have been saved.
     """
+    # Validate installed components before dispatching the first run.
+    for cls, _ in (solvers or []) + (datasets or []):
+        if not isinstance(cls, FailedImport):
+            _get_class_tags(cls)
+
     exit_code = 0
     terminal = TerminalOutput(n_repetitions, show_progress)
 
@@ -335,7 +342,7 @@ def _run_benchmark(benchmark, solvers=None, forced_solvers=None,
 
     def run_one_to_cvg_final(**kwargs):
         try:
-            return run_one_to_cvg_cached(**kwargs)
+            curve, key, status, reason = run_one_to_cvg_cached(**kwargs)
         except FailedRun as e:
             # If the run fails, return an empty result with the failure status
             # This is done to avoid caching failed runs.
@@ -345,6 +352,14 @@ def _run_benchmark(benchmark, solvers=None, forced_solvers=None,
                 kwargs['meta']['solver_name']
             )
             return ([], key, e.status, "")
+
+        # Keep display tags out of both computation cache keys.
+        solver_tags = _get_class_tags(type(kwargs['solver']))
+        dataset_tags = _get_class_tags(type(kwargs['dataset']))
+        for row in curve:
+            row['solver_tags'] = solver_tags
+            row['dataset_tags'] = dataset_tags
+        return curve, key, status, reason
 
     # Forward the cache lookup so the parallel dispatch can skip cached runs.
     run_one_to_cvg_final.check_call_in_cache = (

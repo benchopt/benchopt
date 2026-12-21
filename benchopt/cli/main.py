@@ -39,8 +39,8 @@ def _get_run_args(cli_kwargs, config_file_kwargs):
                 "See list of valid options with `benchopt run -h`.")
 
         # parse if value is on a single line
-        if (not isinstance(v, list) and
-                var_name in ["objective", "dataset", "solver"]):
+        if (not isinstance(v, list) and var_name in [
+                "objective", "dataset", "solver"]):
             v = [v]
 
         # only override CLI variables if they have their default value
@@ -93,9 +93,11 @@ def _get_run_args(cli_kwargs, config_file_kwargs):
               help="Include <solver_name> in the benchmark. By default, all "
               "solvers are included. When `-s` is used, only listed solvers"
               " are included. Note that <solver_name> can include parameters,"
-              " with the syntax `solver[parameter=value]`. A path to a `.py` "
-              "file loads the Solver directly from that file, even outside "
-              "the benchmark's `solvers/` folder. "
+              " with the syntax `solver[parameter=value]`, select by tag with "
+              "`tag:<name>` (or boolean expressions like "
+              "`tag:a and not tag:b`), or pass a path to a `.py` file to load "
+              "the Solver directly from that file, even outside the "
+              "benchmark's `solvers/` folder. "
               "To include multiple solvers, use multiple `-s` options.",
               shell_complete=complete_solvers)
 @click.option('--force-solver', '-f',
@@ -109,9 +111,11 @@ def _get_run_args(cli_kwargs, config_file_kwargs):
               help="Run the benchmark on <dataset_name>. By default, all "
               "datasets are included. When `-d` is used, only listed datasets"
               " are included. Note that <dataset_name> can include parameters,"
-              " with the syntax `dataset[parameter=value]`. A path to a `.py` "
-              "file loads the Dataset directly from that file, even outside "
-              "the benchmark's `datasets/` folder. "
+              " with the syntax `dataset[parameter=value]`, select by tag "
+              "with `tag:<name>` (or boolean expressions like "
+              "`tag:a and not tag:b`), or pass a path to a `.py` file to load "
+              "the Dataset directly from that file, even outside the "
+              "benchmark's `datasets/` folder. "
               "To include multiple datasets, use multiple `-d` options.",
               shell_complete=complete_datasets)
 @click.option("--max-runs", "-n",

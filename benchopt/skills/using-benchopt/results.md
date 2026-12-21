@@ -170,7 +170,9 @@ plot_configs:
   priority of
   `{terms, visible, labelled, dimmed, color, marker, dash, width}` where
   `terms` are tags, curve labels or `all`, and the curve options of `style`
-  (e.g. `line_width: 3`, `markers: false`). Kind-specific options are prefixed
+  (e.g. `line_width: 3`, `markers: false`). Solver class-level `tags` (recorded
+  in `solver_tags`, alongside `dataset_tags`) are automatically added to scatter
+  curve tags. Kind-specific options are prefixed
   with the kind name (e.g. `boxplot_objective_column`); unspecified values
   keep the interface default.
 - Fastest way to author one: build the plot interactively in the HTML page, hit

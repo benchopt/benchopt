@@ -10,6 +10,16 @@ What's new
 Version 1.12.0 -- in development
 --------------------------------
 
+CLI
+~~~
+
+- Add optional class-level ``tags`` on solvers and datasets, selectable with
+  ``tag:<name>`` (and boolean expressions like ``tag:EEG and not tag:gpu``)
+  in ``-s``/``-d``/``-f``. Class tags are recorded in the result table
+  (``solver_tags`` / ``dataset_tags``) and added to scatter plot curve tags
+  so HTML report groups can select curves by tag.
+  By `Jad Yehya`_ (:gh:`994`)
+
 Results
 ~~~~~~~
 

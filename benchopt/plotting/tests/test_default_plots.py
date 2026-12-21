@@ -250,6 +250,21 @@ def test_scatter_solver_tags():
     traces = list(Plot()._get_all_plots(df)[0].values())[0]['data']
     assert [t.get('tags') for t in traces] == [['GPU', 'S'], ['S'], None]
 
+    # Class-level `solver_tags` are appended and deduplicated alongside
+    # `solver_tag` and explicit trace tags.
+    df['solver_tags'] = [['GPU', 'fast'], ['cpu'], []]
+    traces = list(Plot()._get_all_plots(df)[0].values())[0]['data']
+    assert [t.get('tags') for t in traces] == [
+        ['GPU', 'S', 'fast'], ['S', 'cpu'], None
+    ]
+
+    # CSV-loaded string representation of `solver_tags` is also handled.
+    df['solver_tags'] = ["['GPU', 'fast']", "['cpu']", "[]"]
+    traces = list(Plot()._get_all_plots(df)[0].values())[0]['data']
+    assert [t.get('tags') for t in traces] == [
+        ['GPU', 'S', 'fast'], ['S', 'cpu'], None
+    ]
+
 
 def test_table_cells_descriptions():
     # String cells naming an object get its description, in any column and
