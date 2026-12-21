@@ -41,7 +41,8 @@ FIX
   ``get_seed(use_repetition=True)``. By `Thomas Moreau`_ (:gh:`1070`)
 
 - The bar chart of the HTML report shows the points of bars with 20 values or
-  more, which Plotly drew as an invisible line. By `Hippolyte Verninas`_
+  more, which Plotly drew as an invisible line.
+  By `Hippolyte Verninas`_ (:gh:`1079`)
 
 .. _changes_1_11:
 
