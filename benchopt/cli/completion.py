@@ -2,7 +2,7 @@ from pathlib import Path
 
 
 from benchopt.benchmark import Benchmark
-from benchopt.benchmark import _get_class_tags
+from benchopt.utils.parametrized_name_mixin import _get_class_tags
 from benchopt.utils.dynamic_modules import skip_import
 from benchopt.utils.conda_env_cmd import list_conda_envs
 
@@ -55,50 +55,41 @@ def find_benchmark_in_args(args):
     return None
 
 
-def complete_solvers(ctx, param, incomplete):
-    "Auto-completion for solvers."
-    skip_import()
-    benchmark = find_benchmark_in_args(ctx.args)
-    if benchmark is None:
-        return []
-    solvers = [s.lower() for s in benchmark.get_solver_names()]
-    return propose_from_list(solvers, incomplete.lower())
-
-
-def complete_datasets(ctx, param, incomplete):
-    "Auto-completion for datasets."
-    skip_import()
-    benchmark = find_benchmark_in_args(ctx.args)
-    if benchmark is None:
-        return []
-    datasets = [d.lower() for d in benchmark.get_dataset_names()]
-    return propose_from_list(datasets, incomplete.lower())
-
-
 def _get_tags(classes):
-    return {tag for cls in classes for tag in _get_class_tags(cls)}
+    tags = set()
+    for cls in classes:
+        try:
+            tags.update(_get_class_tags(cls))
+        except ValueError:
+            pass
+    return tags
 
 
-def _complete_tags(ctx, incomplete, component):
-    "Complete tags declared on benchmark components."
+def _complete_components(ctx, incomplete, component):
+    "Auto-completion for component names and `tag:<tag>` selectors."
     skip_import()
     benchmark = find_benchmark_in_args(ctx.args)
     if benchmark is None:
         return []
     classes = getattr(benchmark, f"get_{component}s")()
-    prefix, separator, incomplete = incomplete.rpartition(',')
-    proposals = propose_from_list(sorted(_get_tags(classes)), incomplete)
-    return [f"{prefix}{separator}{tag}" for tag in proposals]
+    names = [c.name.lower() for c in classes]
+    tags = [f"tag:{t}" for t in sorted(_get_tags(classes))]
+    candidates = names + tags
+    inc = incomplete.lower()
+    proposals = [c for c in candidates if c.lower().startswith(inc)]
+    if proposals:
+        return proposals
+    return [c for c in candidates if inc in c.lower()]
 
 
-def complete_solver_tags(ctx, param, incomplete):
-    "Auto-completion for solver tags."
-    return _complete_tags(ctx, incomplete, "solver")
+def complete_solvers(ctx, param, incomplete):
+    "Auto-completion for solvers and solver tags."
+    return _complete_components(ctx, incomplete, "solver")
 
 
-def complete_dataset_tags(ctx, param, incomplete):
-    "Auto-completion for dataset tags."
-    return _complete_tags(ctx, incomplete, "dataset")
+def complete_datasets(ctx, param, incomplete):
+    "Auto-completion for datasets and dataset tags."
+    return _complete_components(ctx, incomplete, "dataset")
 
 
 def complete_plots(ctx, param, incomplete):

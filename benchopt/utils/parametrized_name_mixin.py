@@ -503,6 +503,121 @@ def _extract_options(name):
             )
 
 
+_TAG_TOKEN_RE = re.compile(r'(?:^|[\s(])tag:', flags=re.IGNORECASE)
+_TAG_EXPR_TOKEN_RE = re.compile(r'\(|\)|[^\s()]+')
+
+
+def _get_class_tags(cls):
+    """Return validated tags declared by a benchmark component."""
+    component = getattr(cls, '_base_class_name', cls.__name__)
+    try:
+        if any('tags' in base.__dict__ for base in cls.__mro__):
+            tags = cls.tags
+        else:
+            tags = []
+    except (AttributeError, TypeError, ValueError) as exc:
+        raise ValueError(
+            f"Could not read tags for {component} {cls.name!r}. The tags "
+            "attribute must be a literal list of strings."
+        ) from exc
+
+    if not isinstance(tags, list) or not all(
+            isinstance(tag, str) and tag and not any(
+                c.isspace() or c in '()[],' for c in tag
+            )
+            for tag in tags
+    ):
+        raise ValueError(
+            f"Invalid tags for {component} {cls.name!r}: expected a literal "
+            "list of non-empty strings without whitespace, commas, or "
+            "brackets."
+        )
+    return list(dict.fromkeys(tags))
+
+
+def is_tag_selector(pattern):
+    """Return True if a selector token uses ``tag:<name>`` syntax."""
+    if not isinstance(pattern, str):
+        return False
+    basename = _extract_options(pattern)[0]
+    return _TAG_TOKEN_RE.search(basename) is not None
+
+
+def _parse_tag_expr(expr):
+    """Parse a boolean tag expression into ``(evaluator, referenced_tags)``.
+
+    Supports ``tag:<name>``, ``and``, ``or``, ``not``, and parentheses
+    (e.g. ``"tag:EEG and not tag:gpu"``). Tag matching is case-insensitive.
+    """
+    tokens = _TAG_EXPR_TOKEN_RE.findall(expr)
+    pos = 0
+    referenced_tags = []
+
+    def peek():
+        return tokens[pos] if pos < len(tokens) else None
+
+    def parse_or():
+        nonlocal pos
+        left = parse_and()
+        while peek() is not None and peek().lower() == 'or':
+            pos += 1
+            right = parse_and()
+            left = (lambda tags, a=left, b=right: a(tags) or b(tags))
+        return left
+
+    def parse_and():
+        nonlocal pos
+        left = parse_not()
+        while peek() is not None and peek().lower() == 'and':
+            pos += 1
+            right = parse_not()
+            left = (lambda tags, a=left, b=right: a(tags) and b(tags))
+        return left
+
+    def parse_not():
+        nonlocal pos
+        if peek() is not None and peek().lower() == 'not':
+            pos += 1
+            operand = parse_not()
+            return lambda tags, fn=operand: not fn(tags)
+        return parse_primary()
+
+    def parse_primary():
+        nonlocal pos
+        tok = peek()
+        if tok is None:
+            raise click.BadParameter(f"Invalid tag expression {expr!r}.")
+        if tok == '(':
+            pos += 1
+            node = parse_or()
+            if peek() != ')':
+                raise click.BadParameter(
+                    f"Invalid tag expression {expr!r}: missing ')'."
+                )
+            pos += 1
+            return node
+        if tok[:4].lower() == 'tag:':
+            pos += 1
+            tag = tok[4:]
+            if not tag:
+                raise click.BadParameter(
+                    f"Invalid tag expression {expr!r}: empty tag name."
+                )
+            referenced_tags.append(tag)
+            return lambda tags, t=tag.lower(): t in tags
+        raise click.BadParameter(
+            f"Invalid tag expression {expr!r}: unexpected token {tok!r}."
+        )
+
+    evaluator = parse_or()
+    if pos != len(tokens):
+        raise click.BadParameter(
+            f"Invalid tag expression {expr!r}: unexpected token "
+            f"{tokens[pos]!r}."
+        )
+    return evaluator, referenced_tags
+
+
 def is_file_selector(pattern):
     """Return True if a selector token points to a ``.py`` file.
 
@@ -515,7 +630,7 @@ def is_file_selector(pattern):
     return _extract_options(pattern)[0].endswith(".py")
 
 
-def is_matched(name, include_patterns=None, default=True):
+def is_matched(name, include_patterns=None, default=True, tags=None):
     """Check if a certain name is matched by any pattern in include_patterns.
 
     When include_patterns is None or [], always return `default`.
@@ -524,8 +639,15 @@ def is_matched(name, include_patterns=None, default=True):
         return default
     name = str(name)
     name = _extract_options(name)[0]
+    tags_lower = {t.lower() for t in tags} if tags is not None else None
     for p in include_patterns:
         p = _extract_options(p)[0]
+        if is_tag_selector(p):
+            if tags_lower is not None:
+                eval_fn, _ = _parse_tag_expr(p)
+                if eval_fn(tags_lower):
+                    return True
+            continue
         for old, new in SUBSTITUTIONS.items():
             p = p.replace(old, new)
         if re.match(f"^{p}$", name, flags=re.IGNORECASE) is not None:
@@ -700,21 +822,54 @@ def _check_patterns(all_classes, patterns, name_type='dataset',
         raise TypeError()
     patterns = [p for q in patterns for p in preprocess_patterns(q)]
 
-    # Check that each provided pattern matches at least one dataset and pair
+    # Check that each provided pattern matches at least one class and pair
     # the matching class with the selector.
     matched, invalid_patterns = [], []
+    class_tags, available_tags = None, None
     for p, args, kwargs in patterns:
-        matched_cls = [
-            (cls, (args, kwargs))
-            for cls in all_classes
-            if is_matched(cls.name, [p])
-        ]
+        if is_tag_selector(p):
+            if class_tags is None:
+                class_tags = {
+                    cls: _get_class_tags(cls) for cls in all_classes
+                }
+                available_tags = {
+                    t.lower(): t
+                    for tags in class_tags.values() for t in tags
+                }
+            eval_fn, ref_tags = _parse_tag_expr(p)
+            unknown_tags = [
+                t for t in ref_tags if t.lower() not in available_tags
+            ]
+            if unknown_tags:
+                available = '- ' + '\n- '.join(
+                    sorted(set(available_tags.values()))
+                )
+                if not available_tags:
+                    available = '(none)'
+                raise click.BadParameter(
+                    f"Tags {unknown_tags} did not match any {name_type}.\n"
+                    f"Available {name_type} tags are:\n{available}"
+                )
+            matched_cls = [
+                (cls, (args, kwargs))
+                for cls in all_classes
+                if eval_fn({t.lower() for t in class_tags[cls]})
+            ]
+        else:
+            matched_cls = [
+                (cls, (args, kwargs))
+                for cls in all_classes
+                if is_matched(cls.name, [p])
+            ]
         if len(matched_cls) == 0:
             invalid_patterns.append(p)
-        matched.extend([
-            (cls, p) if not isinstance(cls, FailedImport) else (cls, ([], {}))
-            for cls, p in matched_cls
-        ])
+        for cls, params_spec in matched_cls:
+            entry = (
+                (cls, params_spec) if not isinstance(cls, FailedImport)
+                else (cls, ([], {}))
+            )
+            if entry not in matched:
+                matched.append(entry)
 
     # If some patterns did not matched any class, raise an error
     if len(invalid_patterns) > 0:

@@ -3,7 +3,7 @@ import itertools
 
 from .stopping_criterion import SingleRunCriterion
 from .utils.pdb_helpers import exception_handler
-from .utils.parametrized_name_mixin import is_matched
+from .utils.parametrized_name_mixin import is_matched, _get_class_tags
 from .utils.run_context import RunContext, RunContextError
 
 # Canonical loop nesting order when no grouping is requested (rep innermost).
@@ -245,7 +245,10 @@ def generate_run_kwargs(
             benchmark=benchmark, dataset=dataset, objective=objective,
             solver=solver, repetition=rep, meta=meta, timeout=timeout,
             max_runs=max_runs, terminal=terminal, run_context=run_ctx,
-            force=is_matched(str(solver), forced_solvers, default=False),
+            force=is_matched(
+                str(solver), forced_solvers, default=False,
+                tags=_get_class_tags(type(solver)),
+            ),
         )
 
     def _rec(depth, chosen):

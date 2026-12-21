@@ -64,7 +64,8 @@ class BaseSolver(ParametrizedNameMixin, DependenciesMixin, RunContextMixin,
 
     The ``Solver`` class also defines optional class attributes:
 
-    - ``tags``: labels used to select groups of solvers from the command line.
+    - ``tags``: labels used to select groups of solvers from the command line
+      (e.g. ``-s tag:gpu``) and to group curves in the HTML report.
 
     - ``sampling_strategy``: defines how the benchmark curve should be sampled.
       It should be one of the following strings: 'iteration', 'tolerance',
@@ -291,7 +292,8 @@ class BaseDataset(ParametrizedNameMixin, DependenciesMixin, RunContextMixin,
     Class attributes
     ----------------
     tags : list of str
-        Labels used to select groups of datasets from the command line.
+        Labels used to select groups of datasets from the command line
+        (e.g. ``-d tag:easy``).
     prepare_cache_ignore : tuple of str or "all"
         Parameter names that do not affect the output of ``prepare()``.
         These are excluded from the prepare cache key and from job

@@ -90,15 +90,15 @@ The ``-s`` flag is to specify a solver whereas ``-d`` specifies a dataset.
 To include multiple datasets/solvers, use multiple ``-d``/``-s`` flags, as in the above snippet.
 
 Solvers and datasets can also be selected through their :ref:`component tags
-<component_tags>`. Use ``-st``/``--solver-tag`` and
-``-dt``/``--dataset-tag`` to filter each component independently:
+<component_tags>` using ``tag:<name>`` (or boolean expressions combining
+``and``, ``or``, ``not``, and parentheses) inside ``-s`` and ``-d``:
 
 .. prompt:: bash $
 
-    benchopt run . --solver-tag gpu --dataset-tag large
+    benchopt run . -s "tag:EEG and not tag:gpu" -d tag:large
 
-Each option is repeatable and matches any of the tags passed to it. A tag
-filter and the corresponding name selector are combined.
+Tag selectors can be mixed with name or file selectors and repeated with
+multiple ``-s``/``-d`` flags.
 
 .. note::
 
@@ -164,15 +164,14 @@ Here is the content of configuration file ``example_config.yml`` if we were to r
 
 .. code-block:: yaml
 
-    solver-tag: [cpu, gpu]
-    dataset-tag: small
-
     solver:
         - solver1
         - solver2
         - solver3[p1=1]
+        - tag:gpu
 
     dataset:
+        - tag:small
         - dataset3
         - dataset1[n_samples=100,n_features=10]
         - dataset1:
@@ -211,10 +210,9 @@ It assumes that the python script is located at the same level as the benchmark 
         ],
         dataset_names=[
             "dataset3",
-            "dataset1[n_samples=100,n_features=20]"
+            "dataset1[n_samples=100,n_features=20]",
+            "tag:small",
         ],
-        solver_tags=["cpu", "gpu"],
-        dataset_tags=["small"],
     )
 
 .. note::

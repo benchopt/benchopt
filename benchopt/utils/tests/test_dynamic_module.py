@@ -111,9 +111,7 @@ def test_ast_replacement_tags():
         tags = ["easy", "cpu"]
     """
     with temp_benchmark(solvers=solver) as bench:
-        solvers = bench.check_solver_patterns(
-            [], tags=["easy"]
-        )
+        solvers = bench.check_solver_patterns(["tag:easy"])
         assert [solver.name for solver, _ in solvers] == ["tagged-solver"]
         assert solvers[0][0].tags == ["easy", "cpu"]
 

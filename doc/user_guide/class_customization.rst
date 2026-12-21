@@ -162,19 +162,23 @@ related components:
        name = "my-solver"
        tags = ["easy", "cpu"]
 
-Tags apply to every parameterization of the class. They can be used to select
-solvers and datasets independently:
+Tags apply to every parameterization of the class. Select tagged components
+with ``tag:<name>`` inside ``-s``/``-d`` (or ``-f``), including boolean
+expressions with ``and``, ``or``, ``not``, and parentheses:
 
 .. prompt:: bash $
 
-   benchopt run . --solver-tag cpu --dataset-tag small
+   benchopt run . -s "tag:easy and not tag:gpu" -d tag:small
 
 The ``tags`` attribute defaults to an empty list. Define it as a literal
-list of strings so Benchopt can read it even when a component's
-requirements are not installed. Tags are matched exactly and are
-case-sensitive. Repeating one tag option matches any of its values.
-Name selectors and tag filters are combined, so a component must satisfy
-both filters.
+list of strings (without whitespace, commas, or brackets) so Benchopt can
+read it even when a component's requirements are not installed. Tag matching
+is case-insensitive, and tag selectors can be combined with name or file
+selectors and parameter brackets (e.g. ``-s "tag:cpu[lr=0.1]"``).
+
+Class tags are also recorded in the result table (``solver_tags`` and
+``dataset_tags``), and solver tags are automatically attached to scatter plot
+traces so HTML report groups can select curves by tag.
 
 
 .. _managing_dependencies:

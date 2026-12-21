@@ -118,18 +118,24 @@ def test_benchopt_run_script_with_tags(no_debug_log):
         """,
     ]
 
-    with temp_benchmark(solvers=solvers, datasets=datasets) as benchmark, \
-            CaptureCmdOutput() as out:
-        run_benchmark(
-            str(benchmark.benchmark_dir), solver_tags=["easy"],
-            dataset_tags=["easy"], max_runs=1,
-            n_repetitions=1, plot_result=False
-        )
+    from benchopt.results import read_results
 
-    out.check_output("RUN#easy-solver")
-    out.check_output("RUN#hard-solver", repetition=0)
-    out.check_output("DATA#easy-data")
-    out.check_output("DATA#hard-data", repetition=0)
+    with temp_benchmark(solvers=solvers, datasets=datasets) as benchmark:
+        with CaptureCmdOutput(delete_result_files=False) as out:
+            run_benchmark(
+                str(benchmark.benchmark_dir), solver_names=["tag:easy"],
+                dataset_names=["tag:easy"], max_runs=1,
+                n_repetitions=1, plot_result=False
+            )
+
+        out.check_output("RUN#easy-solver")
+        out.check_output("RUN#hard-solver", repetition=0)
+        out.check_output("DATA#easy-data")
+        out.check_output("DATA#hard-data", repetition=0)
+
+        df = read_results(out.result_files[0])
+        assert df["solver_tags"].iloc[0] == ["easy"]
+        assert df["dataset_tags"].iloc[0] == ["easy"]
 
 
 def test_prefix_with_same_parameters():

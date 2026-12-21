@@ -30,11 +30,18 @@ def test_component_tag_filters():
         class Solver(BaseSolver):
             name = "cpu-solver"
             tags = ["easy", "cpu"]
+            parameters = {"lr": [0.1, 1.0]}
         """,
         """from benchopt import BaseSolver
         class Solver(BaseSolver):
             name = "gpu-solver"
-            tags = ["easy", "gpu"]
+            tags = ["easy", "GPU"]
+            parameters = {"lr": [0.1, 1.0]}
+        """,
+        """from benchopt import BaseSolver
+        class Solver(BaseSolver):
+            name = "hard-solver"
+            tags = ["hard", "GPU"]
         """,
         """from benchopt import BaseSolver
         class Solver(BaseSolver):
@@ -55,30 +62,55 @@ def test_component_tag_filters():
     ]
 
     with temp_benchmark(solvers=solvers, datasets=datasets) as bench:
-        selected = bench.check_solver_patterns(
-            [], tags=["cpu", "gpu"]
-        )
+        # Simple tag selector (case-insensitive)
+        selected = bench.check_solver_patterns(["tag:gpu"])
         assert {solver.name for solver, _ in selected} == {
+            "gpu-solver", "hard-solver"
+        }
+
+        # Multiple tag selectors combine with OR and deduplicate identical hits
+        selected = bench.check_solver_patterns(["tag:cpu", "tag:easy"])
+        assert [solver.name for solver, _ in selected] == [
             "cpu-solver", "gpu-solver"
+        ]
+
+        # Boolean expressions: and, or, not, parentheses
+        selected = bench.check_solver_patterns(["tag:easy and not tag:gpu"])
+        assert [solver.name for solver, _ in selected] == ["cpu-solver"]
+
+        selected = bench.check_solver_patterns(["not tag:gpu"])
+        assert {solver.name for solver, _ in selected} == {
+            "cpu-solver", "untagged-solver"
         }
 
         selected = bench.check_solver_patterns(
-            ["gpu-solver"], tags=["gpu"]
+            ["(tag:cpu or tag:hard) and not tag:easy"]
         )
-        assert [solver.name for solver, _ in selected] == ["gpu-solver"]
+        assert [solver.name for solver, _ in selected] == ["hard-solver"]
 
-        selected = bench.check_dataset_patterns(
-            [], tags=["easy"]
-        )
+        # Mixing tag and name selectors
+        selected = bench.check_solver_patterns(["tag:cpu", "hard-solver"])
+        assert {solver.name for solver, _ in selected} == {
+            "cpu-solver", "hard-solver"
+        }
+
+        # Parameter brackets on tag selectors
+        selected = bench.check_solver_patterns(["tag:easy[lr=0.1]"])
+        assert {solver.name: p for solver, p in selected} == {
+            "cpu-solver": {"lr": 0.1},
+            "gpu-solver": {"lr": 0.1},
+        }
+
+        # Dataset tag selector
+        selected = bench.check_dataset_patterns(["tag:easy"])
         assert [dataset.name for dataset, _ in selected] == ["small-data"]
 
-        assert len(bench.check_solver_patterns([])) == 3
+        assert len(bench.check_solver_patterns([])) == 4
         assert len(bench.check_dataset_patterns([])) == 2
 
-        with pytest.raises(click.BadParameter, match="No solver matches"):
-            bench.check_solver_patterns(
-                ["cpu-solver"], tags=["gpu"]
-            )
+        # Valid tags in an expression that matches no solver
+        with pytest.raises(click.BadParameter, match="did not match any"):
+            bench.check_solver_patterns(["tag:cpu and tag:gpu"])
 
 
 @pytest.mark.parametrize("component", ["solver", "dataset"])
@@ -88,11 +120,31 @@ def test_invalid_component_tag(component):
         with pytest.raises(
                 click.BadParameter,
                 match=f"Tags .*missing.* did not match any {component}"):
-            check_patterns([], tags=["missing"])
+            check_patterns(["tag:missing"])
 
 
 @pytest.mark.parametrize(
-    "tags", ["None", "('easy',)", "['easy', 1]", "['easy,gpu']"]
+    "expr", [
+        "tag:", "tag:easy and", "tag:easy tag:gpu",
+        "(tag:easy", "tag:easy and foo",
+    ]
+)
+def test_invalid_tag_expressions(expr):
+    solver = """from benchopt import BaseSolver
+    class Solver(BaseSolver):
+        name = "my-solver"
+        tags = ["easy", "gpu"]
+    """
+    with temp_benchmark(solvers=solver) as bench:
+        with pytest.raises(click.BadParameter, match="Invalid tag"):
+            bench.check_solver_patterns([expr])
+
+
+@pytest.mark.parametrize(
+    "tags", [
+        "None", "('easy',)", "['easy', 1]", "['easy,gpu']",
+        "['easy gpu']", "['']",
+    ]
 )
 def test_invalid_component_tags(tags):
     solver = f"""from benchopt import BaseSolver
@@ -102,8 +154,8 @@ def test_invalid_component_tags(tags):
     """
     with temp_benchmark(solvers=solver) as bench:
         with pytest.raises(
-                ValueError, match="literal list of strings"):
-            bench.check_solver_patterns([], tags=["easy"])
+                ValueError, match="literal list of"):
+            bench.check_solver_patterns(["tag:easy"])
 
 
 def test_tags_must_be_statically_readable():
@@ -122,4 +174,4 @@ def test_tags_must_be_statically_readable():
     ]
     with temp_benchmark(solvers=solvers) as bench:
         with pytest.raises(ValueError, match="Could not read tags"):
-            bench.check_solver_patterns([], tags=["easy"])
+            bench.check_solver_patterns(["tag:easy"])

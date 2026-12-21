@@ -20,6 +20,20 @@ the cartesian product — each combination is a distinct dataset instance — an
 exposes each selected value as `self.<name>`. Override from the CLI with
 `-d "<name>[param=value]"`.
 
+## Tags
+
+Set the optional class-level `tags` list to group related datasets:
+
+```python
+tags = ["easy", "small"]
+```
+
+Keep `tags` a literal list of strings (without whitespace, commas, or brackets)
+so benchopt can read it statically via AST even when requirements are not
+installed. Select tagged datasets with `-d tag:small` or boolean expressions
+like `-d "tag:easy and not tag:large"`. Dataset tags are also recorded in
+the `dataset_tags` result column.
+
 ## Requirements and imports (install detection)
 
 benchopt decides a dataset is installed by **importing the module and catching

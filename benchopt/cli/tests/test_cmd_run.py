@@ -167,32 +167,37 @@ class TestRunCmd:
         # Make sure the results were saved in a result file
         assert len(out.result_files) == 1, out
 
-    def test_scoped_tag_filters(self):
+    def test_tag_selectors_and_expressions(self):
+        solvers, datasets = _tagged_components()
+        with temp_benchmark(solvers=solvers, datasets=datasets) as bench:
+            with CaptureCmdOutput(delete_result_files=False) as out:
+                run([
+                    str(bench.benchmark_dir),
+                    "-s", "tag:easy and not tag:cpu",
+                    "-d", "tag:large and not tag:hard",
+                    "-n", "1", "-r", "1", "--no-plot"
+                ], "benchopt", standalone_mode=False)
+
+            out.check_output("RUN#cpu-solver", repetition=0)
+            out.check_output("RUN#gpu-solver")
+            out.check_output("RUN#hard-solver", repetition=0)
+            out.check_output("DATA#small-data", repetition=0)
+            out.check_output("DATA#large-data")
+            out.check_output("DATA#private-data", repetition=0)
+
+            from benchopt.results import read_results
+            df = read_results(out.result_files[0])
+            assert df["solver_tags"].iloc[0] == ["easy", "gpu"]
+            assert df["dataset_tags"].iloc[0] == ["easy", "large"]
+
+    def test_multiple_tag_selectors_use_or(self):
         solvers, datasets = _tagged_components()
         with temp_benchmark(solvers=solvers, datasets=datasets) as bench, \
                 CaptureCmdOutput() as out:
             run([
-                str(bench.benchmark_dir), "-s", "cpu-solver",
-                "-s", "gpu-solver", "-st", "gpu",
-                "-d", "small-data", "-d", "large-data",
-                "-dt", "large",
-                "-n", "1", "-r", "1", "--no-plot"
-            ], "benchopt", standalone_mode=False)
-
-        out.check_output("RUN#cpu-solver", repetition=0)
-        out.check_output("RUN#gpu-solver")
-        out.check_output("RUN#hard-solver", repetition=0)
-        out.check_output("DATA#small-data", repetition=0)
-        out.check_output("DATA#large-data")
-        out.check_output("DATA#private-data", repetition=0)
-
-    def test_multiple_tag_filters_use_or(self):
-        solvers, datasets = _tagged_components()
-        with temp_benchmark(solvers=solvers, datasets=datasets) as bench, \
-                CaptureCmdOutput() as out:
-            run([
-                str(bench.benchmark_dir), "--solver-tag", "cpu, gpu",
-                "--dataset-tag", "small", "--dataset-tag", "large",
+                str(bench.benchmark_dir),
+                "-s", "tag:cpu", "-s", "tag:gpu",
+                "-d", "tag:small", "-d", "tag:large",
                 "-n", "1", "-r", "1", "--no-plot"
             ], "benchopt", standalone_mode=False)
 
@@ -203,13 +208,33 @@ class TestRunCmd:
         out.check_output("DATA#large-data")
         out.check_output("DATA#private-data")
 
+    def test_force_solver_by_tag(self):
+        solvers, datasets = _tagged_components()
+        with temp_benchmark(solvers=solvers, datasets=datasets) as bench:
+            args = [
+                str(bench.benchmark_dir),
+                "-s", "tag:easy", "-d", "tag:small",
+                "-n", "1", "-r", "1", "--no-plot"
+            ]
+            with CaptureCmdOutput() as out:
+                run(args, "benchopt", standalone_mode=False)
+            out.check_output("RUN#cpu-solver")
+            out.check_output("RUN#gpu-solver")
+
+            with CaptureCmdOutput() as out:
+                run(
+                    [*args, "-f", "tag:cpu"], "benchopt", standalone_mode=False
+                )
+            out.check_output("RUN#cpu-solver")
+            out.check_output("RUN#gpu-solver", repetition=0)
+
     def test_invalid_tag(self):
         with temp_benchmark() as bench:
             with pytest.raises(
                     click.BadParameter,
                     match="Tags .*missing.* did not match any solver"):
                 run([
-                    str(bench.benchmark_dir), "--solver-tag", "missing"
+                    str(bench.benchmark_dir), "-s", "tag:missing"
                 ], "benchopt", standalone_mode=False)
 
     @pytest.mark.parametrize('cv', [True, False])
@@ -261,7 +286,7 @@ class TestRunCmd:
                 CaptureCmdOutput() as out:
             run([
                 str(bench.benchmark_dir), "--env-name", test_env_name,
-                "--solver-tag", "gpu", "--dataset-tag", "large",
+                "-s", "tag:gpu", "-d", "tag:large",
                 "-n", "1", "-r", "1",
                 "--no-plot"
             ], "benchopt", standalone_mode=False)
@@ -647,12 +672,13 @@ class TestRunCmd:
         with temp_benchmark(solvers=solvers, datasets=datasets) as bench:
             benchmark = str(bench.benchmark_dir)
             _test_shell_completion(
-                run, [benchmark, "-st"], [
-                    ("g", ["gpu"]), ("easy,g", ["easy,gpu"])
+                run, [benchmark, "-s"], [
+                    ("tag:g", ["tag:gpu"]),
+                    ("tag:", ["tag:cpu", "tag:easy", "tag:gpu", "tag:hard"]),
                 ]
             )
             _test_shell_completion(
-                run, [benchmark, "-dt"], [("l", ["large"])]
+                run, [benchmark, "-d"], [("tag:l", ["tag:large"])]
             )
 
     def test_complete_bench(self, bench_completion_cases):  # noqa: F811
@@ -746,8 +772,10 @@ class TestRunCmdConfig:
 
     def test_tag_filters_from_config(self):
         config = """
-        solver-tag: gpu, hard
-        dataset-tag: large
+        solver:
+          - tag:gpu
+        dataset:
+          - tag:large
         n-repetitions: 1
         max-runs: 1
         plot: false
@@ -771,17 +799,19 @@ class TestRunCmdConfig:
 
             with CaptureCmdOutput() as out:
                 run([
-                    *args, "--solver-tag", "cpu", "--no-cache"
+                    *args, "-s", "tag:cpu", "--no-cache"
                 ], "benchopt", standalone_mode=False)
 
             out.check_output("RUN#cpu-solver")
             out.check_output("RUN#gpu-solver", repetition=0)
             out.check_output("RUN#hard-solver", repetition=0)
 
-    def test_tag_filter_lists_from_config(self):
+    def test_tag_expressions_from_config(self):
         config = """
-        solver-tag: [cpu, hard]
-        dataset-tag: [small, large]
+        solver:
+          - tag:easy and not tag:gpu
+          - tag:hard
+        dataset: [tag:small, tag:large]
         n-repetitions: 1
         max-runs: 1
         plot: false
