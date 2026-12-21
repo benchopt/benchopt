@@ -271,6 +271,8 @@ const getBarData = () => {
     if (nbTimes > 1 && state().style.points) {
       barData.push({
         type: 'scatter',
+        // Plotly defaults to 'lines' from 20 points: the ticks would vanish.
+        mode: 'markers',
         x: new Array(nbTimes).fill(curveData.label),
         y: curveData.y,
         marker: {
