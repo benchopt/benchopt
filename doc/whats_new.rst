@@ -40,6 +40,10 @@ FIX
 - ``benchopt prepare`` fallback to ``get_data`` now works when calling
   ``get_seed(use_repetition=True)``. By `Thomas Moreau`_ (:gh:`1070`)
 
+- The bar chart of the HTML report shows the points of bars with 20 values or
+  more, which Plotly drew as an invisible line.
+  By `Hippolyte Verninas`_ (:gh:`1079`)
+
 .. _changes_1_11:
 
 Version 1.11.0 -- 08/12/2026
