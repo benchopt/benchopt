@@ -62,12 +62,6 @@ def plot(benchmark, filename=None, kinds=('suboptimality_curve',),
         warnings.warn("Cannot specify '--html-template' when html output is "
                       "disabled (`--no-html`). This options will be ignored.")
 
-    # A custom template may only need some plots: keep `--kind` for it.
-    if html and len(kinds) > 0 and html_template is None:
-        warnings.warn("Cannot specify '--kind' for HTML plot, this options "
-                      "will be ignored.")
-        kinds = []
-
     # Get the result file
     benchmark = Benchmark(benchmark)
     result_filename = benchmark.get_result_files(filename)[0]

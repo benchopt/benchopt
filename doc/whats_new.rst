@@ -10,6 +10,12 @@ What's new
 Version 1.12.0 -- in development
 --------------------------------
 
+CLI
+~~~
+
+- ``benchopt plot --kind`` now also selects the plots of the HTML page, as it
+  does for matplotlib figures. By `Sylvain Chevallier`_ (:gh:`XXXX`)
+
 Results
 ~~~~~~~
 
