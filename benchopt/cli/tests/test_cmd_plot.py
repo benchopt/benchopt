@@ -131,11 +131,18 @@ class TestPlotCmd:
             plot(f"{self.bench.benchmark_dir} -k invalid_kind --no-html "
                  f"--no-display".split(), 'benchopt', standalone_mode=False)
 
-    def test_plot_html_ignore_kind(self):
+    def test_plot_html_kind(self):
+        # `--kind` selects the plots of the HTML page too.
+        with CaptureCmdOutput(delete_result_files=False) as out:
+            cmd = f"{self.bench.benchmark_dir} -f {self.result_file} "
+            cmd += "--no-display --html -k boxplot -k custom_plot"
+            plot(cmd.split(), 'benchopt', standalone_mode=False)
 
-        with pytest.warns(UserWarning, match=r"Cannot specify '--kind'"):
-            plot(f"{self.bench.benchmark_dir} -k boxplot --html "
-                 f"--no-display".split(), 'benchopt', standalone_mode=False)
+        html_content = Path(out.result_files[0]).read_text()
+        for k in ["boxplot", "custom_plot"]:
+            assert f"<option value=\"{k}\"" in html_content
+        for k in ["objective_curve", "bar_chart", "image_plot"]:
+            assert f"<option value=\"{k}\"" not in html_content
 
     @pytest.mark.parametrize(
         ('kind', 'expected_n_files'),
