@@ -51,7 +51,7 @@ FIX
   mamba 2, exits with an error when a component still cannot be imported
   after its install, names the pip packages when the install fails, and no
   longer prints a traceback for each component not yet installed in the
-  target env. By `Thomas Moreau`_ (:gh:`NNNN`)
+  target env. By `Thomas Moreau`_ (:gh:`1083`)
 
 .. _changes_1_11:
 
