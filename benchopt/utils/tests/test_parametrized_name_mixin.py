@@ -429,10 +429,10 @@ class TestParametrizedNameMixin:
         )
         with temp_benchmark(datasets=dataset) as bench:
             cls = bench.get_datasets()[0]
-            instance = cls.get_instance(**{"n, seed": (10000, 1)})
+            instance = cls.get_instance(n=10000, seed=1)
             assert instance._parameters == {'n': 10000, 'seed': 1}
-            with pytest.raises(ValueError, match="tuple of 2 values"):
-                cls.get_instance(**{"n, seed": 10000})
+            with pytest.raises(ValueError, match="Unknown parameter"):
+                cls.get_instance(**{"n, seed": (10000, 1)})
 
     def test_pickling_preserves_parameters(self):
         # Instances can be pickled by joblib and reconstructed with intact

@@ -674,8 +674,9 @@ def install(
                 shell_complete=complete_benchmarks)
 @click.option('--env-name', type=str, default=None, metavar='NAME',
               shell_complete=complete_conda_envs,
-              help='Environment to run the test in. If it is not provided, '
-              'the tests run in the current environment.')
+              help='Environment to run the tests in. If it is not provided, '
+              'the tests run in the current environment, and the install '
+              'tests create a temporary one.')
 @click.option('--recreate', is_flag=True,
               help="If this flag is set, start with a fresh conda "
               "environment. It can only be used combined with option "

@@ -44,7 +44,7 @@ FIX
   ``-k "not get_data"`` works, and its help lists ``--skip-install``.
   ``group_by`` in a parallel config accepts the comma-separated form of the
   CLI. ``get_instance`` raises on an unknown parameter, instead of silently
-  keeping the default value, and accepts a grouped parameter with a tuple.
+  keeping the default value.
   By `Thomas Moreau`_ (:gh:`1082`)
 
 .. _changes_1_11:

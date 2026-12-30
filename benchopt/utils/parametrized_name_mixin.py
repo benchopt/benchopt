@@ -133,35 +133,15 @@ class ParametrizedNameMixin(metaclass=ComponentMeta):
 
         Saving the parameters allow for cheap hashing and to compute parametric
         names for the objects.
-
-        Parameters
-        ----------
-        **parameters: dict
-            Values of the parameters declared in ``cls.parameters``. A grouped
-            parameter is set either member by member, or with its grouped name
-            and a tuple of values: ``get_instance(**{"a, b": (1, 2)})``.
         """
+        # Grouped parameters ('a, b') are set member by member.
         names = [n.strip() for k in cls.parameters for n in k.split(',')]
-        expanded = {}
-        for key, value in parameters.items():
-            keys = [n.strip() for n in key.split(',')]
-            if len(keys) > 1:
-                if not isinstance(value, (list, tuple)) or (
-                        len(value) != len(keys)):
-                    raise ValueError(
-                        f"Grouped parameter '{key}' of {cls.name} needs a "
-                        f"tuple of {len(keys)} values, got {value!r}."
-                    )
-                expanded.update(zip(keys, value))
-            else:
-                expanded[key] = value
-        unknown = [k for k in expanded if k not in names]
+        unknown = [k for k in parameters if k not in names]
         if unknown:
             raise ValueError(
                 f"Unknown parameter(s) {unknown} for {cls.name}. "
                 f"Possible parameters are: {names}."
             )
-        parameters = expanded
         try:
             obj = cls(**parameters)
             obj.save_parameters(**parameters)
