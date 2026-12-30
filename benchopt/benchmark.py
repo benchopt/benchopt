@@ -22,7 +22,7 @@ from .utils.parametrized_name_mixin import _check_patterns, _select_params
 from .utils.parametrized_name_mixin import _extract_options, is_file_selector
 
 from .utils.terminal_output import colorify
-from .utils.terminal_output import GREEN, YELLOW
+from .utils.terminal_output import GREEN, RED, YELLOW
 
 from .utils.conda_env_cmd import install_in_conda_env
 from .utils.conda_env_cmd import shell_install_in_conda_env
@@ -777,7 +777,11 @@ class Benchmark:
                 " stop at any installation failure and print the traceback.",
                 UserWarning
             )
-            print(colorify(f" done (missing deps: {not_installed})", YELLOW))
+            not_installed = ', '.join(sorted(not_installed))
+            print(colorify(
+                f" failed: {not_installed} still cannot be imported", RED
+            ))
+            exit_code = 1
 
         if prepare:
             exit_code = max(

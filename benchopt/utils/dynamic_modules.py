@@ -80,7 +80,7 @@ class _FailedImportMixin:
             return super().is_installed(
                 env_name=env_name,
                 raise_on_not_installed=raise_on_not_installed,
-                **kwargs
+                quiet=quiet, **kwargs
             )
         if reload:
             # Checking after an install step. Invalidate the import caches

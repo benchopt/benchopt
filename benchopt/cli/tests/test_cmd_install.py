@@ -230,6 +230,48 @@ class TestInstallCmd:
                 )
             out.check_output(re.escape(match))
 
+    def test_exit_code_failed_import_after_install(
+            self, fake_conda_env, monkeypatch
+    ):
+        # A solver that still fails to import after its install is an error.
+        solver = """import fake_benchopt_package
+            from benchopt.utils.temp_benchmark import TempSolver
+
+            class Solver(TempSolver):
+                name = 'broken-solver'
+                requirements = ['fake_benchopt_package']
+        """
+        monkeypatch.setattr(
+            "benchopt.benchmark.install_in_conda_env", lambda *a, **k: None
+        )
+        with temp_benchmark(solvers=solver) as bench:
+            with CaptureCmdOutput(exit=1) as out:
+                install(
+                    f'{bench.benchmark_dir} -s broken-solver -y'.split(),
+                    'benchopt', standalone_mode=False
+                )
+        out.check_output("broken-solver still cannot be imported")
+
+    def test_env_check_is_quiet(self, monkeypatch, capsys):
+        # Checking a component in another env does not print the traceback of
+        # its failed import when asked to be quiet.
+        solver = """import fake_benchopt_package
+            from benchopt.utils.temp_benchmark import TempSolver
+
+            class Solver(TempSolver):
+                name = 'missing-solver'
+        """
+        monkeypatch.setattr(
+            "benchopt.utils.dependencies_mixin._run_shell_in_conda_env",
+            lambda *a, **k: (1, "Traceback: No module named 'fake'")
+        )
+        with temp_benchmark(solvers=solver) as bench:
+            solver, = bench.check_solver_patterns(
+                ["missing-solver"], class_only=True
+            )
+            assert not solver.is_installed(env_name="other", quiet=True)
+        assert "Traceback" not in capsys.readouterr().out
+
     def test_minimal_installation(
             self, test_env_name, uninstall_dummy_package, no_debug_log
     ):
@@ -339,7 +381,7 @@ class TestInstallCmd:
         # Check that install reports for both direct install (no "missing
         # deps") and indirect ones (no "not importable") have correct
         # status.
-        out.check_output("missing deps", repetition=0)
+        out.check_output("still cannot be imported", repetition=0)
         out.check_output("not importable", repetition=0)
 
     def test_gpu_flag(self, fake_conda_env, no_debug_log):
