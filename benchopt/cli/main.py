@@ -1,3 +1,5 @@
+import shlex
+import subprocess
 import yaml
 import click
 import warnings
@@ -13,6 +15,7 @@ from benchopt.cli.completion import complete_config_files
 from benchopt.utils.misc import get_benchopt_requirement
 from benchopt.utils.conda_env_cmd import list_conda_envs
 from benchopt.utils.conda_env_cmd import create_conda_env
+from benchopt.utils.shell_cmd import IS_CMD
 from benchopt.utils.shell_cmd import _run_shell_in_conda_env
 from benchopt.utils.conda_env_cmd import get_env_info
 from benchopt.utils.profiling import print_stats
@@ -662,14 +665,18 @@ def install(
     help="Test a benchmark for benchopt. The benchmark must feature a "
     "simulated dataset to test for all solvers. For more info about the "
     "benchmark tests configuration and requirements, see :ref:`test_config`.",
+    epilog="Other arguments are passed to pytest, e.g. `-k EXPR`, `-x`, and "
+    "the benchopt options `--skip-install` (skip the solvers' install tests) "
+    "and `--skip-env` (skip the tests that create a conda env).",
     context_settings=dict(ignore_unknown_options=True)
 )
 @click.argument('benchmark', default=Path.cwd(), type=click.Path(exists=True),
                 shell_complete=complete_benchmarks)
 @click.option('--env-name', type=str, default=None, metavar='NAME',
               shell_complete=complete_conda_envs,
-              help='Environment to run the test in. If it is not provided '
-              'a temporary one is created for the test.')
+              help='Environment to run the tests in. If it is not provided, '
+              'the tests run in the current environment, and the install '
+              'tests create a temporary one.')
 @click.option('--recreate', is_flag=True,
               help="If this flag is set, start with a fresh conda "
               "environment. It can only be used combined with option "
@@ -682,12 +689,12 @@ def test(benchmark, env_name, recreate, pytest_args):
     from benchopt.tests import __file__ as _bench_test_module
     _bench_test_module = Path(_bench_test_module).parent
 
-    pytest_args = ' '.join((
-        "-p benchopt.tests.fixtures", f"--rootdir {_bench_test_module}",
+    # Quoted, as the command goes through a shell script: `-k "not a"`.
+    join = subprocess.list2cmdline if IS_CMD else shlex.join
+    pytest_args = join((
+        "-p", "benchopt.tests.fixtures", "--rootdir", str(_bench_test_module),
         *pytest_args
     ))
-    if len(pytest_args) == 0:
-        pytest_args = '-vl'
 
     env_option = ''
     if env_name is not None:

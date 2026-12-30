@@ -40,6 +40,13 @@ FIX
 - ``benchopt prepare`` fallback to ``get_data`` now works when calling
   ``get_seed(use_repetition=True)``. By `Thomas Moreau`_ (:gh:`1070`)
 
+- ``benchopt test`` quotes the arguments it passes to pytest, so that
+  ``-k "not get_data"`` works, and its help lists ``--skip-install``.
+  ``group_by`` in a parallel config accepts the comma-separated form of the
+  CLI. ``get_instance`` raises on an unknown parameter, instead of silently
+  keeping the default value.
+  By `Thomas Moreau`_ (:gh:`1082`)
+
 .. _changes_1_11:
 
 Version 1.11.0 -- 08/12/2026

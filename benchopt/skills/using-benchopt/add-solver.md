@@ -47,6 +47,8 @@ Set `sampling_strategy` on the solver (or default it at the `Objective` level):
   ML). Often set once on the `Objective` so all solvers inherit it.
 - `"iteration"`: `run(stop_val)` is called repeatedly with an increasing
   integer number of iterations (default logarithmic schedule), starting from scratch each time.
+  The first call is `run(0)`: return the initial point, without calling a
+  library that may reject or crash on 0 iterations.
 - `"tolerance"`: `stop_val` is a decreasing float tolerance.
 - `"callback"`: `run(callback)` receives a callable; call it once per
   iteration — it records time/objective and returns `False` when to stop:

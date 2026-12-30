@@ -316,6 +316,11 @@ def test_group_by_cli_overrides_parallel_config():
     # CLI `--group-by` works with no parallel-config file at all.
     cfg = check_parallel_config(None, None, group_by="dataset")
     assert cfg["group_by"] == ["dataset"]
+    # The parallel-config file accepts the same comma-separated string.
+    cfg = check_parallel_config(
+        {"backend": "loky", "group_by": "dataset, objective"}, None,
+    )
+    assert cfg["group_by"] == ["dataset", "objective"]
 
 
 @pytest.mark.parametrize("backend", ["loky", "dask", "submitit"])

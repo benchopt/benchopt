@@ -134,6 +134,14 @@ class ParametrizedNameMixin(metaclass=ComponentMeta):
         Saving the parameters allow for cheap hashing and to compute parametric
         names for the objects.
         """
+        # Grouped parameters ('a, b') are set member by member.
+        names = [n.strip() for k in cls.parameters for n in k.split(',')]
+        unknown = [k for k in parameters if k not in names]
+        if unknown:
+            raise ValueError(
+                f"Unknown parameter(s) {unknown} for {cls.name}. "
+                f"Possible parameters are: {names}."
+            )
         try:
             obj = cls(**parameters)
             obj.save_parameters(**parameters)

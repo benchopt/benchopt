@@ -163,6 +163,8 @@ class BaseSolver(ParametrizedNameMixin, DependenciesMixin, RunContextMixin,
         stop_val : int | float | callable
             Value for the stopping criterion of the solver for. It allows to
             sample the time/accuracy curve in the benchmark.
+            With the ``"iteration"`` strategy, the first call is ``run(0)``,
+            which should leave the initial point for ``get_result``.
             If it is a callable, then it should act as a callback. This
             callback should be called once for each iteration with argument
             the current iterate `parameters`. The callback returns False when

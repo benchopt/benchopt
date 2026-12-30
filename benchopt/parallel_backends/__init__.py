@@ -175,10 +175,8 @@ def check_parallel_config(parallel_config_file, n_jobs, group_by=None):
     else:
         parallel_config = {'backend': 'loky', 'n_jobs': n_jobs}
 
-    # CLI `--group-by` (comma-separated) overrides the parallel-config file.
+    # CLI `--group-by` overrides the parallel-config file.
     if group_by:
-        if isinstance(group_by, str):
-            group_by = [a.strip() for a in group_by.split(',')]
         parallel_config['group_by'] = group_by
 
     assert 'backend' in parallel_config, (
