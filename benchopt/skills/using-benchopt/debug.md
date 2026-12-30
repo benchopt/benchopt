@@ -43,7 +43,10 @@ print(type(data), data.keys())
 ```
 
 `get_instance(**params)` is the canonical constructor (it applies the class
-`parameters` grid); use it instead of calling `Dataset()` yourself. The dict
+`parameters` grid); use it instead of calling `Dataset()` yourself. It raises
+on a name that is not a parameter. Set a grouped parameter such as
+`'entity, target'` member by member, `get_instance(entity=..., target=...)`, or
+with its grouped name and a tuple, `get_instance(**{"entity, target": (e, t)})`. The dict
 returned by `get_data()` is exactly what the runner forwards to
 `Objective.set_data(**data)`, so inspecting it here tells you what every solver
 will actually receive.

@@ -21,7 +21,8 @@ def _normalize_group_by(group_by):
     if not group_by:
         return []
     if isinstance(group_by, str):
-        group_by = [group_by]
+        # Comma-separated, as from the CLI or a YAML string.
+        group_by = [a.strip() for a in group_by.split(',')]
     group_by = list(group_by)
     unknown = [a for a in group_by if a not in GROUPABLE_AXES]
     if unknown:

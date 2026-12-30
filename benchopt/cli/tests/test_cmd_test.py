@@ -49,6 +49,18 @@ class TestCmdTest:
             "Skipped every test_solver_run variants", repetition=0
         )
 
+    def test_quoted_pytest_args(self):
+        # A `-k` expression with spaces and parentheses reaches pytest whole.
+        with temp_benchmark() as bench, CaptureCmdOutput() as out:
+            benchopt_test(
+                [str(bench.benchmark_dir), "--skip-install",
+                 "-k", "not (test_solver_install or test_dataset_get_data)"],
+                'benchopt', standalone_mode=False
+            )
+        out.check_output("PASSED")
+        out.check_output(r"\d+ deselected / \d+ selected", repetition=1)
+        out.check_output("syntax error", repetition=0)
+
     def test_valid_call_fail(self):
         solver = """
         from benchopt.utils.temp_benchmark import TempSolver

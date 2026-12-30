@@ -416,6 +416,24 @@ class TestParametrizedNameMixin:
             with pytest.raises(ValueError, match="Parameter n set in"):
                 cls.get_instance(n=10000, seed=1)
 
+    def test_get_instance_raises_on_unknown_param(self):
+        with temp_benchmark(datasets=self.dataset) as bench:
+            cls = bench.get_datasets()[0]
+            with pytest.raises(ValueError, match=r"Unknown parameter.*'typo'"):
+                cls.get_instance(n=1000, typo=1)
+
+    def test_get_instance_grouped_param(self):
+        dataset = self.dataset.replace(
+            "{'n': [1000, 10000], 'seed': [0, 1, 2]}",
+            "{'n, seed': [(1000, 0), (10000, 1)]}"
+        )
+        with temp_benchmark(datasets=dataset) as bench:
+            cls = bench.get_datasets()[0]
+            instance = cls.get_instance(**{"n, seed": (10000, 1)})
+            assert instance._parameters == {'n': 10000, 'seed': 1}
+            with pytest.raises(ValueError, match="tuple of 2 values"):
+                cls.get_instance(**{"n, seed": 10000})
+
     def test_pickling_preserves_parameters(self):
         # Instances can be pickled by joblib and reconstructed with intact
         # parameters (uses __reduce__ -> _load_instance -> _get_mixin_args).
