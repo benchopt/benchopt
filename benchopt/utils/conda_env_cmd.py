@@ -309,16 +309,33 @@ def install_in_conda_env(*packages, env_name=None, quiet=False):
     with NamedTemporaryFile(mode='w+', prefix='env_', suffix='.yml') as f:
         f.write(env)
         f.flush()
+        # mamba's `env update` asks for confirmation, and would wait on the
+        # terminal forever. conda's never asks and has no `-y` option.
+        is_mamba = 'mamba' in Path(CONDA_CMD.split()[-1]).name
         cmd = (
             f"{CONDA_CMD} env update -n {env_name} -f {f.name}"
-            f"{' -q' if quiet else ''}"
+            f"{' -y' if is_mamba else ''}{' -q' if quiet else ''}"
         )
 
-        error_msg = (
-            f"Failed to conda install packages {packages}\nError:{{output}}"
+        # The pip packages are installed by the same `env update`, so name
+        # them apart: their build error is otherwise buried in the output.
+        pip_packages = [p[5:] for p in packages if p.startswith('pip::')]
+        conda_packages = [p for p in packages if not p.startswith('pip::')]
+        step = ' and '.join(
+            f"{', '.join(pkgs)} with {tool}" for pkgs, tool in [
+                (conda_packages, CONDA_CMD), (pip_packages, 'pip')
+            ] if pkgs
         )
+
+        def raise_install_error(output):
+            tail = '\n'.join(output.splitlines()[-30:])
+            raise RuntimeError(
+                f"Failed to install {step} in env '{env_name}'. "
+                f"Last lines of the output:\n{tail}"
+            )
+
         _run_shell_in_conda_env(
-            cmd, env_name=env_name, raise_on_error=error_msg,
+            cmd, env_name=env_name, raise_on_error=raise_install_error,
             capture_stdout=quiet
         )
 

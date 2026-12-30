@@ -47,6 +47,12 @@ FIX
   keeping the default value.
   By `Thomas Moreau`_ (:gh:`1082`)
 
+- ``benchopt install`` no longer hangs on a hidden confirmation prompt with
+  mamba 2, exits with an error when a component still cannot be imported
+  after its install, names the pip packages when the install fails, and no
+  longer prints a traceback for each component not yet installed in the
+  target env. By `Thomas Moreau`_ (:gh:`NNNN`)
+
 .. _changes_1_11:
 
 Version 1.11.0 -- 08/12/2026
