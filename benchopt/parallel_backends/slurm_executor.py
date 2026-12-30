@@ -13,7 +13,7 @@ except ImportError:
 
 
 def _slurm_time_to_minutes(slurm_time):
-    """Convert a Slurm time string (or a number of minutes) to whole minutes."""
+    """Convert a Slurm time string (or minutes) to whole minutes."""
     if not isinstance(slurm_time, str):
         return math.ceil(slurm_time)
     slurm_time = slurm_time.strip()
@@ -51,7 +51,9 @@ def get_slurm_executor(benchmark, config, timeout=100):
         # and for the numeric timeout checked on requeue. Passing the Slurm
         # string there crashes on timeout; keep it for sbatch and pass whole
         # minutes as ``timeout_min``.
-        additional = dict(slurm_config.get("slurm_additional_parameters") or {})
+        additional = dict(
+            slurm_config.get("slurm_additional_parameters") or {}
+        )
         additional.setdefault("time", slurm_time)
         slurm_config["slurm_additional_parameters"] = additional
         slurm_config["timeout_min"] = _slurm_time_to_minutes(slurm_time)

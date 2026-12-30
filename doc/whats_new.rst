@@ -47,6 +47,11 @@ FIX
   keeping the default value.
   By `Thomas Moreau`_ (:gh:`1082`)
 
+- Jobs no longer crash on timeout requeue when ``slurm_time`` is a Slurm
+  time string such as ``"01:00:00"``: submitit receives a numeric
+  ``timeout_min`` while the string is kept for ``#SBATCH --time``.
+  By `Cyrille Leroux`_ (:gh:`1084`)
+
 .. _changes_1_11:
 
 Version 1.11.0 -- 08/12/2026

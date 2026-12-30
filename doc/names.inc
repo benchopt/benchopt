@@ -65,3 +65,5 @@
 .. _Sagnik Pal: https://github.com/sagnikpal2004
 
 .. _Chen-Yang Su: https://github.com/chenyangsu
+
+.. _Cyrille Leroux: https://github.com/cyleroux
