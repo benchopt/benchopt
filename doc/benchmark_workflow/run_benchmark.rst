@@ -89,6 +89,17 @@ For instance, the following command runs the benchmark with solvers
 The ``-s`` flag is to specify a solver whereas ``-d`` specifies a dataset.
 To include multiple datasets/solvers, use multiple ``-d``/``-s`` flags, as in the above snippet.
 
+Solvers and datasets can also be selected through their :ref:`component tags
+<component_tags>` using ``tag:<name>`` (or boolean expressions combining
+``and``, ``or``, ``not``, and parentheses) inside ``-s`` and ``-d``:
+
+.. prompt:: bash $
+
+    benchopt run . -s "tag:EEG and not tag:gpu" -d tag:large
+
+Tag selectors can be mixed with name or file selectors and repeated with
+multiple ``-s``/``-d`` flags.
+
 .. note::
 
     The ``run`` command accepts other flags such as ``-j`` to run the benchmark in parallel with a given number of processes.
@@ -157,8 +168,10 @@ Here is the content of configuration file ``example_config.yml`` if we were to r
         - solver1
         - solver2
         - solver3[p1=1]
+        - tag:gpu
 
     dataset:
+        - tag:small
         - dataset3
         - dataset1[n_samples=100,n_features=10]
         - dataset1:
@@ -197,7 +210,8 @@ It assumes that the python script is located at the same level as the benchmark 
         ],
         dataset_names=[
             "dataset3",
-            "dataset1[n_samples=100,n_features=20]"
+            "dataset1[n_samples=100,n_features=20]",
+            "tag:small",
         ],
     )
 

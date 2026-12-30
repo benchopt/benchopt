@@ -148,6 +148,39 @@ Once declared, the choices enable two things:
 - **Discovering the values** through ``benchopt info -v``, which lists them
   (with a total count) alongside the default grid.
 
+.. _component_tags:
+
+Tagging solvers and datasets
+----------------------------
+
+Solvers and datasets can declare optional class-level ``tags`` to group
+related components:
+
+.. code-block:: python
+
+   class Solver(BaseSolver):
+       name = "my-solver"
+       tags = ["easy", "cpu"]
+
+Tags apply to every parameterization of the class. Select tagged components
+with ``tag:<name>`` inside ``-s``/``-d`` (or ``-f``), including boolean
+expressions with ``and``, ``or``, ``not``, and parentheses:
+
+.. prompt:: bash $
+
+   benchopt run . -s "tag:easy and not tag:gpu" -d tag:small
+
+The ``tags`` attribute defaults to an empty list. Define it as a literal
+list of strings (without whitespace, commas, or brackets) so Benchopt can
+read it even when a component's requirements are not installed. Tag matching
+is case-insensitive, and tag selectors can be combined with name or file
+selectors and parameter brackets (e.g. ``-s "tag:cpu[lr=0.1]"``).
+
+Class tags are also recorded in the result table (``solver_tags`` and
+``dataset_tags``), and solver tags are automatically attached to scatter plot
+traces so HTML report groups can select curves by tag.
+
+
 .. _managing_dependencies:
 
 Managing dependencies

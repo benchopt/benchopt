@@ -120,7 +120,8 @@ each dictionary represents a trace in the plot. Each dictionary must contain:
   next to their last point or not, and dims them or not. Groups are sorted by
   priority: a trace follows the first group it is in. A trace labeled
   with a solver name is also tagged with its base name when several solvers
-  share it. A trace tagged :code:`all`, e.g. a reference line, is never
+  share it, and with any class-level ``tags`` declared on the solver. A trace
+  tagged :code:`all`, e.g. a reference line, is never
   selected, and not in the legend.
 - :code:`y_low`, :code:`y_high` (optional): Lists of values to display uncertainty in the plot.
   They will be used to display shaded area around the plot.

@@ -14,6 +14,10 @@ benchopt run . \
 
 - `-o/--objective`, `-d/--dataset`, `-s/--solver` filter by **name** (repeatable).
   Omit a filter to run all of that kind.
+- `-d`/`-s` (and `-f`) also accept `tag:<name>` selectors — and boolean
+  expressions with `and`, `or`, `not`, and parentheses — matching class-level
+  `tags` case-insensitively, e.g. `-s "tag:EEG and not tag:gpu" -d tag:easy`.
+  Parameter brackets work on tag selectors too (`-s "tag:gpu[lr=0.1]"`).
 - `-d`/`-s` also accept a path to a `.py` file: the `Dataset`/`Solver` is loaded
   directly from that file (even outside `datasets/`/`solvers/`) and keeps its own
   name, e.g. `-s /path/to/my_solver.py`. Bracket params still work:
@@ -163,7 +167,9 @@ n-repetitions: 3
 max-runs: 30
 dataset:
   - "simulated[n_samples=[100,1000]]"    # inline string form
+  - tag:small                            # tag selector
 solver:
+  - tag:gpu                              # tag selector
   - my-solver:                            # nested-dict form
       lr: [0.1, 0.01]                     # each key is a parameter
       momentum: 0.9

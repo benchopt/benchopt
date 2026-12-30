@@ -18,6 +18,21 @@ work against the benchmark's existing `Objective`. After each change, run
 the cartesian product and exposes each selected value as `self.<name>`. Override
 from the CLI with `-s "<name>[param=value]"`.
 
+## Tags
+
+Set the optional class-level `tags` list to group related solvers:
+
+```python
+tags = ["easy", "gpu"]
+```
+
+Keep `tags` a literal list of strings (without whitespace, commas, or brackets)
+so benchopt can read it statically via AST even when requirements are not
+installed. Select tagged solvers with `-s tag:gpu` or boolean expressions like
+`-s "tag:EEG and not tag:gpu"`. Solver tags are also recorded in the
+`solver_tags` result column and attached to scatter plot curve tags so HTML
+report groups can select curves by tag.
+
 ## Requirements and imports (install detection)
 
 benchopt decides a solver is installed by **importing the module and catching

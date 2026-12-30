@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+import ast
 import inspect
 import re
 import warnings
@@ -185,12 +186,25 @@ class BasePlot(ParametrizedNameMixin, DependenciesMixin, ABC):
             k: [v['value'] for v in values] for k, values in options.items()
         })
 
-        # Solvers sharing a base name are tagged with it in scatter plots.
+        # Solvers sharing a base name are tagged with it in scatter plots,
+        # along with any class-level `tags` recorded in `solver_tags`.
         solver_tags = {}
         if "solver_tag" in df:
-            solver_tags = df.dropna(subset=["solver_tag"]).drop_duplicates(
-                "solver_name"
-            ).set_index("solver_name")["solver_tag"].to_dict()
+            for name, tag in (
+                df.dropna(subset=["solver_tag"])
+                .drop_duplicates("solver_name")[["solver_name", "solver_tag"]]
+                .values
+            ):
+                solver_tags.setdefault(name, []).append(tag)
+        if "solver_tags" in df:
+            for name, tags in (
+                df.dropna(subset=["solver_tags"])
+                .drop_duplicates("solver_name")[["solver_name", "solver_tags"]]
+                .values
+            ):
+                for tag in _iter_tags(tags):
+                    if tag not in solver_tags.setdefault(name, []):
+                        solver_tags[name].append(tag)
 
         # XXX: remove in future version of benchopt
         from . import _update_legacy_options
@@ -204,9 +218,9 @@ class BasePlot(ParametrizedNameMixin, DependenciesMixin, ABC):
             data["data"] = self.plot(df, **kwargs)
             if self.type == "scatter":
                 for trace in data["data"]:
-                    tag = solver_tags.get(trace["label"])
-                    if tag and tag not in trace.setdefault("tags", []):
-                        trace["tags"].append(tag)
+                    for tag in solver_tags.get(trace["label"], ()):
+                        if tag not in trace.setdefault("tags", []):
+                            trace["tags"].append(tag)
                     trace.setdefault(
                         "description", descriptions.get(trace["label"])
                     )
@@ -228,6 +242,22 @@ class BasePlot(ParametrizedNameMixin, DependenciesMixin, ABC):
                 f"{{'style': {legacy}}}.", FutureWarning
             )
         return plots, options
+
+
+def _iter_tags(value):
+    """Return tag strings from a ``solver_tags`` cell (list, array, or str)."""
+    if value is None or (isinstance(value, float) and value != value):
+        return []
+    if isinstance(value, str):
+        if value.startswith("[") and value.endswith("]"):
+            try:
+                parsed = ast.literal_eval(value)
+                if isinstance(parsed, (list, tuple)):
+                    return [str(t) for t in parsed if t]
+            except (ValueError, SyntaxError):
+                pass
+        return [t.strip() for t in value.split(",") if t.strip()]
+    return [str(t) for t in value if t]
 
 
 def _with_description(value, descriptions):
