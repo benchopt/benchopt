@@ -12,6 +12,29 @@ except ImportError:
     )
 
 
+def _slurm_time_to_minutes(slurm_time):
+    """Convert a Slurm time string (or a number of minutes) to whole minutes."""
+    if not isinstance(slurm_time, str):
+        return math.ceil(slurm_time)
+    slurm_time = slurm_time.strip()
+    days, sep, rest = slurm_time.partition("-")
+    if not sep:
+        days, rest = "0", slurm_time
+    parts = [int(p) for p in rest.split(":")]
+    if len(parts) > 3:
+        raise ValueError(f"Invalid Slurm time format: {slurm_time!r}")
+    if sep:
+        hours, minutes, seconds = (parts + [0, 0])[:3]
+    elif len(parts) == 1:
+        hours, minutes, seconds = 0, parts[0], 0
+    elif len(parts) == 2:
+        hours, minutes, seconds = 0, parts[0], parts[1]
+    else:
+        hours, minutes, seconds = parts
+    total_minutes = int(days) * 24 * 60 + hours * 60 + minutes + seconds / 60
+    return math.ceil(total_minutes)
+
+
 def get_slurm_executor(benchmark, config, timeout=100):
     # If the job timeout is not specified in the config dict, use 1.5x the
     # benchopt timeout. This value is a trade-off between helping the
@@ -21,9 +44,21 @@ def get_slurm_executor(benchmark, config, timeout=100):
         # Timeout is in second in benchopt
         config["slurm_time"] = f"00:{int(1.5 * timeout)}"
 
+    slurm_config = dict(config)
+    slurm_time = slurm_config.pop("slurm_time", None)
+    if slurm_time is not None:
+        # submitit uses its ``time`` parameter both for ``#SBATCH --time``
+        # and for the numeric timeout checked on requeue. Passing the Slurm
+        # string there crashes on timeout; keep it for sbatch and pass whole
+        # minutes as ``timeout_min``.
+        additional = dict(slurm_config.get("slurm_additional_parameters") or {})
+        additional.setdefault("time", slurm_time)
+        slurm_config["slurm_additional_parameters"] = additional
+        slurm_config["timeout_min"] = _slurm_time_to_minutes(slurm_time)
+
     slurm_folder = benchmark.get_slurm_folder()
     executor = submitit.AutoExecutor(slurm_folder)
-    executor.update_parameters(**config)
+    executor.update_parameters(**slurm_config)
     return executor
 
 

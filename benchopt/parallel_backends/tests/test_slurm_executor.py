@@ -12,6 +12,7 @@ submitit = pytest.importorskip("submitit")
 
 from submitit.slurm.test_slurm import mocked_slurm  # noqa: E402
 from benchopt.parallel_backends.slurm_executor import (  # noqa: E402
+    _slurm_time_to_minutes,
     _split_by_slurm_config,
     get_run_slurm_config,
     get_slurm_executor,
@@ -21,7 +22,7 @@ from benchopt.parallel_backends.slurm_executor import (  # noqa: E402
 @pytest.fixture
 def dummy_slurm_config():
     return {
-        "slurm_time": "00:10",
+        "slurm_time": "00:10:00",
         "slurm_partition": "test_partition",
         "slurm_nodes": 1,
         "slurm_additional_parameters": {
@@ -29,6 +30,22 @@ def dummy_slurm_config():
             "slurm_gres": "gpu:1",
         },
     }
+
+
+@pytest.mark.parametrize(
+    "slurm_time, expected_minutes",
+    [
+        ("30", 30),
+        ("10:30", 11),
+        ("00:10:30", 11),
+        ("00:150", 3),
+        ("48:00:00", 48 * 60),
+        ("1-00:30:01", 24 * 60 + 31),
+        (12, 12),
+    ],
+)
+def test_slurm_time_to_minutes(slurm_time, expected_minutes):
+    assert _slurm_time_to_minutes(slurm_time) == expected_minutes
 
 
 @pytest.fixture
@@ -113,7 +130,9 @@ def test_get_slurm_executor(dummy_slurm_config):
     with mocked_slurm(), temp_benchmark() as bench:
         executor = get_slurm_executor(bench, dummy_slurm_config)
     parameters = executor._executor.parameters
-    assert parameters["time"] == dummy_slurm_config["slurm_time"]
+    assert parameters["time"] == 10
+    assert parameters["additional_parameters"]["time"] == "00:10:00"
+    assert parameters["additional_parameters"]["slurm_mem"] == "1000MB"
     assert parameters["partition"] == dummy_slurm_config["slurm_partition"]
     assert parameters["nodes"] == dummy_slurm_config["slurm_nodes"]
 
@@ -141,7 +160,8 @@ def test_merge_configs(dummy_slurm_config):
         executor = get_slurm_executor(bench, config_override)
 
     parameters = executor._executor.parameters
-    assert parameters["time"] == solver.slurm_params["slurm_time"]
+    assert parameters["time"] == 1
+    assert parameters["additional_parameters"]["time"] == "00:01"
     assert parameters["nodes"] == solver.slurm_params["slurm_nodes"]
     assert parameters["mem"] == solver.slurm_params["slurm_mem"]
     assert parameters["partition"] == dummy_slurm_config["slurm_partition"]
@@ -219,8 +239,9 @@ def test_run_on_slurm(mocked_submitit, dummy_slurm_config):
 
     # If slurm_params is set, it is used as a global config
     p_slurm_params = df.loc["solver_slurm_params"].fillna("")
-    for p in ["nodes", "time", "mem"]:
+    for p in ["nodes", "mem"]:
         assert p_slurm_params[f"s_{p}"] == slurm_params.get(f"slurm_{p}", "")
+    assert p_slurm_params["s_time"] == 1
 
     # Check that parameters override works
     all_params = df.query("p_solver_p == 2")
@@ -235,11 +256,10 @@ def test_run_on_slurm(mocked_submitit, dummy_slurm_config):
             parallel_config.get(f"slurm_{p}", "")
         )
     p_all_params = df[df.index.str.contains("solver_all_params")]
-    for p in ["time", "mem"]:
-        assert all(
-            p_all_params[f"s_{p}"].fillna("") ==
-            slurm_params.get(f"slurm_{p}", "")
-        )
+    assert all(p_all_params["s_time"] == 1)
+    assert all(
+        p_all_params["s_mem"].fillna("") == slurm_params.get("slurm_mem", "")
+    )
 
 
 def test_split_by_slurm_config():
@@ -293,7 +313,11 @@ def test_run_on_slurm_grouped(mocked_submitit, batch_n_jobs, waves):
     # The submitted function is the batched runner (`run_batch` factory's
     # closure); `batch_n_jobs` is validated via the wall-time `waves` below.
     assert sub["func"].__name__ == "_run_batch"
-    assert sub["config"]["time"] == f"00:{int(1.5 * waves * timeout)}"
+    timeout_min = -(-int(1.5 * waves * timeout) // 60)
+    assert sub["config"]["time"] == timeout_min
+    assert sub["config"]["additional_parameters"]["time"] == (
+        f"00:{int(1.5 * waves * timeout)}"
+    )
 
 
 def test_slurm_params_property(mocked_submitit):
