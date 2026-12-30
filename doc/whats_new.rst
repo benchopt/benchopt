@@ -45,7 +45,7 @@ FIX
   ``group_by`` in a parallel config accepts the comma-separated form of the
   CLI. ``get_instance`` raises on an unknown parameter, instead of silently
   keeping the default value, and accepts a grouped parameter with a tuple.
-  By `Thomas Moreau`_ (:gh:`NNNN`)
+  By `Thomas Moreau`_ (:gh:`1082`)
 
 .. _changes_1_11:
 
