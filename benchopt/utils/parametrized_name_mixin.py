@@ -101,6 +101,10 @@ class ParametrizedNameMixin(metaclass=ComponentMeta):
     # Parameter config for testing the class
     test_config = None
 
+    # Parameters that only change the evaluation, ignored for checkpoints.
+    # "all" leaves the whole component out, its name included.
+    eval_parameters = ()
+
     def __init__(self, **parameters):
         """Default init set parameters base on the cls.parameters
         """
