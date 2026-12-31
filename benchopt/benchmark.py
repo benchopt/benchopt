@@ -149,6 +149,17 @@ class Benchmark:
     def __repr__(self):
         return f"Benchmark(name={self.name}, url={self.url})"
 
+    def __setstate__(self, state):
+        """Set the unpickled benchmark as running.
+
+        The components pickled after it, e.g. in the run kwargs, are loaded
+        relative to its folder, see ``ParametrizedNameMixin._get_mixin_args``.
+        """
+        self.__dict__.update(state)
+        global _RUNNING_BENCHMARK
+        _RUNNING_BENCHMARK = self
+        self.set_benchmark_module()
+
     @property
     def safe_name(self):
         "Get a safe name for the benchmark, to use in file names."

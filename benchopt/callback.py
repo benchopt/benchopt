@@ -13,9 +13,6 @@ class _Callback:
     solver : instance of BaseSolver
         The solver that is currently run. This allows to retrieve the results
         with :method:`benchopt.base.Solver.get_result` in the callback.
-    meta : dict
-        Metadata passed to store in Cost results.
-        Contains objective and data names, problem dimension, etc.
     stopping_criterion : instance of StoppingCriterion
         Object to check if we need to stop a solver.
 
@@ -25,9 +22,6 @@ class _Callback:
         The objective to minimize.
     stopping_criterion : StoppingCriterion
         Object to check if we need to stop a solver.
-    meta : dict
-        Metadata passed to store in Cost results.
-        Contains objective and data names, problem dimension, etc.
     info : dict
         A dictionary with info from the current system.
     curve : list
@@ -47,10 +41,9 @@ class _Callback:
         The time when exiting the callback call.
     """
 
-    def __init__(self, objective, solver, meta, stopping_criterion):
+    def __init__(self, objective, solver, stopping_criterion):
         self.objective = objective
         self.solver = solver
-        self.meta = meta
         self.stopping_criterion = stopping_criterion
         self._last_result = None
         self._last_it_log = None
@@ -92,7 +85,7 @@ class _Callback:
         self._last_result = result
         objective_list = self.objective(result)
         self.curve.extend(dict(
-            **self.meta, stop_val=self.it,
+            stop_val=self.it,
             time=self.time_iter,
             **objective_dict, **self.info
         ) for objective_dict in objective_list)

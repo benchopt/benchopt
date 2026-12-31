@@ -215,8 +215,15 @@ Caching solver runs
 Each solver/dataset/objective combination is cached on disk (via joblib,
 in the ``__cache__/`` folder of the benchmark) so that re-running
 ``benchopt run`` skips any combination whose result is already stored.
-The cache is **invalidated automatically** when the source code of the
-solver, objective, or dataset changes.
+The cache is **invalidated automatically** when the code of the solver,
+objective, or dataset file changes, or when the seed, a parameter or a name
+changes, as the seeds depend on the names. Edits that cannot change the
+results keep the cache: comments, formatting, docstrings, and the
+``parameters``, ``requirements`` or ``test_config`` attributes. Moving the
+benchmark folder keeps it too.
+A change in ``benchmark_utils`` does not invalidate the cache, but
+``benchopt run`` reports the runs that reused results computed before it.
+Use ``-f`` to recompute them.
 The default cache location (``__cache__/`` inside the benchmark folder) can be
 changed by setting the ``cache`` key in the global benchopt config file —
 see :ref:`benchopt_config_settings`.

@@ -1,5 +1,6 @@
-import pytest
 import re
+import sys
+import pytest
 import inspect
 
 from benchopt.cli.main import run
@@ -373,6 +374,72 @@ class TestCache:
 
         # Check that the 2nd run is not cached and the cache is invalidated.
         out.check_output("#RUN_SOLVER_MODIFIED", repetition=n_reps)
+
+    def test_cache_key(self, no_debug_log, tmp_path, monkeypatch):
+        # Edits that cannot change the results keep the cache, and so does
+        # moving the benchmark. A new seed or name does not.
+        import shutil
+        cmd = ["--no-plot", "-d", "test-dataset"]
+        with temp_benchmark(
+                datasets=self.dataset, solvers=self.solver,
+        ) as bench:
+            with CaptureCmdOutput() as out:
+                run([str(bench.benchmark_dir), *cmd], standalone_mode=False)
+            out.check_output("#RUN_SOLVER", repetition=1)
+
+            solver_file = bench.benchmark_dir / 'solvers' / 'solver_0.py'
+            solver_file.write_text(solver_file.read_text().replace(
+                'name = "test-solver"',
+                '"""New description."""\n    # A comment\n'
+                '    name = "test-solver"\n    test_config = {}',
+            ))
+            # Load the edited file, as a new process would.
+            for name in [m for m in sys.modules if "benchopt_benchmarks" in m]:
+                monkeypatch.delitem(sys.modules, name)
+            with CaptureCmdOutput(delete_result_files=False) as out:
+                run([str(bench.benchmark_dir), *cmd], standalone_mode=False)
+            out.check_output("#RUN_SOLVER", repetition=0)
+            df = read_results(out.result_files[0])
+            assert (df["solver_description"] == "New description.").all()
+
+            moved = tmp_path / "moved"
+            shutil.copytree(bench.benchmark_dir, moved)
+            with CaptureCmdOutput() as out:
+                run([str(moved), *cmd], standalone_mode=False)
+                run([str(moved), *cmd, "--seed", "1"], standalone_mode=False)
+            out.check_output("#RUN_SOLVER", repetition=1)
+
+            # The seeds depend on the name, so a renamed solver runs again.
+            solver_file = moved / 'solvers' / 'solver_0.py'
+            solver_file.write_text(solver_file.read_text().replace(
+                'name = "test-solver"', 'name = "renamed"'
+            ))
+            for name in [m for m in sys.modules if "benchopt_benchmarks" in m]:
+                monkeypatch.delitem(sys.modules, name)
+            with CaptureCmdOutput() as out:
+                run([str(moved), *cmd], standalone_mode=False)
+            out.check_output("#RUN_SOLVER", repetition=1)
+
+    def test_benchmark_utils_change(self, no_debug_log):
+        # A cached run is reused after a change of `benchmark_utils`, and the
+        # reuse is reported.
+        with temp_benchmark(
+                datasets=self.dataset, solvers=self.solver,
+                benchmark_utils={"helpers.py": "A = 1"},
+        ) as bench:
+            cmd = [str(bench.benchmark_dir), "--no-plot", "-d", "test-dataset"]
+            with CaptureCmdOutput() as out:
+                run(cmd, standalone_mode=False)
+                run(cmd, standalone_mode=False)
+                helpers = bench.benchmark_dir / "benchmark_utils/helpers.py"
+                helpers.write_text("A = 2")
+                run(cmd, standalone_mode=False)
+                # A new timeout only reuses the points of the inner cache.
+                run([*cmd, "--timeout", "50"], standalone_mode=False)
+
+        out.check_output("#RUN_SOLVER", repetition=1)
+        out.check_output("1 runs reused results computed before "
+                         "benchmark_utils changed", repetition=2)
 
 
 class TestSeed:
@@ -1145,3 +1212,83 @@ def test_repetition_reloads_seeded_data(no_debug_log):
 
     seeds = set(re.findall(r"#SET_OBJECTIVE#(\d+)", out.output))
     assert len(seeds) == 3, out.output
+
+
+@pytest.mark.parametrize('use_git', [True, False])
+def test_code_version_in_results(no_debug_log, use_git, monkeypatch,
+                                 tmp_path):
+    # The results record the version of the code that produced them.
+    monkeypatch.chdir(tmp_path)  # outside of any git repository
+    import subprocess
+    from benchopt import __version__
+    from benchopt.utils.dynamic_modules import get_file_hash
+
+    with temp_benchmark(benchmark_utils={"__init__.py": ""}) as bench:
+        bdir = bench.benchmark_dir
+        sha, tag = None, None
+        if use_git:
+            git = ["git", "-C", str(bdir), "-c", "user.name=a",
+                   "-c", "user.email=a@a"]
+            subprocess.run([*git, "init", "-q"], check=True)
+            subprocess.run([*git, "add", "."], check=True)
+            subprocess.run([*git, "commit", "-qm", "init"], check=True)
+            subprocess.run([*git, "tag", "v0.1"], check=True)
+            tag = "v0.1"
+            sha = subprocess.run(
+                [*git, "rev-parse", "HEAD"], check=True,
+                capture_output=True, text=True
+            ).stdout.strip()
+        with CaptureCmdOutput(delete_result_files=False) as out:
+            run([str(bdir), "--no-plot", "-d", "test-dataset", "-n", "1"],
+                standalone_mode=False)
+        df = read_results(bench.get_result_files()[0])
+        for kind, fname in [("objective", "objective.py"),
+                            ("solver", "solvers/test_solver.py"),
+                            ("dataset", "datasets/test_dataset.py")]:
+            hash_ = get_file_hash(bdir / fname)
+            assert (df[f"file_hash_{kind}"] == hash_).all()
+
+    # No git error is printed when the benchmark is not a git repository.
+    out.check_output("fatal", repetition=0)
+    assert df["benchmark-git-sha"].unique().tolist() == [sha]
+    dirty = False if use_git else None
+    assert df["benchmark-git-dirty"].unique().tolist() == [dirty]
+    assert df["benchmark-git-tag"].unique().tolist() == [tag]
+    assert (df["version-benchopt"] == __version__).all()
+    assert df["benchmark-utils-hash"].notna().all()
+
+
+def test_run_git_without_git(monkeypatch, tmp_path, capsys):
+    # Missing git gives no info and prints nothing.
+    from benchopt.utils.sys_info import get_benchmark_info
+
+    monkeypatch.setenv("PATH", str(tmp_path))
+    info = get_benchmark_info(tmp_path)
+    assert info["benchmark-git-sha"] is None
+    assert info["benchmark-git-tag"] is None
+    assert info["benchmark-git-dirty"] is None
+    assert info["benchmark-utils-hash"] is None
+    assert capsys.readouterr() == ("", "")
+
+
+def test_benchmark_git_dirty(tmp_path):
+    # Only uncommitted changes of tracked files mark the benchmark as dirty.
+    import subprocess
+    from benchopt.utils.sys_info import get_benchmark_info
+
+    def dirty():
+        return get_benchmark_info(tmp_path)["benchmark-git-dirty"]
+
+    git = ["git", "-C", str(tmp_path), "-c", "user.name=a",
+           "-c", "user.email=a@a"]
+    assert dirty() is None  # not a git repository
+    subprocess.run([*git, "init", "-q"], check=True)
+    (tmp_path / "objective.py").write_text("a = 1\n")
+    subprocess.run([*git, "add", "."], check=True)
+    assert dirty() is None  # no commit, so no sha
+    subprocess.run([*git, "commit", "-qm", "init"], check=True)
+    assert dirty() is False
+    (tmp_path / "untracked.py").write_text("b = 1\n")
+    assert dirty() is False
+    (tmp_path / "objective.py").write_text("a = 2\n")
+    assert dirty() is True
